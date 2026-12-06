@@ -426,8 +426,12 @@ export class CtaBannerComponent {
       console.warn('Vercel API request failed, trying local fallback...', e);
     }
 
-    // 2. Try local backend fallback
-    if (!storedInDb) {
+    // 2. Try local backend fallback ONLY during local development (never probe cleartext localhost from HTTPS production)
+    const isLocalOrigin =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
+    if (!storedInDb && isLocalOrigin) {
       try {
         const localResp = await fetch(fallbackLocalUrl, {
           method: 'POST',
@@ -447,6 +451,8 @@ export class CtaBannerComponent {
     }
 
     this.isLoading.set(false);
-    this.submitted.set(true);
+    if (storedInDb) {
+      this.submitted.set(true);
+    }
   }
 }
