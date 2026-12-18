@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { AdminAuthService } from './admin-auth.service';
 
 export interface UserItem {
   id: string;
@@ -51,16 +52,78 @@ export interface PreRegisterItem {
   notified: boolean;
 }
 
+export type PromoPlanType = 'silver' | 'gold' | 'both';
+export type PromoDurationType =
+  | '7_days'
+  | '14_days'
+  | '1_month'
+  | '3_months'
+  | '6_months'
+  | '12_months'
+  | 'custom';
+export type PromoRewardType = 'free' | 'percentage' | 'fixed';
+
+export interface PromoRedemptionItem {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  planApplied: string;
+  durationDays: number;
+  rewardType: PromoRewardType;
+  discountAppliedEgp: number;
+  orderId: string | null;
+  redeemedAt: string | null;
+}
+
+export interface PromoAuditLogItem {
+  action: string;
+  actorEmail: string;
+  actorName: string;
+  details: string;
+  timestamp: string;
+}
+
 export interface DiscountCodeItem {
   id: string;
   code: string;
-  discountPercent: 10 | 15 | 20 | 30 | 50;
-  maxUses: number;
-  usedCount: number;
-  expiresAt: string;
+  planType: PromoPlanType;
+  durationType: PromoDurationType;
+  durationDays: number;
+  durationLabel: string;
+  rewardType: PromoRewardType;
+  discountValue: number;
+  maxRedemptions: number;
+  redemptionCount: number;
+  remainingRedemptions: number;
+  expiresAt: string | null;
   isActive: boolean;
   createdAt: string;
   createdByName: string;
+}
+
+export interface CreatePromoPayload {
+  code?: string;
+  autoGenerate?: boolean;
+  planType: PromoPlanType;
+  durationType: PromoDurationType;
+  customDurationDays?: number;
+  rewardType: PromoRewardType;
+  discountValue: number;
+  maxRedemptions: number;
+  expiresAt?: string | null;
+  isActive?: boolean;
+}
+
+export interface UpdatePromoPayload {
+  planType?: PromoPlanType;
+  durationType?: PromoDurationType;
+  customDurationDays?: number;
+  rewardType?: PromoRewardType;
+  discountValue?: number;
+  maxRedemptions?: number;
+  expiresAt?: string | null;
+  isActive?: boolean;
 }
 
 export interface ReferrerLeaderboardItem {
@@ -78,7 +141,11 @@ export interface ReferrerLeaderboardItem {
   providedIn: 'root',
 })
 export class AdminDataService {
-  private readonly DISCOUNT_STORAGE_KEY = 'getfit_admin_discounts';
+  private readonly adminAuth = inject(AdminAuthService);
+  private readonly PROMO_API_BASE =
+    'https://get-fit-green.vercel.app/api/subscription/admin/promo-codes';
+  readonly promoLoading = signal<boolean>(false);
+  readonly promoError = signal<string | null>(null);
 
   // State Signals
   readonly users = signal<UserItem[]>([
@@ -519,131 +586,200 @@ export class AdminDataService {
   readonly discountCodes = signal<DiscountCodeItem[]>([]);
 
   constructor() {
-    this.loadDiscountCodes();
+    void this.fetchPromoCodes();
   }
 
-  private loadDiscountCodes(): void {
-    const saved = localStorage.getItem(this.DISCOUNT_STORAGE_KEY);
-    if (saved) {
-      try {
-        this.discountCodes.set(JSON.parse(saved));
-        return;
-      } catch {
-        // fallback to default
-      }
-    }
-
-    const defaultCodes: DiscountCodeItem[] = [
-      {
-        id: 'dc_001',
-        code: 'GETFIT50',
-        discountPercent: 50,
-        maxUses: 100,
-        usedCount: 68,
-        expiresAt: '2026-12-31',
-        isActive: true,
-        createdAt: '2026-06-01',
-        createdByName: 'Ahmed Amr',
-      },
-      {
-        id: 'dc_002',
-        code: 'SUMMER30',
-        discountPercent: 30,
-        maxUses: 250,
-        usedCount: 142,
-        expiresAt: '2026-09-30',
-        isActive: true,
-        createdAt: '2026-07-01',
-        createdByName: 'Ahmed Amr',
-      },
-      {
-        id: 'dc_003',
-        code: 'VIPGOLD20',
-        discountPercent: 20,
-        maxUses: 500,
-        usedCount: 389,
-        expiresAt: '2026-10-31',
-        isActive: true,
-        createdAt: '2026-05-15',
-        createdByName: 'Ahmed Amr',
-      },
-      {
-        id: 'dc_004',
-        code: 'WELCOME15',
-        discountPercent: 15,
-        maxUses: 1000,
-        usedCount: 450,
-        expiresAt: '2027-01-01',
-        isActive: true,
-        createdAt: '2026-04-01',
-        createdByName: 'Ahmed Amr',
-      },
-      {
-        id: 'dc_005',
-        code: 'LAUNCH10',
-        discountPercent: 10,
-        maxUses: 2000,
-        usedCount: 812,
-        expiresAt: '2026-12-31',
-        isActive: true,
-        createdAt: '2026-01-10',
-        createdByName: 'Ahmed Amr',
-      },
-    ];
-
-    this.discountCodes.set(defaultCodes);
-    this.saveDiscountCodes();
-  }
-
-  private saveDiscountCodes(): void {
-    localStorage.setItem(this.DISCOUNT_STORAGE_KEY, JSON.stringify(this.discountCodes()));
-  }
-
-  // Discount Codes Actions
-  createDiscountCode(
-    code: string,
-    discountPercent: 10 | 15 | 20 | 30 | 50,
-    maxUses: number,
-    expiresAt: string,
-    createdByName: string = 'Ahmed Amr'
-  ): { success: boolean; message: string } {
-    const cleanCode = code.trim().toUpperCase();
-    if (!cleanCode) {
-      return { success: false, message: 'Please enter a valid coupon code string.' };
-    }
-
-    const exists = this.discountCodes().some((c) => c.code === cleanCode);
-    if (exists) {
-      return { success: false, message: `Promo code "${cleanCode}" already exists.` };
-    }
-
-    const newCode: DiscountCodeItem = {
-      id: 'dc_' + Math.random().toString(36).substring(2, 9),
-      code: cleanCode,
-      discountPercent,
-      maxUses: maxUses || 100,
-      usedCount: 0,
-      expiresAt: expiresAt || '2026-12-31',
-      isActive: true,
-      createdAt: new Date().toISOString().split('T')[0],
-      createdByName,
+  private getAdminHeaders(): Record<string, string> | null {
+    const token = this.adminAuth.getAuthToken();
+    if (!token) return null;
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
     };
-
-    this.discountCodes.update((list) => [newCode, ...list]);
-    this.saveDiscountCodes();
-    return { success: true, message: `Promo code "${cleanCode}" (${discountPercent}%) created successfully!` };
   }
 
-  toggleDiscountCode(id: string): void {
-    this.discountCodes.update((list) =>
-      list.map((c) => (c.id === id ? { ...c, isActive: !c.isActive } : c))
-    );
-    this.saveDiscountCodes();
+  private mapApiPromo(raw: any): DiscountCodeItem {
+    return {
+      id: String(raw?.id || raw?._id || ''),
+      code: String(raw?.code || ''),
+      planType: (raw?.planType || 'both') as PromoPlanType,
+      durationType: (raw?.durationType || '1_month') as PromoDurationType,
+      durationDays: Number(raw?.durationDays || 30),
+      durationLabel: String(raw?.durationLabel || `${raw?.durationDays || 30} Days`),
+      rewardType: (raw?.rewardType || 'percentage') as PromoRewardType,
+      discountValue: Number(raw?.discountValue ?? 0),
+      maxRedemptions: Number(raw?.maxRedemptions ?? 100),
+      redemptionCount: Number(raw?.redemptionCount ?? 0),
+      remainingRedemptions: Number(
+        raw?.remainingRedemptions ??
+          Math.max(0, Number(raw?.maxRedemptions ?? 0) - Number(raw?.redemptionCount ?? 0))
+      ),
+      expiresAt: raw?.expiresAt ? String(raw.expiresAt).split('T')[0] : null,
+      isActive: Boolean(raw?.isActive),
+      createdAt: raw?.createdAt ? String(raw.createdAt).split('T')[0] : '',
+      createdByName: String(raw?.createdBy?.name || raw?.createdBy?.email || 'Admin'),
+    };
   }
 
-  deleteDiscountCode(id: string): void {
-    this.discountCodes.update((list) => list.filter((c) => c.id !== id));
-    this.saveDiscountCodes();
+  async fetchPromoCodes(): Promise<void> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return;
+    }
+    this.promoLoading.set(true);
+    this.promoError.set(null);
+    try {
+      const res = await fetch(this.PROMO_API_BASE, { headers });
+      const data = await res.json();
+      if (res.ok && data?.success && Array.isArray(data.promoCodes)) {
+        this.discountCodes.set(data.promoCodes.map((p: any) => this.mapApiPromo(p)));
+      } else {
+        this.promoError.set(data?.message || 'Failed to load promo codes from server.');
+      }
+    } catch {
+      this.promoError.set('Unable to reach backend promo codes API.');
+    } finally {
+      this.promoLoading.set(false);
+    }
+  }
+
+  async createPromoCode(
+    payload: CreatePromoPayload
+  ): Promise<{ success: boolean; message: string }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, message: 'Admin session expired. Please sign in again.' };
+    }
+    try {
+      const res = await fetch(this.PROMO_API_BASE, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data?.success && data?.promoCode) {
+        const mapped = this.mapApiPromo(data.promoCode);
+        this.discountCodes.update((list) => [mapped, ...list]);
+        return { success: true, message: data.message || `Promo code "${mapped.code}" created!` };
+      }
+      return { success: false, message: data?.message || 'Could not create promo code.' };
+    } catch {
+      return { success: false, message: 'Network error while creating promo code.' };
+    }
+  }
+
+  async updatePromoCode(
+    id: string,
+    payload: UpdatePromoPayload
+  ): Promise<{ success: boolean; message: string }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, message: 'Admin session expired. Please sign in again.' };
+    }
+    try {
+      const res = await fetch(`${this.PROMO_API_BASE}/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data?.success && data?.promoCode) {
+        const mapped = this.mapApiPromo(data.promoCode);
+        this.discountCodes.update((list) => list.map((c) => (c.id === id ? mapped : c)));
+        return { success: true, message: data.message || 'Promo code updated.' };
+      }
+      return { success: false, message: data?.message || 'Could not update promo code.' };
+    } catch {
+      return { success: false, message: 'Network error while updating promo code.' };
+    }
+  }
+
+  async toggleDiscountCode(id: string): Promise<{ success: boolean; message?: string }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, message: 'Admin session expired.' };
+    }
+    try {
+      const res = await fetch(`${this.PROMO_API_BASE}/${encodeURIComponent(id)}/toggle`, {
+        method: 'PATCH',
+        headers,
+      });
+      const data = await res.json();
+      if (res.ok && data?.success && data?.promoCode) {
+        const mapped = this.mapApiPromo(data.promoCode);
+        this.discountCodes.update((list) => list.map((c) => (c.id === id ? mapped : c)));
+        return { success: true };
+      }
+      return { success: false, message: data?.message || 'Failed to toggle promo code.' };
+    } catch {
+      return { success: false, message: 'Network error while toggling promo code.' };
+    }
+  }
+
+  async deleteDiscountCode(id: string): Promise<{ success: boolean; message: string }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, message: 'Admin session expired.' };
+    }
+    try {
+      const res = await fetch(`${this.PROMO_API_BASE}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers,
+      });
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        if (data.deactivatedOnly && data.promoCode) {
+          const mapped = this.mapApiPromo(data.promoCode);
+          this.discountCodes.update((list) => list.map((c) => (c.id === id ? mapped : c)));
+        } else {
+          this.discountCodes.update((list) => list.filter((c) => c.id !== id));
+        }
+        return { success: true, message: data.message || 'Promo code removed.' };
+      }
+      return { success: false, message: data?.message || 'Failed to delete promo code.' };
+    } catch {
+      return { success: false, message: 'Network error while deleting promo code.' };
+    }
+  }
+
+  async fetchPromoRedemptions(id: string): Promise<{
+    success: boolean;
+    promoCode?: DiscountCodeItem;
+    redemptions: PromoRedemptionItem[];
+    auditLog: PromoAuditLogItem[];
+    message?: string;
+  }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, redemptions: [], auditLog: [], message: 'Admin session expired.' };
+    }
+    try {
+      const res = await fetch(`${this.PROMO_API_BASE}/${encodeURIComponent(id)}/redemptions`, {
+        headers,
+      });
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        return {
+          success: true,
+          promoCode: data.promoCode ? this.mapApiPromo(data.promoCode) : undefined,
+          redemptions: Array.isArray(data.redemptions) ? data.redemptions : [],
+          auditLog: Array.isArray(data.auditLog) ? data.auditLog : [],
+        };
+      }
+      return {
+        success: false,
+        redemptions: [],
+        auditLog: [],
+        message: data?.message || 'Failed to fetch redemption history.',
+      };
+    } catch {
+      return {
+        success: false,
+        redemptions: [],
+        auditLog: [],
+        message: 'Network error loading redemption history.',
+      };
+    }
   }
 
   // User Actions

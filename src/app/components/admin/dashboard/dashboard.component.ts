@@ -3,7 +3,19 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AdminAuthService } from '../../../services/admin-auth.service';
-import { AdminDataService, UserItem, SubscriptionItem, PreRegisterItem, DiscountCodeItem, ReferrerLeaderboardItem } from '../../../services/admin-data.service';
+import {
+  AdminDataService,
+  UserItem,
+  SubscriptionItem,
+  PreRegisterItem,
+  DiscountCodeItem,
+  ReferrerLeaderboardItem,
+  PromoPlanType,
+  PromoDurationType,
+  PromoRewardType,
+  PromoRedemptionItem,
+  PromoAuditLogItem,
+} from '../../../services/admin-data.service';
 import { LanguageService } from '../../../services/language.service';
 
 type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'discounts' | 'referrals' | 'analytics' | 'settings';
@@ -796,38 +808,69 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
             </section>
           }
 
-          <!-- ================= TAB 5: DISCOUNT CODES ================= -->
+          <!-- ================= TAB 5: DISCOUNT / PROMO CODES ================= -->
           @if (activeTab() === 'discounts') {
             <section class="tab-pane animate-fade-in">
               <!-- Create Promo Code Box -->
               <div class="card glass-panel create-code-card">
                 <div class="panel-header">
                   <div>
-                    <h3 class="panel-title">{{ langService.isArabic() ? 'إنشاء كود خصم جديد' : 'Generate New Promo Code' }}</h3>
-                    <p class="panel-sub">{{ langService.isArabic() ? 'حدد نسبة الخصم وحد الاستخدام وتاريخ الانتهاء' : 'Select percentage preset, set usage capacity and activation expiry' }}</p>
+                    <h3 class="panel-title">{{ langService.isArabic() ? 'إنشاء كود اشتراك أو خصم جديد' : 'Create Subscription Promo Code' }}</h3>
+                    <p class="panel-sub">{{ langService.isArabic() ? 'حدد الباقة والمدة ونوع المكافأة وحد الاستخدام وتاريخ الانتهاء' : 'Configure plan tier, duration, reward type, redemption cap, and expiration' }}</p>
                   </div>
+                  <button type="button" class="topbar-action-btn" (click)="dataService.fetchPromoCodes()">
+                    <i class="fa-solid fa-rotate" [class.fa-spin]="dataService.promoLoading()"></i>
+                    <span>{{ langService.isArabic() ? 'تحديث' : 'Sync' }}</span>
+                  </button>
                 </div>
 
+                @if (dataService.promoError()) {
+                  <div class="promo-alert-error">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>{{ dataService.promoError() }}</span>
+                  </div>
+                }
+
                 <div class="create-code-form">
-                  <!-- Preset Percentages -->
-                  <div class="form-group">
-                    <label class="form-label">{{ langService.isArabic() ? 'اختر نسبة الخصم المعتمدة:' : 'Choose Discount Percentage:' }}</label>
-                    <div class="percent-presets">
-                      @for (p of presetPercentages; track p) {
-                        <button
-                          type="button"
-                          class="percent-btn"
-                          [class.selected]="newDiscountPercent === p"
-                          (click)="selectPercent(p)"
-                        >
-                          <span class="percent-num">{{ p }}%</span>
-                          <span class="percent-sub">OFF</span>
-                        </button>
-                      }
+                  <!-- Row 1: Plan Tier & Reward Type -->
+                  <div class="promo-grid-3">
+                    <!-- Plan Selector -->
+                    <div class="form-field">
+                      <label class="form-label">{{ langService.isArabic() ? 'الباقة المستهدفة:' : 'Subscription Plan:' }}</label>
+                      <select [(ngModel)]="newPromoPlanType" class="dash-select">
+                        <option value="silver">{{ langService.isArabic() ? 'الباقة الفضية (Silver)' : 'Silver Plan' }}</option>
+                        <option value="gold">{{ langService.isArabic() ? 'الباقة الذهبية (Gold)' : 'Gold Plan' }}</option>
+                        <option value="both">{{ langService.isArabic() ? 'الباقتان (Silver & Gold)' : 'Both (Silver & Gold)' }}</option>
+                      </select>
+                    </div>
+
+                    <!-- Duration Selector -->
+                    <div class="form-field">
+                      <label class="form-label">{{ langService.isArabic() ? 'مدة الاشتراك:' : 'Subscription Duration:' }}</label>
+                      <select [(ngModel)]="newPromoDurationType" class="dash-select">
+                        <option value="7_days">{{ langService.isArabic() ? '7 أيام' : '7 Days' }}</option>
+                        <option value="14_days">{{ langService.isArabic() ? '14 يوم' : '14 Days' }}</option>
+                        <option value="1_month">{{ langService.isArabic() ? 'شهر واحد (30 يوم)' : '1 Month (30 Days)' }}</option>
+                        <option value="3_months">{{ langService.isArabic() ? '3 شهور (90 يوم)' : '3 Months (90 Days)' }}</option>
+                        <option value="6_months">{{ langService.isArabic() ? '6 شهور (180 يوم)' : '6 Months (180 Days)' }}</option>
+                        <option value="12_months">{{ langService.isArabic() ? '12 شهر (365 يوم)' : '12 Months (365 Days)' }}</option>
+                        <option value="custom">{{ langService.isArabic() ? 'مدة مخصصة (أيام)' : 'Custom Duration (Days)' }}</option>
+                      </select>
+                    </div>
+
+                    <!-- Reward Type Selector -->
+                    <div class="form-field">
+                      <label class="form-label">{{ langService.isArabic() ? 'نوع الكود:' : 'Reward Type:' }}</label>
+                      <select [(ngModel)]="newPromoRewardType" class="dash-select">
+                        <option value="free">{{ langService.isArabic() ? 'اشتراك مجاني بالكامل (100%)' : 'Free Subscription (100% Off)' }}</option>
+                        <option value="percentage">{{ langService.isArabic() ? 'نسبة خصم (%)' : 'Percentage Discount (%)' }}</option>
+                        <option value="fixed">{{ langService.isArabic() ? 'خصم مبلغ ثابت (EGP)' : 'Fixed Discount (EGP)' }}</option>
+                      </select>
                     </div>
                   </div>
 
-                  <div class="form-row-inputs">
+                  <!-- Row 2: Custom Duration / Discount Value / Code / Limits / Expiry -->
+                  <div class="promo-grid-4" style="margin-top: 1rem;">
                     <!-- Code String -->
                     <div class="form-field">
                       <label class="form-label">{{ langService.isArabic() ? 'رمز الكوبون (Code):' : 'Promo Code String:' }}</label>
@@ -835,129 +878,330 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
                         <input
                           type="text"
                           [(ngModel)]="newDiscountCode"
-                          placeholder="e.g. GOLD50 or FIT2026"
+                          placeholder="e.g. GOLDVIP30"
                           class="uppercase-input"
                         />
                         <button type="button" class="generate-btn" (click)="generateRandomCode()">
                           <i class="fa-solid fa-wand-magic-sparkles"></i>
-                          <span>{{ langService.isArabic() ? 'توليد تلقائي' : 'Auto' }}</span>
+                          <span>{{ langService.isArabic() ? 'توليد' : 'Auto' }}</span>
                         </button>
                       </div>
                     </div>
 
+                    <!-- Discount Value (shown when percentage or fixed) -->
+                    @if (newPromoRewardType !== 'free') {
+                      <div class="form-field">
+                        <label class="form-label">
+                          {{ newPromoRewardType === 'percentage'
+                            ? (langService.isArabic() ? 'نسبة الخصم (%):' : 'Discount Percent (%):')
+                            : (langService.isArabic() ? 'قيمة الخصم (EGP):' : 'Discount Amount (EGP):') }}
+                        </label>
+                        <input
+                          type="number"
+                          [(ngModel)]="newPromoDiscountValue"
+                          [min]="1"
+                          [max]="newPromoRewardType === 'percentage' ? 100 : 50000"
+                          placeholder="25"
+                        />
+                      </div>
+                    }
+
+                    <!-- Custom Days (shown when durationType === 'custom') -->
+                    @if (newPromoDurationType === 'custom') {
+                      <div class="form-field">
+                        <label class="form-label">{{ langService.isArabic() ? 'عدد الأيام المخصص:' : 'Custom Days (1–730):' }}</label>
+                        <input
+                          type="number"
+                          [(ngModel)]="newPromoCustomDays"
+                          min="1"
+                          max="730"
+                          placeholder="45"
+                        />
+                      </div>
+                    }
+
                     <!-- Max Uses -->
                     <div class="form-field">
-                      <label class="form-label">{{ langService.isArabic() ? 'الحد الأقصى للاستخدام:' : 'Max Usage Limit:' }}</label>
+                      <label class="form-label">{{ langService.isArabic() ? 'الحد الأقصى للاستخدام:' : 'Max Redemptions:' }}</label>
                       <input
                         type="number"
                         [(ngModel)]="newDiscountMaxUses"
                         min="1"
-                        max="10000"
+                        max="100000"
                         placeholder="100"
                       />
                     </div>
 
                     <!-- Expiry Date -->
                     <div class="form-field">
-                      <label class="form-label">{{ langService.isArabic() ? 'تاريخ الانتهاء:' : 'Expiry Date:' }}</label>
-                      <input
-                        type="date"
-                        [(ngModel)]="newDiscountExpiry"
-                      />
+                      <label class="form-label">{{ langService.isArabic() ? 'تاريخ الانتهاء:' : 'Expiration Date:' }}</label>
+                      <input type="date" [(ngModel)]="newDiscountExpiry" />
                     </div>
+                  </div>
 
-                    <!-- Submit Button -->
-                    <div class="form-field submit-field">
-                      <button class="btn-primary submit-code-btn" (click)="onCreateDiscountCode()">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>{{ langService.isArabic() ? 'تفعيل وإنشاء الكود' : 'Activate & Save Code' }}</span>
-                      </button>
-                    </div>
+                  <div class="promo-submit-row">
+                    <button class="btn-primary submit-code-btn" [disabled]="promoSaving()" (click)="onCreateDiscountCode()">
+                      <i class="fa-solid fa-plus"></i>
+                      <span>{{ promoSaving() ? (langService.isArabic() ? 'جاري الحفظ...' : 'Saving...') : (langService.isArabic() ? 'إنشاء وتفعيل الكود' : 'Create & Activate Promo Code') }}</span>
+                    </button>
                   </div>
                 </div>
               </div>
 
-              <!-- Discount Codes List -->
+              <!-- Promo Codes Table -->
               <div class="card glass-panel" style="margin-top: 1.5rem;">
                 <div class="panel-header">
                   <h3 class="panel-title">
-                    {{ langService.isArabic() ? 'أكواد الخصم المفعلة والسابقة' : 'Active & Historical Discount Codes' }}
+                    {{ langService.isArabic() ? 'جميع أكواد الاشتراك والخصم' : 'All Subscription Promo Codes' }}
                     <span class="counter-badge">({{ dataService.discountCodes().length }})</span>
                   </h3>
                 </div>
 
-                <div class="table-responsive">
-                  <table class="dash-table">
-                    <thead>
-                      <tr>
-                        <th>{{ langService.isArabic() ? 'رمز الكود' : 'Promo Code' }}</th>
-                        <th>{{ langService.isArabic() ? 'نسبة الخصم' : 'Discount' }}</th>
-                        <th>{{ langService.isArabic() ? 'نسبة الاستخدام' : 'Usage Capacity' }}</th>
-                        <th>{{ langService.isArabic() ? 'تاريخ الصلاحية' : 'Expires At' }}</th>
-                        <th>{{ langService.isArabic() ? 'الحالة' : 'Status' }}</th>
-                        <th>{{ langService.isArabic() ? 'تم الإنشاء بواسطة' : 'Created By' }}</th>
-                        <th>{{ langService.isArabic() ? 'الإجراءات' : 'Actions' }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (code of dataService.discountCodes(); track code.id) {
-                        <tr [class.inactive-row]="!code.isActive">
-                          <td>
-                            <span class="code-badge copyable lg" (click)="copyToClipboard(code.code, 'Coupon code copied!')">
-                              <i class="fa-solid fa-tag"></i>
-                              <strong>{{ code.code }}</strong>
-                              <i class="fa-solid fa-copy copy-icon"></i>
-                            </span>
-                          </td>
-                          <td>
-                            <span class="discount-pill" [class.fifty]="code.discountPercent === 50" [class.thirty]="code.discountPercent === 30">
-                              {{ code.discountPercent }}% OFF
-                            </span>
-                          </td>
-                          <td>
-                            <div class="usage-progress-wrap">
-                              <div class="usage-text">
-                                <strong>{{ code.usedCount }}</strong> / {{ code.maxUses }} {{ langService.isArabic() ? 'استخدام' : 'used' }}
-                              </div>
-                              <div class="progress-track">
-                                <div
-                                  class="progress-fill"
-                                  [style.width]="(code.usedCount / code.maxUses * 100) + '%'"
-                                  [class.full]="code.usedCount >= code.maxUses"
-                                ></div>
-                              </div>
-                            </div>
-                          </td>
-                          <td class="date-cell">{{ code.expiresAt }}</td>
-                          <td>
-                            <label class="toggle-switch">
-                              <input
-                                type="checkbox"
-                                [checked]="code.isActive"
-                                (change)="toggleCode(code.id)"
-                              />
-                              <span class="slider"></span>
-                            </label>
-                            <span class="toggle-label">
-                              {{ code.isActive ? (langService.isArabic() ? 'نشط' : 'Active') : (langService.isArabic() ? 'معطل' : 'Paused') }}
-                            </span>
-                          </td>
-                          <td><span class="created-by-txt">{{ code.createdByName }}</span></td>
-                          <td>
-                            <button
-                              class="delete-icon-btn"
-                              (click)="deleteCode(code.id)"
-                              [attr.title]="langService.isArabic() ? 'حذف الكود' : 'Delete Code'"
-                            >
-                              <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                          </td>
+                @if (dataService.discountCodes().length === 0 && !dataService.promoLoading()) {
+                  <div class="empty-promo-state">
+                    <i class="fa-solid fa-ticket"></i>
+                    <p>{{ langService.isArabic() ? 'لا توجد أكواد خصم مسجلة بعد. أنشئ أول كود من النموذج أعلاه.' : 'No promo codes created yet. Create your first code above.' }}</p>
+                  </div>
+                } @else {
+                  <div class="table-responsive">
+                    <table class="dash-table">
+                      <thead>
+                        <tr>
+                          <th>{{ langService.isArabic() ? 'الكود' : 'Code' }}</th>
+                          <th>{{ langService.isArabic() ? 'الباقة' : 'Plan' }}</th>
+                          <th>{{ langService.isArabic() ? 'المكافأة / المدة' : 'Reward & Duration' }}</th>
+                          <th>{{ langService.isArabic() ? 'الاستخدام' : 'Redemptions' }}</th>
+                          <th>{{ langService.isArabic() ? 'تاريخ الانتهاء' : 'Expires' }}</th>
+                          <th>{{ langService.isArabic() ? 'الحالة' : 'Status' }}</th>
+                          <th>{{ langService.isArabic() ? 'الإجراءات' : 'Actions' }}</th>
                         </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        @for (code of dataService.discountCodes(); track code.id) {
+                          <tr [class.inactive-row]="!code.isActive">
+                            <td>
+                              <span class="code-badge copyable lg" (click)="copyToClipboard(code.code, 'Promo code copied!')">
+                                <i class="fa-solid fa-tag"></i>
+                                <strong>{{ code.code }}</strong>
+                                <i class="fa-solid fa-copy copy-icon"></i>
+                              </span>
+                            </td>
+                            <td>
+                              <span class="plan-badge" [class.gold]="code.planType === 'gold'" [class.silver]="code.planType === 'silver'">
+                                {{ code.planType.toUpperCase() }}
+                              </span>
+                            </td>
+                            <td>
+                              <span class="discount-pill" [class.fifty]="code.rewardType === 'free'" [class.thirty]="code.rewardType === 'percentage'">
+                                @if (code.rewardType === 'free') {
+                                  FREE • {{ code.durationLabel }}
+                                } @else if (code.rewardType === 'percentage') {
+                                  {{ code.discountValue }}% OFF
+                                } @else {
+                                  {{ code.discountValue }} EGP OFF
+                                }
+                              </span>
+                            </td>
+                            <td>
+                              <div class="usage-progress-wrap">
+                                <div class="usage-text">
+                                  <strong>{{ code.redemptionCount }}</strong> / {{ code.maxRedemptions }}
+                                </div>
+                                <div class="progress-track">
+                                  <div
+                                    class="progress-fill"
+                                    [style.width]="(code.maxRedemptions > 0 ? (code.redemptionCount / code.maxRedemptions * 100) : 0) + '%'"
+                                    [class.full]="code.redemptionCount >= code.maxRedemptions"
+                                  ></div>
+                                </div>
+                              </div>
+                            </td>
+                            <td class="date-cell">{{ code.expiresAt || 'No expiry' }}</td>
+                            <td>
+                              <label class="toggle-switch">
+                                <input
+                                  type="checkbox"
+                                  [checked]="code.isActive"
+                                  (change)="toggleCode(code.id)"
+                                />
+                                <span class="slider"></span>
+                              </label>
+                              <span class="toggle-label">
+                                {{ code.isActive ? (langService.isArabic() ? 'نشط' : 'Active') : (langService.isArabic() ? 'معطل' : 'Disabled') }}
+                              </span>
+                            </td>
+                            <td>
+                              <div class="promo-actions-group">
+                                <button
+                                  type="button"
+                                  class="promo-icon-btn history"
+                                  (click)="openRedemptionHistory(code)"
+                                  [attr.title]="langService.isArabic() ? 'سجل الاستخدام' : 'Redemption History'"
+                                >
+                                  <i class="fa-solid fa-clock-rotate-left"></i>
+                                </button>
+                                <button
+                                  type="button"
+                                  class="promo-icon-btn edit"
+                                  (click)="openEditPromo(code)"
+                                  [attr.title]="langService.isArabic() ? 'تعديل الإعدادات' : 'Edit Settings'"
+                                >
+                                  <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button
+                                  type="button"
+                                  class="delete-icon-btn"
+                                  (click)="deleteCode(code.id)"
+                                  [attr.title]="langService.isArabic() ? 'حذف / تعطيل الكود' : 'Delete / Deactivate'"
+                                >
+                                  <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
               </div>
+
+              <!-- Edit Promo Modal -->
+              @if (editingPromo()) {
+                <div class="promo-modal-backdrop" (click)="closeEditPromo()">
+                  <div class="promo-modal-card" (click)="$event.stopPropagation()">
+                    <div class="panel-header">
+                      <h3 class="panel-title">
+                        {{ langService.isArabic() ? 'تعديل الكود:' : 'Edit Promo Code:' }}
+                        <span class="highlight">{{ editingPromo()?.code }}</span>
+                      </h3>
+                      <button type="button" class="promo-icon-btn" (click)="closeEditPromo()">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    </div>
+
+                    <div class="promo-grid-2">
+                      <div class="form-field">
+                        <label class="form-label">{{ langService.isArabic() ? 'الباقة:' : 'Plan:' }}</label>
+                        <select [(ngModel)]="editPromoPlanType" class="dash-select">
+                          <option value="silver">Silver</option>
+                          <option value="gold">Gold</option>
+                          <option value="both">Both</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label">{{ langService.isArabic() ? 'المدة:' : 'Duration:' }}</label>
+                        <select [(ngModel)]="editPromoDurationType" class="dash-select">
+                          <option value="7_days">7 Days</option>
+                          <option value="14_days">14 Days</option>
+                          <option value="1_month">1 Month</option>
+                          <option value="3_months">3 Months</option>
+                          <option value="6_months">6 Months</option>
+                          <option value="12_months">12 Months</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                      </div>
+                      @if (editPromoDurationType === 'custom') {
+                        <div class="form-field">
+                          <label class="form-label">{{ langService.isArabic() ? 'أيام مخصصة:' : 'Custom Days:' }}</label>
+                          <input type="number" [(ngModel)]="editPromoCustomDays" min="1" max="730" />
+                        </div>
+                      }
+                      <div class="form-field">
+                        <label class="form-label">{{ langService.isArabic() ? 'نوع المكافأة:' : 'Reward Type:' }}</label>
+                        <select [(ngModel)]="editPromoRewardType" class="dash-select">
+                          <option value="free">Free Subscription</option>
+                          <option value="percentage">Percentage (%)</option>
+                          <option value="fixed">Fixed (EGP)</option>
+                        </select>
+                      </div>
+                      @if (editPromoRewardType !== 'free') {
+                        <div class="form-field">
+                          <label class="form-label">{{ langService.isArabic() ? 'قيمة الخصم:' : 'Discount Value:' }}</label>
+                          <input type="number" [(ngModel)]="editPromoDiscountValue" min="1" />
+                        </div>
+                      }
+                      <div class="form-field">
+                        <label class="form-label">{{ langService.isArabic() ? 'الحد الأقصى:' : 'Max Redemptions:' }}</label>
+                        <input type="number" [(ngModel)]="editPromoMaxUses" min="1" />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label">{{ langService.isArabic() ? 'تاريخ الانتهاء:' : 'Expires At:' }}</label>
+                        <input type="date" [(ngModel)]="editPromoExpiry" />
+                      </div>
+                    </div>
+
+                    <div class="promo-modal-footer">
+                      <button type="button" class="topbar-action-btn" (click)="closeEditPromo()">
+                        {{ langService.isArabic() ? 'إلغاء' : 'Cancel' }}
+                      </button>
+                      <button type="button" class="btn-primary" [disabled]="promoSaving()" (click)="saveEditedPromo()">
+                        {{ langService.isArabic() ? 'حفظ التغييرات' : 'Save Changes' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- Redemption History Modal -->
+              @if (historyPromo()) {
+                <div class="promo-modal-backdrop" (click)="closeRedemptionHistory()">
+                  <div class="promo-modal-card wide" (click)="$event.stopPropagation()">
+                    <div class="panel-header">
+                      <div>
+                        <h3 class="panel-title">
+                          {{ langService.isArabic() ? 'سجل استخدام الكود:' : 'Redemption History:' }}
+                          <span class="highlight">{{ historyPromo()?.code }}</span>
+                        </h3>
+                        <p class="panel-sub">
+                          {{ historyPromo()?.redemptionCount }} / {{ historyPromo()?.maxRedemptions }}
+                          {{ langService.isArabic() ? 'مرات استخدام' : 'total redemptions' }}
+                        </p>
+                      </div>
+                      <button type="button" class="promo-icon-btn" (click)="closeRedemptionHistory()">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    </div>
+
+                    @if (historyLoading()) {
+                      <p class="panel-sub">{{ langService.isArabic() ? 'جاري التحميل...' : 'Loading redemption history...' }}</p>
+                    } @else if (historyRedemptions().length === 0) {
+                      <div class="empty-promo-state">
+                        <i class="fa-solid fa-users-slash"></i>
+                        <p>{{ langService.isArabic() ? 'لم يقم أي مستخدم باستخدام هذا الكود بعد.' : 'No users have redeemed this promo code yet.' }}</p>
+                      </div>
+                    } @else {
+                      <div class="table-responsive">
+                        <table class="dash-table">
+                          <thead>
+                            <tr>
+                              <th>{{ langService.isArabic() ? 'المستخدم' : 'User' }}</th>
+                              <th>{{ langService.isArabic() ? 'الباقة' : 'Plan' }}</th>
+                              <th>{{ langService.isArabic() ? 'المدة' : 'Duration' }}</th>
+                              <th>{{ langService.isArabic() ? 'الخصم' : 'Discount' }}</th>
+                              <th>{{ langService.isArabic() ? 'التاريخ' : 'Redeemed At' }}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (r of historyRedemptions(); track r.id) {
+                              <tr>
+                                <td>
+                                  <div class="user-name">{{ r.userName }}</div>
+                                  <div class="user-email">{{ r.userEmail }}</div>
+                                </td>
+                                <td><span class="code-badge">{{ r.planApplied }}</span></td>
+                                <td>{{ r.durationDays }}d</td>
+                                <td>{{ r.discountAppliedEgp }} EGP</td>
+                                <td class="date-cell">{{ r.redeemedAt ? r.redeemedAt.split('T')[0] : '—' }}</td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
             </section>
           }
 
@@ -2828,10 +3072,139 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
         50% { opacity: 0.75; }
       }
 
+      /* ================= PROMO MANAGEMENT EXTENSIONS ================= */
+      .promo-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+
+      .promo-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1rem;
+      }
+
+      .promo-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+
+      .dash-select {
+        width: 100%;
+        padding: 0.72rem 0.9rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(11, 14, 20, 0.9);
+        color: #fff;
+        font-size: 0.9rem;
+        outline: none;
+      }
+
+      .promo-submit-row {
+        margin-top: 1.25rem;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .promo-alert-error {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        font-size: 0.88rem;
+      }
+
+      .promo-actions-group {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .promo-icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.05);
+        color: #e2e8f0;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+      }
+
+      .promo-icon-btn.history:hover {
+        background: rgba(56, 189, 248, 0.2);
+        color: #38bdf8;
+        border-color: rgba(56, 189, 248, 0.45);
+      }
+
+      .promo-icon-btn.edit:hover {
+        background: rgba(212, 168, 67, 0.2);
+        color: #f3d474;
+        border-color: rgba(212, 168, 67, 0.45);
+      }
+
+      .empty-promo-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: rgba(255, 255, 255, 0.55);
+      }
+
+      .empty-promo-state i {
+        font-size: 2rem;
+        margin-bottom: 0.75rem;
+        opacity: 0.5;
+      }
+
+      .promo-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        padding: 1rem;
+      }
+
+      .promo-modal-card {
+        width: 100%;
+        max-width: 560px;
+        max-height: 85vh;
+        overflow-y: auto;
+        background: #141923;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 1.5rem;
+      }
+
+      .promo-modal-card.wide {
+        max-width: 780px;
+      }
+
+      .promo-modal-footer {
+        margin-top: 1.4rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+      }
+
       /* ================= RESPONSIVE DESIGN ================= */
       @media (max-width: 1024px) {
         .overview-grid-2,
-        .settings-grid {
+        .settings-grid,
+        .promo-grid-3,
+        .promo-grid-2 {
           grid-template-columns: 1fr;
         }
 
@@ -2911,16 +3284,32 @@ export class DashboardComponent implements OnInit {
   userFilterStatus = signal<'all' | 'active' | 'gold_streak' | 'banned'>('all');
   subGatewayFilter = signal<'all' | 'Kashier'>('all');
 
-  // Discount creation form
-  presetPercentages: (10 | 15 | 20 | 30 | 50)[] = [10, 15, 20, 30, 50];
+  // Promo code creation & management state
+  promoSaving = signal<boolean>(false);
   newDiscountCode = '';
-  newDiscountPercent: 10 | 15 | 20 | 30 | 50 = 50;
+  newPromoPlanType: PromoPlanType = 'gold';
+  newPromoDurationType: PromoDurationType = '1_month';
+  newPromoCustomDays = 30;
+  newPromoRewardType: PromoRewardType = 'free';
+  newPromoDiscountValue = 25;
   newDiscountMaxUses = 100;
   newDiscountExpiry = '2026-12-31';
 
-  selectPercent(p: 10 | 15 | 20 | 30 | 50): void {
-    this.newDiscountPercent = p;
-  }
+  // Edit promo modal state
+  editingPromo = signal<DiscountCodeItem | null>(null);
+  editPromoPlanType: PromoPlanType = 'both';
+  editPromoDurationType: PromoDurationType = '1_month';
+  editPromoCustomDays = 30;
+  editPromoRewardType: PromoRewardType = 'percentage';
+  editPromoDiscountValue = 20;
+  editPromoMaxUses = 100;
+  editPromoExpiry = '';
+
+  // Redemption history modal state
+  historyPromo = signal<DiscountCodeItem | null>(null);
+  historyLoading = signal<boolean>(false);
+  historyRedemptions = signal<PromoRedemptionItem[]>([]);
+  historyAuditLog = signal<PromoAuditLogItem[]>([]);
 
   // Password change form
   newAdminPass = '';
@@ -3027,40 +3416,132 @@ export class DashboardComponent implements OnInit {
   }
 
   generateRandomCode(): void {
-    const prefixes = ['GOLD', 'FIT', 'SUMMER', 'HERO', 'ALPHA'];
-    const p = prefixes[Math.floor(Math.random() * prefixes.length)];
-    const num = Math.floor(100 + Math.random() * 900);
-    this.newDiscountCode = `${p}${this.newDiscountPercent}_${num}`;
+    const prefix =
+      this.newPromoPlanType === 'silver'
+        ? 'SILVER'
+        : this.newPromoPlanType === 'gold'
+        ? 'GOLD'
+        : 'GETFIT';
+    const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+    this.newDiscountCode = `${prefix}-${rand}`;
   }
 
-  onCreateDiscountCode(): void {
-    if (!this.newDiscountCode.trim()) {
-      this.generateRandomCode();
-    }
-    const res = this.dataService.createDiscountCode(
-      this.newDiscountCode,
-      this.newDiscountPercent,
-      this.newDiscountMaxUses,
-      this.newDiscountExpiry,
-      this.authService.currentAdmin()?.name || 'Ahmed Amr'
-    );
+  async onCreateDiscountCode(): Promise<void> {
+    if (this.promoSaving()) return;
+    this.promoSaving.set(true);
+    try {
+      const res = await this.dataService.createPromoCode({
+        code: this.newDiscountCode.trim() || undefined,
+        autoGenerate: !this.newDiscountCode.trim(),
+        planType: this.newPromoPlanType,
+        durationType: this.newPromoDurationType,
+        customDurationDays:
+          this.newPromoDurationType === 'custom'
+            ? Number(this.newPromoCustomDays)
+            : undefined,
+        rewardType: this.newPromoRewardType,
+        discountValue:
+          this.newPromoRewardType === 'free'
+            ? 100
+            : Number(this.newPromoDiscountValue),
+        maxRedemptions: Number(this.newDiscountMaxUses) || 100,
+        expiresAt: this.newDiscountExpiry || null,
+        isActive: true,
+      });
 
+      this.showToast(res.message);
+      if (res.success) {
+        this.newDiscountCode = '';
+      }
+    } finally {
+      this.promoSaving.set(false);
+    }
+  }
+
+  async toggleCode(id: string): Promise<void> {
+    const res = await this.dataService.toggleDiscountCode(id);
     if (res.success) {
-      this.showToast(res.message);
-      this.newDiscountCode = '';
+      this.showToast(
+        this.langService.isArabic()
+          ? 'تم تحديث حالة الكود بنجاح'
+          : 'Promo code status updated'
+      );
     } else {
-      this.showToast(res.message);
+      this.showToast(res.message || 'Failed to update promo code status');
     }
   }
 
-  toggleCode(id: string): void {
-    this.dataService.toggleDiscountCode(id);
-    this.showToast(this.langService.isArabic() ? 'تم تحديث حالة الكود بنجاح' : 'Promo code status updated');
+  async deleteCode(id: string): Promise<void> {
+    const res = await this.dataService.deleteDiscountCode(id);
+    this.showToast(res.message);
   }
 
-  deleteCode(id: string): void {
-    this.dataService.deleteDiscountCode(id);
-    this.showToast(this.langService.isArabic() ? 'تم حذف الكود بنجاح' : 'Promo code deleted');
+  openEditPromo(code: DiscountCodeItem): void {
+    this.editingPromo.set(code);
+    this.editPromoPlanType = code.planType;
+    this.editPromoDurationType = code.durationType;
+    this.editPromoCustomDays = code.durationDays;
+    this.editPromoRewardType = code.rewardType;
+    this.editPromoDiscountValue = code.discountValue;
+    this.editPromoMaxUses = code.maxRedemptions;
+    this.editPromoExpiry = code.expiresAt || '';
+  }
+
+  closeEditPromo(): void {
+    this.editingPromo.set(null);
+  }
+
+  async saveEditedPromo(): Promise<void> {
+    const target = this.editingPromo();
+    if (!target || this.promoSaving()) return;
+    this.promoSaving.set(true);
+    try {
+      const res = await this.dataService.updatePromoCode(target.id, {
+        planType: this.editPromoPlanType,
+        durationType: this.editPromoDurationType,
+        customDurationDays:
+          this.editPromoDurationType === 'custom'
+            ? Number(this.editPromoCustomDays)
+            : undefined,
+        rewardType: this.editPromoRewardType,
+        discountValue:
+          this.editPromoRewardType === 'free'
+            ? 100
+            : Number(this.editPromoDiscountValue),
+        maxRedemptions: Number(this.editPromoMaxUses),
+        expiresAt: this.editPromoExpiry || null,
+      });
+      this.showToast(res.message);
+      if (res.success) {
+        this.closeEditPromo();
+      }
+    } finally {
+      this.promoSaving.set(false);
+    }
+  }
+
+  async openRedemptionHistory(code: DiscountCodeItem): Promise<void> {
+    this.historyPromo.set(code);
+    this.historyLoading.set(true);
+    this.historyRedemptions.set([]);
+    this.historyAuditLog.set([]);
+    try {
+      const res = await this.dataService.fetchPromoRedemptions(code.id);
+      if (res.success) {
+        this.historyRedemptions.set(res.redemptions);
+        this.historyAuditLog.set(res.auditLog);
+      } else {
+        this.showToast(res.message || 'Could not load redemption history');
+      }
+    } finally {
+      this.historyLoading.set(false);
+    }
+  }
+
+  closeRedemptionHistory(): void {
+    this.historyPromo.set(null);
+    this.historyRedemptions.set([]);
+    this.historyAuditLog.set([]);
   }
 
   exportPreRegs(): void {
@@ -3098,10 +3579,14 @@ export class DashboardComponent implements OnInit {
 
   refreshData(): void {
     this.isRefreshing.set(true);
-    setTimeout(() => {
+    void this.dataService.fetchPromoCodes().finally(() => {
       this.isRefreshing.set(false);
-      this.showToast(this.langService.isArabic() ? 'تمت مزامنة وتحديث البيانات' : 'All dashboard feeds synced');
-    }, 600);
+      this.showToast(
+        this.langService.isArabic()
+          ? 'تمت مزامنة وتحديث البيانات'
+          : 'All dashboard feeds synced'
+      );
+    });
   }
 
   showToast(msg: string): void {

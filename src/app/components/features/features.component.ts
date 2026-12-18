@@ -296,10 +296,10 @@ export class FeaturesComponent {
       badgeClass: 'badge-red',
       title: '100% Secure & Private Architecture',
       titleAr: 'بنية آمنة ومشفرة 100%',
-      description: 'Your health data belongs to you. GetFit keeps your personal information protected with ultra-fast synchronization and complete privacy control.',
-      descriptionAr: 'بياناتك الصحية ملكك وحدك. يحافظ GetFit على خصوصيتك مع مزامنة سريعة للغاية وتشغيل آمن دون أي تتبع.',
+      description: 'Your health data belongs to you. GetFit keeps your personal information protected with encrypted synchronization and strict privacy control — we never sell your data.',
+      descriptionAr: 'بياناتك الصحية ملكك وحدك. يحافظ GetFit على خصوصيتك مع مزامنة آمنة وتشفير كامل دون بيع بياناتك الشخصية أبداً.',
       highlights: [
-        'Zero Data Sales or Tracking',
+        'Zero Data Sales — Privacy-First',
         'Instant Local Storage Load Times',
         'Seamless Cloud Backup Option'
       ],
