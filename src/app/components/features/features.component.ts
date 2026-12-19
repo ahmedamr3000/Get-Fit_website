@@ -82,8 +82,8 @@ interface FeatureItem {
 
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-      gap: 2rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: 1.75rem;
     }
 
     .feature-card {
@@ -96,8 +96,8 @@ interface FeatureItem {
 
     .feature-card:hover {
       transform: translateY(-6px);
-      border-color: rgba(230, 57, 70, 0.4);
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(230, 57, 70, 0.15);
+      border-color: rgba(20, 184, 166, 0.4);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(20, 184, 166, 0.15);
     }
 
     .card-header-row {
@@ -118,17 +118,17 @@ interface FeatureItem {
     }
 
     .feat-icon-box.badge-red {
-      background: rgba(230, 57, 70, 0.15);
+      background: rgba(20, 184, 166, 0.15);
       color: var(--accent-red);
     }
 
     .feat-icon-box.badge-mint {
-      background: rgba(6, 214, 160, 0.15);
+      background: rgba(45, 212, 191, 0.15);
       color: var(--accent-mint);
     }
 
     .feat-icon-box.badge-purple {
-      background: rgba(155, 93, 229, 0.15);
+      background: rgba(212, 168, 67, 0.15);
       color: var(--accent-purple);
     }
 
@@ -138,7 +138,7 @@ interface FeatureItem {
     }
 
     .feat-icon-box.badge-gold {
-      background: rgba(255, 215, 0, 0.15);
+      background: rgba(212, 168, 67, 0.15);
       color: var(--accent-gold);
     }
 
@@ -179,8 +179,19 @@ interface FeatureItem {
     }
 
     @media (max-width: 768px) {
+      .features-section {
+        padding: 4rem 0;
+      }
       .features-grid {
         grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .feature-card {
+        padding: 1.6rem;
+      }
+      .card-header-row {
+        flex-wrap: wrap;
+        gap: 0.75rem;
       }
     }
   `]

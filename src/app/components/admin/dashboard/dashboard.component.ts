@@ -52,7 +52,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
           <a routerLink="/" class="brand-link">
             <div class="logo-box">
               <img
-                src="./Gemini_Generated_Image_ecet84ecet84ecet.png"
+                src="./logo.png"
                 alt="GetFit Logo"
                 class="brand-img"
               />
@@ -1516,7 +1516,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       .orb-red {
         width: 600px;
         height: 600px;
-        background: var(--accent-red, #e63946);
+        background: var(--accent-red, #14b8a6);
         top: -150px;
         right: 10%;
       }
@@ -1539,10 +1539,10 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
         align-items: center;
         gap: 0.75rem;
         padding: 0.9rem 1.4rem;
-        background: rgba(18, 20, 32, 0.95);
-        border: 1px solid var(--accent-red, #e63946);
+        background: rgba(14, 18, 26, 0.95);
+        border: 1px solid var(--accent-red, #14b8a6);
         border-radius: 14px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(230, 57, 70, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(20, 184, 166, 0.3);
         color: #ffffff;
         font-size: 0.95rem;
         font-weight: 600;
@@ -1594,12 +1594,12 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       .logo-box {
         width: 38px;
         height: 38px;
-        background: linear-gradient(135deg, var(--accent-red, #e63946) 0%, #c1121f 100%);
+        background: linear-gradient(135deg, var(--accent-red, #14b8a6) 0%, #0d9488 100%);
         border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 0 15px rgba(230, 57, 70, 0.4);
+        box-shadow: 0 0 15px rgba(20, 184, 166, 0.4);
       }
 
       .brand-img {
@@ -1622,7 +1622,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .brand-title .highlight {
-        color: var(--accent-red, #e63946);
+        color: var(--accent-red, #14b8a6);
       }
 
       .brand-tag {
@@ -1717,11 +1717,11 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .nav-item.active {
-        background: linear-gradient(135deg, rgba(230, 57, 70, 0.2) 0%, rgba(193, 18, 31, 0.1) 100%);
-        border: 1px solid rgba(230, 57, 70, 0.4);
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.2) 0%, rgba(193, 18, 31, 0.1) 100%);
+        border: 1px solid rgba(20, 184, 166, 0.4);
         color: #ffffff;
         font-weight: 600;
-        box-shadow: 0 4px 15px rgba(230, 57, 70, 0.15);
+        box-shadow: 0 4px 15px rgba(20, 184, 166, 0.15);
       }
 
       .nav-icon {
@@ -1733,7 +1733,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .nav-item.active .nav-icon {
-        color: var(--accent-red, #e63946);
+        color: var(--accent-red, #14b8a6);
       }
 
       .nav-label {
@@ -1755,7 +1755,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .nav-count.highlight {
-        background: rgba(230, 57, 70, 0.2);
+        background: rgba(20, 184, 166, 0.2);
         color: #ff99a1;
       }
 
@@ -1768,8 +1768,8 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: var(--accent-red, #e63946);
-        box-shadow: 0 0 6px var(--accent-red, #e63946);
+        background: var(--accent-red, #14b8a6);
+        box-shadow: 0 0 6px var(--accent-red, #14b8a6);
       }
 
       .sidebar-footer {
@@ -1792,7 +1792,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
         height: 36px;
         border-radius: 10px;
         object-fit: cover;
-        border: 2px solid var(--accent-red, #e63946);
+        border: 2px solid var(--accent-red, #14b8a6);
       }
 
       .admin-info {
@@ -1813,7 +1813,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
 
       .admin-role {
         font-size: 0.7rem;
-        color: var(--accent-red, #e63946);
+        color: var(--accent-red, #14b8a6);
         font-weight: 600;
       }
 
@@ -1828,7 +1828,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .logout-icon-btn:hover {
-        color: var(--accent-red, #e63946);
+        color: var(--accent-red, #14b8a6);
       }
 
       /* ================= MAIN CONTENT LAYOUT ================= */
@@ -1936,7 +1936,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       .topbar-search input:focus {
         width: 260px;
         background: rgba(255, 255, 255, 0.08);
-        border-color: var(--accent-red, #e63946);
+        border-color: var(--accent-red, #14b8a6);
         outline: none;
       }
 
@@ -1962,13 +1962,13 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .topbar-action-btn.visit-btn {
-        background: rgba(230, 57, 70, 0.15);
-        border-color: rgba(230, 57, 70, 0.35);
+        background: rgba(20, 184, 166, 0.15);
+        border-color: rgba(20, 184, 166, 0.35);
         color: #ff99a1;
       }
 
       .topbar-action-btn.visit-btn:hover {
-        background: var(--accent-red, #e63946);
+        background: var(--accent-red, #14b8a6);
         color: #ffffff;
       }
 
@@ -1980,7 +1980,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
 
       /* ================= GENERIC CARD & PANEL STYLES ================= */
       .card {
-        background: rgba(18, 20, 32, 0.7);
+        background: rgba(14, 18, 26, 0.7);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 18px;
         box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
@@ -2017,7 +2017,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
 
       .counter-badge {
         font-size: 0.85rem;
-        color: var(--accent-red, #e63946);
+        color: var(--accent-red, #14b8a6);
         font-weight: 700;
       }
 
@@ -2050,7 +2050,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .kpi-card {
-        background: rgba(18, 20, 32, 0.75);
+        background: rgba(14, 18, 26, 0.75);
         backdrop-filter: blur(16px);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 18px;
@@ -2089,9 +2089,9 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .kpi-icon-wrap.red {
-        background: rgba(230, 57, 70, 0.15);
+        background: rgba(20, 184, 166, 0.15);
         color: #ff808b;
-        border: 1px solid rgba(230, 57, 70, 0.3);
+        border: 1px solid rgba(20, 184, 166, 0.3);
       }
 
       .kpi-icon-wrap.cyan {
@@ -2189,15 +2189,15 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .bar-fill {
-        background: linear-gradient(180deg, rgba(230, 57, 70, 0.8) 0%, rgba(193, 18, 31, 0.3) 100%);
+        background: linear-gradient(180deg, rgba(20, 184, 166, 0.8) 0%, rgba(193, 18, 31, 0.3) 100%);
         border-radius: 8px;
         transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         position: relative;
       }
 
       .bar-fill.highlight {
-        background: linear-gradient(180deg, var(--accent-red, #e63946) 0%, #c1121f 100%);
-        box-shadow: 0 0 15px rgba(230, 57, 70, 0.5);
+        background: linear-gradient(180deg, var(--accent-red, #14b8a6) 0%, #0d9488 100%);
+        box-shadow: 0 0 15px rgba(20, 184, 166, 0.5);
       }
 
       .bar-tooltip {
@@ -2275,7 +2275,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .shortcut-icon.red {
-        background: rgba(230, 57, 70, 0.15);
+        background: rgba(20, 184, 166, 0.15);
         color: #ff99a1;
       }
 
@@ -2406,8 +2406,8 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .code-badge.copyable:hover {
-        background: rgba(230, 57, 70, 0.2);
-        border-color: var(--accent-red, #e63946);
+        background: rgba(20, 184, 166, 0.2);
+        border-color: var(--accent-red, #14b8a6);
         color: #ffffff;
       }
 
@@ -2459,8 +2459,8 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .gateway-pill.kashier {
-        background: rgba(6, 214, 160, 0.12);
-        border: 1px solid rgba(6, 214, 160, 0.3);
+        background: rgba(45, 212, 191, 0.12);
+        border: 1px solid rgba(45, 212, 191, 0.3);
         color: #06d6a0;
       }
 
@@ -2610,7 +2610,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       .view-all-link {
         background: none;
         border: none;
-        color: var(--accent-red, #e63946);
+        color: var(--accent-red, #14b8a6);
         font-size: 0.85rem;
         font-weight: 600;
         cursor: pointer;
@@ -2683,16 +2683,16 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .filter-chip.active {
-        background: var(--accent-red, #e63946);
-        border-color: var(--accent-red, #e63946);
+        background: var(--accent-red, #14b8a6);
+        border-color: var(--accent-red, #14b8a6);
         color: #ffffff;
-        box-shadow: 0 0 15px rgba(230, 57, 70, 0.4);
+        box-shadow: 0 0 15px rgba(20, 184, 166, 0.4);
       }
 
       /* ================= DISCOUNT CODES CREATOR ================= */
       .create-code-card {
-        border-color: rgba(230, 57, 70, 0.3);
-        background: linear-gradient(135deg, rgba(230, 57, 70, 0.06) 0%, rgba(18, 20, 32, 0.9) 100%);
+        border-color: rgba(20, 184, 166, 0.3);
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.06) 0%, rgba(14, 18, 26, 0.9) 100%);
       }
 
       .percent-presets {
@@ -2723,9 +2723,9 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .percent-btn.selected {
-        background: linear-gradient(135deg, var(--accent-red, #e63946) 0%, #c1121f 100%);
-        border-color: var(--accent-red, #e63946);
-        box-shadow: 0 0 20px rgba(230, 57, 70, 0.4);
+        background: linear-gradient(135deg, var(--accent-red, #14b8a6) 0%, #0d9488 100%);
+        border-color: var(--accent-red, #14b8a6);
+        box-shadow: 0 0 20px rgba(20, 184, 166, 0.4);
       }
 
       .percent-num {
@@ -2762,7 +2762,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
       }
 
       .form-field input {
-        background: rgba(10, 11, 16, 0.8);
+        background: rgba(11, 14, 20, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 12px;
         padding: 0.75rem 1rem;
@@ -2883,7 +2883,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
 
       .progress-fill {
         height: 100%;
-        background: var(--accent-red, #e63946);
+        background: var(--accent-red, #14b8a6);
         border-radius: 10px;
         transition: width 0.4s ease;
       }
@@ -2909,7 +2909,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
         display: flex;
         align-items: center;
         gap: 1.5rem;
-        background: linear-gradient(135deg, rgba(234, 179, 8, 0.08) 0%, rgba(18, 20, 32, 0.9) 100%);
+        background: linear-gradient(135deg, rgba(234, 179, 8, 0.08) 0%, rgba(14, 18, 26, 0.9) 100%);
         border-color: rgba(234, 179, 8, 0.3);
       }
 
@@ -3024,7 +3024,7 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
 
       /* ================= BUTTONS & ANIMATIONS ================= */
       .btn-primary {
-        background: linear-gradient(135deg, var(--accent-red, #e63946) 0%, #c1121f 100%);
+        background: linear-gradient(135deg, var(--accent-red, #14b8a6) 0%, #0d9488 100%);
         color: #ffffff;
         border: none;
         padding: 0.65rem 1.25rem;
@@ -3036,13 +3036,13 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
-        box-shadow: 0 4px 15px rgba(230, 57, 70, 0.35);
+        box-shadow: 0 4px 15px rgba(20, 184, 166, 0.35);
         transition: all 0.25s ease;
       }
 
       .btn-primary:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(230, 57, 70, 0.5);
+        box-shadow: 0 8px 25px rgba(20, 184, 166, 0.5);
       }
 
       .animate-fade-in {

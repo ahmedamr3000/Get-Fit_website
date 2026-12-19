@@ -650,7 +650,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       .billing-tabs {
         display: inline-flex;
         align-items: center;
-        background: rgba(20, 23, 36, 0.85);
+        background: rgba(20, 25, 35, 0.85);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 50px;
         padding: 0.4rem;
@@ -685,7 +685,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       }
 
       .save-tag {
-        background: #ffd700;
+        background: #d4a843;
         color: #000000;
         font-size: 0.65rem;
         font-weight: 800;
@@ -724,8 +724,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         border: 2px solid var(--accent-gold);
         background: linear-gradient(
           180deg,
-          rgba(255, 215, 0, 0.12) 0%,
-          rgba(18, 22, 38, 0.95) 100%
+          rgba(212, 168, 67, 0.12) 0%,
+          rgba(20, 25, 35, 0.95) 100%
         );
       }
 
@@ -734,14 +734,14 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         top: -14px;
         left: 50%;
         transform: translateX(-50%);
-        background: linear-gradient(135deg, #ffd700 0%, #b8860b 100%);
+        background: linear-gradient(135deg, #d4a843 0%, #a8842f 100%);
         color: #000000;
         padding: 0.35rem 1.2rem;
         border-radius: 50px;
         font-size: 0.75rem;
         font-weight: 800;
         letter-spacing: 0.5px;
-        box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        box-shadow: 0 0 20px rgba(212, 168, 67, 0.4);
         white-space: nowrap;
       }
 
@@ -765,7 +765,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       }
 
       .plan-icon-box.mint {
-        background: rgba(6, 214, 160, 0.15);
+        background: rgba(45, 212, 191, 0.15);
         color: var(--accent-mint);
       }
 
@@ -776,9 +776,9 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       }
 
       .plan-icon-box.gold {
-        background: rgba(255, 215, 0, 0.15);
+        background: rgba(212, 168, 67, 0.15);
         color: var(--accent-gold);
-        border: 1px solid rgba(255, 215, 0, 0.3);
+        border: 1px solid rgba(212, 168, 67, 0.3);
       }
 
       .plan-header h3 {
@@ -925,21 +925,21 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         display: inline-flex;
         align-items: center;
         gap: 0.6rem;
-        background: rgba(6, 214, 160, 0.08);
-        border: 1px solid rgba(6, 214, 160, 0.25);
+        background: rgba(45, 212, 191, 0.08);
+        border: 1px solid rgba(45, 212, 191, 0.25);
         border-radius: 12px;
         padding: 0.65rem 1.1rem;
         backdrop-filter: blur(8px);
         transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(6, 214, 160, 0.08);
+        box-shadow: 0 4px 15px rgba(45, 212, 191, 0.08);
         flex-shrink: 0;
       }
 
       .ref-number-badge:hover {
-        background: rgba(6, 214, 160, 0.15);
-        border-color: rgba(6, 214, 160, 0.45);
+        background: rgba(45, 212, 191, 0.15);
+        border-color: rgba(45, 212, 191, 0.45);
         transform: translateY(-1px);
-        box-shadow: 0 6px 18px rgba(6, 214, 160, 0.18);
+        box-shadow: 0 6px 18px rgba(45, 212, 191, 0.18);
       }
 
       .ref-icon {
@@ -961,7 +961,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         color: var(--accent-mint);
         font-size: 0.98rem;
         letter-spacing: 0.5px;
-        background: rgba(6, 214, 160, 0.18);
+        background: rgba(45, 212, 191, 0.18);
         padding: 0.2rem 0.6rem;
         border-radius: 6px;
         font-family: monospace;
@@ -987,7 +987,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       }
 
       .modal-card {
-        background: #111424;
+        background: #0f131b;
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 24px;
         width: 100%;
@@ -1060,8 +1060,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
 
       .ref-info-box {
         margin-top: 1rem;
-        background: rgba(155, 93, 229, 0.12);
-        border: 1px solid rgba(155, 93, 229, 0.3);
+        background: rgba(212, 168, 67, 0.12);
+        border: 1px solid rgba(212, 168, 67, 0.3);
         border-radius: 14px;
         padding: 1rem;
         display: flex;
@@ -1116,9 +1116,9 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         margin: 1.5rem auto;
         padding: 1.25rem 1.5rem;
         border-radius: 16px;
-        background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(230, 57, 70, 0.1) 100%);
-        border: 1px solid rgba(255, 215, 0, 0.3);
-        box-shadow: 0 8px 24px rgba(255, 215, 0, 0.1);
+        background: linear-gradient(135deg, rgba(212, 168, 67, 0.1) 0%, rgba(20, 184, 166, 0.1) 100%);
+        border: 1px solid rgba(212, 168, 67, 0.3);
+        box-shadow: 0 8px 24px rgba(212, 168, 67, 0.1);
       }
 
       .promo-badge {
@@ -1126,8 +1126,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         padding: 0.25rem 0.75rem;
         font-size: 0.8rem;
         font-weight: 700;
-        color: #ffd700;
-        background: rgba(255, 215, 0, 0.15);
+        color: #d4a843;
+        background: rgba(212, 168, 67, 0.15);
         border-radius: 20px;
         margin-bottom: 0.5rem;
       }
@@ -1138,11 +1138,43 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       }
 
       @media (max-width: 992px) {
+        .pricing-section {
+          padding: 4rem 0;
+        }
         .pricing-grid {
           grid-template-columns: 1fr;
+          gap: 1.75rem;
         }
         .billing-tabs {
           width: 100%;
+          border-radius: 20px;
+          padding: 0.5rem;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .billing-tab-btn {
+          padding: 0.55rem 0.95rem;
+          font-size: 0.84rem;
+        }
+        .pricing-card {
+          padding: 2rem 1.35rem;
+        }
+        .price-box .amount {
+          font-size: 2.2rem;
+        }
+        .payment-trust-bar {
+          padding: 1.35rem;
+        }
+        .ref-number-badge {
+          width: 100%;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        .modal-header,
+        .modal-body,
+        .modal-actions {
+          padding: 1.15rem 1.25rem;
         }
       }
     `,

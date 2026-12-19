@@ -21,7 +21,7 @@ import { LanguageService } from '../../../services/language.service';
         <div class="brand-box">
           <div class="logo-badge">
             <img
-              src="./Gemini_Generated_Image_ecet84ecet84ecet.png"
+              src="./logo.png"
               alt="GetFit Logo"
               class="brand-icon"
             />
@@ -143,8 +143,8 @@ import { LanguageService } from '../../../services/language.service';
         width: 100%;
         background-color: var(--bg-primary);
         background-image: 
-          radial-gradient(circle at 50% 0%, rgba(230, 57, 70, 0.12) 0%, transparent 60%),
-          radial-gradient(circle at 100% 100%, rgba(155, 93, 229, 0.1) 0%, transparent 50%);
+          radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.12) 0%, transparent 60%),
+          radial-gradient(circle at 100% 100%, rgba(212, 168, 67, 0.1) 0%, transparent 50%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -200,9 +200,9 @@ import { LanguageService } from '../../../services/language.service';
         height: 72px;
         margin: 0 auto 1.25rem;
         border-radius: 20px;
-        background: linear-gradient(135deg, rgba(230, 57, 70, 0.25) 0%, rgba(18, 20, 32, 0.8) 100%);
-        border: 1px solid rgba(230, 57, 70, 0.4);
-        box-shadow: 0 0 35px rgba(230, 57, 70, 0.35);
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.25) 0%, rgba(14, 18, 26, 0.8) 100%);
+        border: 1px solid rgba(20, 184, 166, 0.4);
+        box-shadow: 0 0 35px rgba(20, 184, 166, 0.35);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -233,9 +233,9 @@ import { LanguageService } from '../../../services/language.service';
         font-weight: 800;
         padding: 0.25rem 0.65rem;
         border-radius: 6px;
-        background: rgba(230, 57, 70, 0.2);
-        color: #ff6b7a;
-        border: 1px solid rgba(230, 57, 70, 0.4);
+        background: rgba(20, 184, 166, 0.2);
+        color: #5eead4;
+        border: 1px solid rgba(20, 184, 166, 0.4);
         letter-spacing: 1px;
       }
 
@@ -247,8 +247,8 @@ import { LanguageService } from '../../../services/language.service';
       .login-card {
         padding: 2.5rem;
         border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(18, 20, 32, 0.85);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(230, 57, 70, 0.15);
+        background: rgba(14, 18, 26, 0.85);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(20, 184, 166, 0.15);
       }
 
       .card-header {
@@ -298,13 +298,13 @@ import { LanguageService } from '../../../services/language.service';
       }
 
       .lang-btn:hover {
-        background: rgba(230, 57, 70, 0.2);
+        background: rgba(20, 184, 166, 0.2);
         border-color: var(--accent-red);
       }
 
       .error-banner {
-        background: rgba(230, 57, 70, 0.15);
-        border: 1px solid rgba(230, 57, 70, 0.4);
+        background: rgba(20, 184, 166, 0.15);
+        border: 1px solid rgba(20, 184, 166, 0.4);
         color: #ff8a93;
         padding: 0.85rem 1rem;
         border-radius: 12px;
@@ -351,7 +351,7 @@ import { LanguageService } from '../../../services/language.service';
         width: 100%;
         padding: 0.9rem 1.2rem;
         padding-left: 2.75rem;
-        background: rgba(10, 11, 16, 0.8);
+        background: rgba(11, 14, 20, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 14px;
         color: #ffffff;
@@ -368,8 +368,8 @@ import { LanguageService } from '../../../services/language.service';
 
       .input-field-wrap input:focus {
         border-color: var(--accent-red);
-        background: rgba(10, 11, 16, 0.95);
-        box-shadow: 0 0 18px rgba(230, 57, 70, 0.25);
+        background: rgba(11, 14, 20, 0.95);
+        box-shadow: 0 0 18px rgba(20, 184, 166, 0.25);
       }
 
       .field-icon {

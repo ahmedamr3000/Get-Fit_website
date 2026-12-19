@@ -136,11 +136,11 @@ import { LanguageService } from '../../services/language.service';
         padding: 4.5rem 4rem;
         border-radius: 32px;
         overflow: hidden;
-        border: 1px solid rgba(230, 57, 70, 0.3);
+        border: 1px solid rgba(20, 184, 166, 0.3);
         background: linear-gradient(
           135deg,
-          rgba(22, 27, 46, 0.95) 0%,
-          rgba(35, 15, 25, 0.8) 100%
+          rgba(20, 25, 35, 0.95) 0%,
+          rgba(11, 30, 32, 0.8) 100%
         );
       }
 
@@ -156,7 +156,7 @@ import { LanguageService } from '../../services/language.service';
         right: -10%;
         width: 400px;
         height: 400px;
-        background: rgba(230, 57, 70, 0.25);
+        background: rgba(20, 184, 166, 0.25);
       }
 
       .glow-2 {
@@ -164,7 +164,7 @@ import { LanguageService } from '../../services/language.service';
         left: -10%;
         width: 350px;
         height: 350px;
-        background: rgba(6, 214, 160, 0.15);
+        background: rgba(45, 212, 191, 0.15);
       }
 
       .cta-grid {
@@ -245,7 +245,7 @@ import { LanguageService } from '../../services/language.service';
 
       .email-input:focus {
         border-color: var(--accent-red);
-        box-shadow: 0 0 15px rgba(230, 57, 70, 0.3);
+        box-shadow: 0 0 15px rgba(20, 184, 166, 0.3);
       }
 
       .form-submit-btn {
@@ -254,8 +254,8 @@ import { LanguageService } from '../../services/language.service';
       }
 
       .success-alert {
-        background: rgba(6, 214, 160, 0.12);
-        border: 1px solid rgba(6, 214, 160, 0.3);
+        background: rgba(45, 212, 191, 0.12);
+        border: 1px solid rgba(45, 212, 191, 0.3);
         padding: 1.25rem 1.5rem;
         border-radius: 20px;
         display: flex;
@@ -297,7 +297,7 @@ import { LanguageService } from '../../services/language.service';
         display: flex;
         align-items: center;
         gap: 0.9rem;
-        background: #141724;
+        background: #141923;
         border: 1px solid rgba(255, 255, 255, 0.12);
         padding: 0.75rem 1.6rem;
         border-radius: 14px;
@@ -318,7 +318,7 @@ import { LanguageService } from '../../services/language.service';
         color: #ffffff;
       }
       .store-google .store-icon {
-        color: #00f2fe;
+        color: #2dd4bf;
       }
 
       .store-text {
@@ -338,7 +338,7 @@ import { LanguageService } from '../../services/language.service';
       }
       .store-tag {
         font-size: 0.65rem;
-        background: rgba(230, 57, 70, 0.2);
+        background: rgba(20, 184, 166, 0.2);
         color: var(--accent-red);
         padding: 0.2rem 0.5rem;
         border-radius: 6px;
@@ -363,8 +363,18 @@ import { LanguageService } from '../../services/language.service';
       }
 
       @media (max-width: 992px) {
+        .cta-section {
+          padding: 4rem 0;
+        }
         .cta-card {
-          padding: 2.5rem;
+          padding: 2.5rem 1.75rem;
+          border-radius: 24px;
+        }
+        .cta-text-side h2 {
+          font-size: clamp(1.65rem, 5.5vw, 2.35rem);
+        }
+        .cta-text-side p {
+          font-size: 1rem;
         }
         .cta-grid {
           text-align: center;
@@ -379,7 +389,28 @@ import { LanguageService } from '../../services/language.service';
         .guarantee-row {
           justify-content: center;
           flex-direction: column;
-          gap: 0.8rem;
+          align-items: center;
+          gap: 0.75rem;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .cta-card {
+          padding: 2rem 1.25rem;
+        }
+        .input-wrapper {
+          min-width: 0;
+          width: 100%;
+        }
+        .form-submit-btn {
+          width: 100%;
+        }
+        .cta-buttons {
+          flex-direction: column;
+          width: 100%;
+        }
+        .store-btn {
+          width: 100%;
         }
       }
     `,

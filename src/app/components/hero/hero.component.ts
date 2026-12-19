@@ -113,7 +113,7 @@ import { LanguageService } from '../../services/language.service';
                 <!-- Mock App Top Header -->
                 <div class="mock-app-header">
                   <div class="app-brand-row">
-                    <img src="./Gemini_Generated_Image_ecet84ecet84ecet.png" alt="Logo" class="mock-logo-img">
+                    <img src="./logo.png" alt="Logo" class="mock-logo-img">
                     <div>
                       <span class="greeting">{{ langService.isArabic() ? 'أهلاً بك مجدداً 👋' : 'Welcome back 👋' }}</span>
                       <h3 class="user-name">{{ langService.isArabic() ? 'أحمد علي' : 'Alex Johnson' }}</h3>
@@ -188,7 +188,7 @@ import { LanguageService } from '../../services/language.service';
       left: -5%;
       width: 450px;
       height: 450px;
-      background: rgba(230, 57, 70, 0.22);
+      background: rgba(20, 184, 166, 0.22);
     }
 
     .glow-mint {
@@ -196,7 +196,7 @@ import { LanguageService } from '../../services/language.service';
       right: 5%;
       width: 400px;
       height: 400px;
-      background: rgba(6, 214, 160, 0.15);
+      background: rgba(45, 212, 191, 0.15);
     }
 
     .glow-purple {
@@ -204,7 +204,7 @@ import { LanguageService } from '../../services/language.service';
       right: 35%;
       width: 350px;
       height: 350px;
-      background: rgba(155, 93, 229, 0.15);
+      background: rgba(212, 168, 67, 0.15);
     }
 
     .hero-grid {
@@ -250,7 +250,7 @@ import { LanguageService } from '../../services/language.service';
       display: flex;
       align-items: center;
       gap: 0.8rem;
-      background: #141724;
+      background: #141923;
       border: 1px solid rgba(255, 255, 255, 0.12);
       padding: 0.75rem 1.2rem;
       border-radius: 14px;
@@ -260,7 +260,7 @@ import { LanguageService } from '../../services/language.service';
     }
 
     .store-btn:hover {
-      background: #1e2236;
+      background: #1a2030;
       border-color: rgba(255, 255, 255, 0.3);
       transform: translateY(-3px);
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
@@ -275,7 +275,7 @@ import { LanguageService } from '../../services/language.service';
     }
 
     .store-google .store-icon {
-      color: #00f2fe;
+      color: #2dd4bf;
     }
 
     .store-text {
@@ -299,13 +299,13 @@ import { LanguageService } from '../../services/language.service';
 
     .store-tag {
       font-size: 0.65rem;
-      background: rgba(230, 57, 70, 0.2);
+      background: rgba(20, 184, 166, 0.2);
       color: var(--accent-red);
       padding: 0.2rem 0.5rem;
       border-radius: 6px;
       margin-left: 0.5rem;
       font-weight: 700;
-      border: 1px solid rgba(230, 57, 70, 0.3);
+      border: 1px solid rgba(20, 184, 166, 0.3);
     }
 
     /* Hero Stats */
@@ -333,7 +333,7 @@ import { LanguageService } from '../../services/language.service';
     }
 
     .star-icon {
-      color: #ffd700;
+      color: #d4a843;
       font-size: 1.1rem;
     }
 
@@ -363,7 +363,7 @@ import { LanguageService } from '../../services/language.service';
     /* Floating Widgets around Phone */
     .float-widget {
       position: absolute;
-      background: rgba(18, 22, 38, 0.85);
+      background: rgba(20, 25, 35, 0.85);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 16px;
@@ -402,17 +402,17 @@ import { LanguageService } from '../../services/language.service';
     }
 
     .widget-icon.mint {
-      background: rgba(6, 214, 160, 0.15);
+      background: rgba(45, 212, 191, 0.15);
       color: var(--accent-mint);
     }
 
     .widget-icon.red {
-      background: rgba(230, 57, 70, 0.15);
+      background: rgba(20, 184, 166, 0.15);
       color: var(--accent-red);
     }
 
     .widget-icon.gold {
-      background: rgba(255, 215, 0, 0.15);
+      background: rgba(212, 168, 67, 0.15);
       color: var(--accent-gold);
     }
 
@@ -432,9 +432,9 @@ import { LanguageService } from '../../services/language.service';
       position: relative;
       width: 310px;
       height: 620px;
-      background: #0d0f19;
+      background: #0b0e14;
       border-radius: 45px;
-      border: 10px solid #1e2338;
+      border: 10px solid #1c2230;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(255, 255, 255, 0.05);
       padding: 1rem 0.8rem;
       overflow: hidden;
@@ -447,7 +447,7 @@ import { LanguageService } from '../../services/language.service';
       transform: translateX(-50%);
       width: 100px;
       height: 18px;
-      background: #1e2338;
+      background: #1c2230;
       border-radius: 10px;
       z-index: 20;
     }
@@ -513,7 +513,7 @@ import { LanguageService } from '../../services/language.service';
     }
 
     .tag-mint {
-      background: rgba(6, 214, 160, 0.15);
+      background: rgba(45, 212, 191, 0.15);
       color: var(--accent-mint);
       padding: 0.2rem 0.6rem;
       border-radius: 10px;
@@ -535,13 +535,13 @@ import { LanguageService } from '../../services/language.service';
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 20px rgba(6, 214, 160, 0.2);
+      box-shadow: 0 0 20px rgba(45, 212, 191, 0.2);
     }
 
     .radial-inner {
       width: 96px;
       height: 96px;
-      background: #111424;
+      background: #0f131b;
       border-radius: 50%;
       display: flex;
       flex-direction: column;
@@ -586,7 +586,7 @@ import { LanguageService } from '../../services/language.service';
 
     .bar.active {
       background: var(--accent-mint);
-      box-shadow: 0 0 10px rgba(6, 214, 160, 0.5);
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.5);
     }
 
     .bar-col span {
@@ -609,7 +609,7 @@ import { LanguageService } from '../../services/language.service';
     .w-icon {
       width: 38px;
       height: 38px;
-      background: rgba(230, 57, 70, 0.15);
+      background: rgba(20, 184, 166, 0.15);
       color: var(--accent-red);
       border-radius: 12px;
       display: flex;
@@ -642,26 +642,73 @@ import { LanguageService } from '../../services/language.service';
     }
 
     @media (max-width: 992px) {
+      .hero-section {
+        padding: 7.5rem 0 4rem 0;
+      }
       .hero-grid {
         grid-template-columns: 1fr;
         text-align: center;
-        gap: 4rem;
+        gap: 3rem;
       }
       .hero-subtitle {
         margin-left: auto;
         margin-right: auto;
+        font-size: 1.05rem;
       }
       .cta-group {
         justify-content: center;
       }
       .hero-stats {
         justify-content: center;
+        flex-wrap: wrap;
+        gap: 1.25rem;
       }
       .float-widget {
         display: none;
       }
       .hero-title {
-        font-size: 2.75rem;
+        font-size: clamp(2rem, 7vw, 2.75rem);
+      }
+    }
+
+    @media (max-width: 576px) {
+      .hero-section {
+        padding: 6.5rem 0 3.5rem 0;
+      }
+      .cta-group {
+        flex-direction: column;
+        width: 100%;
+      }
+      .store-btn {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .stat-divider {
+        display: none;
+      }
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        text-align: center;
+      }
+      .stat-item {
+        align-items: center;
+      }
+      .stat-num {
+        font-size: 1.2rem;
+      }
+      .stat-lbl {
+        font-size: 0.75rem;
+      }
+      .phone-mockup-wrapper {
+        width: 100%;
+        max-width: 300px;
+      }
+      .phone-shell {
+        width: 100%;
+        max-width: 300px;
+        height: 580px;
       }
     }
   `]

@@ -15,11 +15,11 @@ import { LanguageService } from '../../services/language.service';
             <a href="#" class="logo">
               <div class="logo-icon">
                 <img
-                  src="./Gemini_Generated_Image_ecet84ecet84ecet.png"
-                  alt="logo"
-                  width="30px"
-                  height="30px"
-                  style="object-fit: contain; border-radius: 6px;"
+                  src="./logo.png"
+                  alt="GetFit Logo"
+                  width="36"
+                  height="36"
+                  style="object-fit: cover; border-radius: 10px;"
                 />
               </div>
               <span class="logo-text"
@@ -80,9 +80,9 @@ import { LanguageService } from '../../services/language.service';
   styles: [
     `
       .site-footer {
-        background: #06070a;
+        background: #070a0f;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 5rem 0 2rem 0;
+        padding: 4.5rem 0 2rem 0;
         color: var(--text-secondary);
       }
 
@@ -107,7 +107,7 @@ import { LanguageService } from '../../services/language.service';
       .logo-icon {
         width: 36px;
         height: 36px;
-        background: linear-gradient(135deg, var(--accent-red) 0%, #c1121f 100%);
+        background: linear-gradient(135deg, var(--accent-red) 0%, #0d9488 100%);
         border-radius: 10px;
         display: flex;
         align-items: center;
@@ -164,7 +164,9 @@ import { LanguageService } from '../../services/language.service';
 
       .payment-methods-inline {
         display: flex;
-        gap: 0.6rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
       }
 
       .pay-tag {

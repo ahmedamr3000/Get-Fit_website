@@ -1,34 +1,38 @@
 /* ==========================================================================
-   GetFit Design System & Base Global Styles
+   GetFit Design System & Base Global Styles (Matched to Flutter App)
    ========================================================================== */
 
 :root {
-  /* Color Palette - Direct match with Flutter App */
-  --bg-primary: #0a0b10;
-  --bg-surface: #121420;
-  --bg-surface-elevated: #1a1c2e;
-  --card-bg: rgba(22, 27, 46, 0.65);
+  /* Core Palette — Exact Match with Get Fit Flutter App */
+  --bg-primary: #0b0e14;
+  --bg-surface: #141923;
+  --bg-surface-elevated: #1c2230;
+  --card-bg: rgba(20, 25, 35, 0.78);
   --card-border: rgba(255, 255, 255, 0.08);
-  --card-border-glow: rgba(230, 57, 70, 0.3);
+  --card-border-glow: rgba(20, 184, 166, 0.35);
 
-  /* Primary Accent Colors */
-  --accent-red: #e63946;
-  --accent-red-hover: #ff4d5a;
-  --accent-red-glow: rgba(230, 57, 70, 0.35);
+  /* Primary Brand Accent (Teal) — keeps legacy --accent-red alias for full compatibility */
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-primary-dark: #0d9488;
+  --accent-primary-glow: rgba(20, 184, 166, 0.35);
+  --accent-red: #14b8a6;
+  --accent-red-hover: #2dd4bf;
+  --accent-red-glow: rgba(20, 184, 166, 0.35);
 
   /* Feature Accent Colors */
-  --accent-mint: #06d6a0;
-  --accent-mint-glow: rgba(6, 214, 160, 0.3);
-  --accent-purple: #9b5de5;
-  --accent-purple-glow: rgba(155, 93, 229, 0.3);
-  --accent-cyan: #4cc9f0;
-  --accent-cyan-glow: rgba(76, 201, 240, 0.3);
-  --accent-gold: #ffd700;
-  --accent-gold-glow: rgba(255, 215, 0, 0.3);
+  --accent-mint: #2dd4bf;
+  --accent-mint-glow: rgba(45, 212, 191, 0.3);
+  --accent-purple: #d4a843;
+  --accent-purple-glow: rgba(212, 168, 67, 0.3);
+  --accent-cyan: #38bdf8;
+  --accent-cyan-glow: rgba(56, 189, 248, 0.28);
+  --accent-gold: #d4a843;
+  --accent-gold-glow: rgba(212, 168, 67, 0.32);
 
   /* Typography Colors */
-  --text-primary: #f8f9fa;
-  --text-secondary: #a0aec0;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
   --text-muted: #64748b;
 
   /* Fonts */
@@ -36,10 +40,10 @@
   --font-body: 'Plus Jakarta Sans', sans-serif;
 
   /* Shadows & Glass */
-  --glass-backdrop: blur(16px);
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-glow-red: 0 0 25px rgba(230, 57, 70, 0.4);
+  --glass-backdrop: blur(18px);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-glow-red: 0 0 28px rgba(20, 184, 166, 0.35);
 }
 
 /* Reset & Normalize */
@@ -64,6 +68,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+img {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Scrollbar Customization */
 ::-webkit-scrollbar {
   width: 8px;
@@ -72,11 +81,11 @@ body {
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2e45;
+  background: #232b3b;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-red);
+  background: var(--accent-primary);
 }
 
 /* Typography Helpers */
@@ -94,31 +103,33 @@ p {
 a {
   text-decoration: none;
   color: inherit;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
 /* Reusable Container */
 .container {
-  max-width: 1240px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
 
-/* Gradient Text Effect */
-.gradient-text-red {
-  background: linear-gradient(135deg, #ffffff 0%, #ff6b6b 50%, var(--accent-red) 100%);
+/* Gradient Text Effects */
+.gradient-text-red,
+.gradient-text-primary {
+  background: linear-gradient(135deg, #ffffff 0%, #5eead4 45%, var(--accent-primary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .gradient-text-mint {
-  background: linear-gradient(135deg, #ffffff 0%, #70e4c8 50%, var(--accent-mint) 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #5eead4 50%, var(--accent-mint) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.gradient-text-purple {
-  background: linear-gradient(135deg, #ffffff 0%, #c77dff 50%, var(--accent-purple) 100%);
+.gradient-text-purple,
+.gradient-text-gold {
+  background: linear-gradient(135deg, #ffffff 0%, #f3d27a 45%, var(--accent-gold) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -134,8 +145,8 @@ a {
 }
 
 .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border-color: rgba(20, 184, 166, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
 }
 
 /* Glowing Accent Badge */
@@ -143,94 +154,102 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.4rem 1rem;
+  padding: 0.42rem 1rem;
   border-radius: 50px;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
 }
 
 .badge-red {
-  background: rgba(230, 57, 70, 0.12);
-  border: 1px solid rgba(230, 57, 70, 0.3);
-  color: #ff6b7a;
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  color: #5eead4;
 }
 
 .badge-mint {
-  background: rgba(6, 214, 160, 0.12);
-  border: 1px solid rgba(6, 214, 160, 0.3);
-  color: #5cf2ca;
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #5eead4;
 }
 
-.badge-purple {
-  background: rgba(155, 93, 229, 0.12);
-  border: 1px solid rgba(155, 93, 229, 0.3);
-  color: #c77dff;
+.badge-purple,
+.badge-gold {
+  background: rgba(212, 168, 67, 0.14);
+  border: 1px solid rgba(212, 168, 67, 0.35);
+  color: #f3d27a;
 }
 
 .badge-cyan {
-  background: rgba(76, 201, 240, 0.12);
-  border: 1px solid rgba(76, 201, 240, 0.3);
-  color: #79d7f7;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
 }
+
+/* Utility Text Colors */
+.text-mint { color: var(--accent-mint); }
+.text-gold { color: var(--accent-gold); }
+.text-cyan { color: var(--accent-cyan); }
+.text-red { color: var(--accent-primary); }
 
 /* Button UI Components */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  background: linear-gradient(135deg, var(--accent-red) 0%, #c1121f 100%);
+  gap: 0.65rem;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-dark) 100%);
   color: #ffffff;
   font-weight: 700;
-  font-size: 1rem;
-  padding: 0.9rem 2rem;
-  border-radius: 50px;
+  font-size: 0.98rem;
+  padding: 0.88rem 1.85rem;
+  border-radius: 14px;
   border: none;
   cursor: pointer;
-  box-shadow: var(--shadow-glow-red);
-  transition: all 0.3s ease;
+  box-shadow: 0 8px 24px rgba(20, 184, 166, 0.32);
+  transition: all 0.25s ease;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 35px rgba(230, 57, 70, 0.6);
-  background: linear-gradient(135deg, #ff4d5a 0%, var(--accent-red) 100%);
+  box-shadow: 0 12px 32px rgba(20, 184, 166, 0.48);
+  background: linear-gradient(135deg, var(--accent-primary-hover) 0%, var(--accent-primary) 100%);
 }
 
 .btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
   font-weight: 600;
-  font-size: 1rem;
-  padding: 0.9rem 2rem;
-  border-radius: 50px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.98rem;
+  padding: 0.88rem 1.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   cursor: pointer;
   backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(20, 184, 166, 0.12);
+  border-color: rgba(20, 184, 166, 0.45);
+  color: #ffffff;
   transform: translateY(-2px);
 }
 
 /* Keyframe Animations */
 @keyframes pulseGlow {
   0%, 100% {
-    opacity: 0.4;
+    opacity: 0.35;
     transform: scale(1);
   }
   50% {
-    opacity: 0.8;
-    transform: scale(1.05);
+    opacity: 0.7;
+    transform: scale(1.04);
   }
 }
 
@@ -239,39 +258,39 @@ a {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-12px);
+    transform: translateY(-10px);
   }
 }
 
 .animate-float {
-  animation: floatSlow 5s ease-in-out infinite;
+  animation: floatSlow 5.5s ease-in-out infinite;
 }
 
 /* Section Header Shared */
 .section-header {
   text-align: center;
   max-width: 720px;
-  margin: 0 auto 4rem auto;
+  margin: 0 auto 3.5rem auto;
 }
 
 .section-header h2 {
-  font-size: 2.75rem;
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
   margin-top: 1rem;
   margin-bottom: 1rem;
   letter-spacing: -0.5px;
 }
 
 .section-header p {
-  font-size: 1.15rem;
+  font-size: clamp(0.98rem, 2vw, 1.12rem);
   line-height: 1.7;
 }
 
 @media (max-width: 768px) {
-  .section-header h2 {
-    font-size: 2rem;
+  .container {
+    padding: 0 1.15rem;
   }
-  .section-header p {
-    font-size: 1rem;
+  .section-header {
+    margin-bottom: 2.5rem;
   }
 }
 
@@ -295,3 +314,18 @@ html[dir="rtl"] .save-badge {
   margin-right: auto;
 }
 
+html[dir="rtl"] .done-icon,
+html[dir="rtl"] .pending-icon,
+html[dir="rtl"] .substitute-pill {
+  margin-left: initial;
+  margin-right: auto;
+}
+
+html[dir="rtl"] .mail-icon {
+  left: auto;
+  right: 1.2rem;
+}
+
+html[dir="rtl"] .email-input {
+  padding: 0.9rem 3rem 0.9rem 1rem;
+}

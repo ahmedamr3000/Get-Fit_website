@@ -172,7 +172,7 @@ interface TabScreen {
                     <span class="status-badge purple">{{ langService.isArabic() ? 'تصوير الأكل' : 'Camera AI' }}</span>
                   </div>
 
-                  <div class="calorie-summary-card" style="border: 1px solid rgba(155, 93, 229, 0.3); background: rgba(155, 93, 229, 0.08);">
+                  <div class="calorie-summary-card" style="border: 1px solid rgba(212, 168, 67, 0.3); background: rgba(212, 168, 67, 0.08);">
                     <div class="c-title">{{ langService.isArabic() ? 'تحليل الكاميرا / النص التلقائي' : 'AI Camera Scan Result' }}</div>
                     <div class="c-val" style="color: var(--accent-purple);">650 kcal</div>
                     <div class="macro-bars-stack">
@@ -228,7 +228,7 @@ interface TabScreen {
                     <span class="status-badge gold">{{ langService.isArabic() ? 'تبديل ذكي' : 'Smart Swap' }}</span>
                   </div>
 
-                  <div class="routine-banner" style="background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(26, 28, 46, 0.8) 100%); border-color: rgba(255, 215, 0, 0.3);">
+                  <div class="routine-banner" style="background: linear-gradient(135deg, rgba(212, 168, 67, 0.2) 0%, rgba(20, 25, 35, 0.8) 100%); border-color: rgba(212, 168, 67, 0.3);">
                     <div class="routine-tag" style="color: var(--accent-gold);">{{ langService.isArabic() ? 'هدف السعرات: 2,200 سعرة' : 'Calorie Goal: 2,200 kcal' }}</div>
                     <h4 style="font-size: 0.88rem; margin: 0.2rem 0;">{{ langService.isArabic() ? 'دايت مخصص + إمكانية تبديل أي صنف' : 'Custom Diet + Instant Food Swaps' }}</h4>
                     <p>{{ langService.isArabic() ? 'اختيار ما تحبه وتبديل أي وجبة بضغطة زر' : 'Choose liked foods & swap any item easily' }}</p>
@@ -244,13 +244,13 @@ interface TabScreen {
                       <i class="fa-solid fa-heart text-red" style="font-size: 0.85rem; margin-left: auto;"></i>
                     </div>
 
-                    <div class="ex-item active" style="border-color: var(--accent-gold); background: rgba(255, 215, 0, 0.08);">
+                    <div class="ex-item active" style="border-color: var(--accent-gold); background: rgba(212, 168, 67, 0.08);">
                       <div class="ex-num"><i class="fa-solid fa-drumstick-bite text-gold" style="font-size: 0.8rem;"></i></div>
                       <div class="ex-details">
                         <h5>{{ langService.isArabic() ? 'وجبة الغداء (تم تبديل الصنف)' : 'Lunch (Swapped Meal)' }}</h5>
                         <p>{{ langService.isArabic() ? 'سمك مشوي بدلاً من الدجاج' : 'Grilled Fish instead of Chicken' }}</p>
                       </div>
-                      <span class="substitute-pill" style="background: rgba(255, 215, 0, 0.2); color: var(--accent-gold);">
+                      <span class="substitute-pill" style="background: rgba(212, 168, 67, 0.2); color: var(--accent-gold);">
                         <i class="fa-solid fa-shuffle"></i> {{ langService.isArabic() ? 'تبديل بضغطة' : 'Swapped' }}
                       </span>
                     </div>
@@ -310,7 +310,7 @@ interface TabScreen {
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent-red) 0%, #c1121f 100%);
+      background: linear-gradient(135deg, var(--accent-red) 0%, #0d9488 100%);
       color: #ffffff;
       border-color: var(--accent-red);
       box-shadow: var(--shadow-glow-red);
@@ -372,8 +372,8 @@ interface TabScreen {
     .phone-frame {
       width: 290px;
       height: 570px;
-      background: #0d0f19;
-      border: 8px solid #1e2338;
+      background: #0b0e14;
+      border: 8px solid #1c2230;
       border-radius: 40px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       padding: 1rem 0.8rem;
@@ -383,7 +383,7 @@ interface TabScreen {
     .phone-speaker {
       width: 60px;
       height: 8px;
-      background: #1e2338;
+      background: #1c2230;
       border-radius: 4px;
       margin: 0 auto 1rem auto;
     }
@@ -423,20 +423,20 @@ interface TabScreen {
       font-size: 0.65rem;
       padding: 0.2rem 0.6rem;
       border-radius: 8px;
-      background: rgba(230, 57, 70, 0.15);
+      background: rgba(20, 184, 166, 0.15);
       color: var(--accent-red);
     }
 
-    .status-badge.mint { background: rgba(6, 214, 160, 0.15); color: var(--accent-mint); }
-    .status-badge.purple { background: rgba(155, 93, 229, 0.15); color: var(--accent-purple); }
+    .status-badge.mint { background: rgba(45, 212, 191, 0.15); color: var(--accent-mint); }
+    .status-badge.purple { background: rgba(212, 168, 67, 0.15); color: var(--accent-purple); }
     .status-badge.cyan { background: rgba(76, 201, 240, 0.15); color: var(--accent-cyan); }
-    .status-badge.gold { background: rgba(255, 215, 0, 0.15); color: var(--accent-gold); }
+    .status-badge.gold { background: rgba(212, 168, 67, 0.15); color: var(--accent-gold); }
 
     .routine-banner {
-      background: linear-gradient(135deg, rgba(230, 57, 70, 0.2) 0%, rgba(26, 28, 46, 0.8) 100%);
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.2) 0%, rgba(20, 25, 35, 0.8) 100%);
       padding: 1rem;
       border-radius: 14px;
-      border: 1px solid rgba(230, 57, 70, 0.3);
+      border: 1px solid rgba(20, 184, 166, 0.3);
     }
     .routine-tag { font-size: 0.65rem; color: var(--accent-red); font-weight: 700; }
     .routine-banner h4 { font-size: 0.9rem; margin: 0.2rem 0; }
@@ -447,14 +447,14 @@ interface TabScreen {
       display: flex; align-items: center; gap: 0.6rem;
       background: rgba(255,255,255,0.03); padding: 0.6rem; border-radius: 10px;
     }
-    .ex-item.active { border: 1px solid var(--accent-red); background: rgba(230,57,70,0.08); }
+    .ex-item.active { border: 1px solid var(--accent-red); background: rgba(20, 184, 166,0.08); }
     .ex-num { font-weight: 700; font-size: 0.8rem; color: var(--text-muted); }
     .ex-details h5 { font-size: 0.75rem; }
     .ex-details p { font-size: 0.65rem; color: var(--text-muted); }
     .done-icon { color: var(--accent-mint); font-size: 0.9rem; margin-left: auto; }
     .pending-icon { color: var(--text-muted); font-size: 0.9rem; margin-left: auto; }
     .substitute-pill {
-      margin-left: auto; font-size: 0.65rem; background: rgba(155,93,229,0.2);
+      margin-left: auto; font-size: 0.65rem; background: rgba(212, 168, 67,0.2);
       color: var(--accent-purple); padding: 0.2rem 0.5rem; border-radius: 6px;
     }
 
@@ -465,7 +465,7 @@ interface TabScreen {
       display: flex; align-items: center; justify-content: center;
     }
     .step-circle-inner {
-      width: 115px; height: 115px; background: #0d0f19; border-radius: 50%;
+      width: 115px; height: 115px; background: #0b0e14; border-radius: 50%;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .step-icon { color: var(--accent-mint); font-size: 1.2rem; margin-bottom: 0.2rem; }
@@ -488,7 +488,7 @@ interface TabScreen {
     .macro-legend { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--text-muted); }
 
     .meal-log-item { display: flex; gap: 0.6rem; align-items: center; background: rgba(255,255,255,0.03); padding: 0.6rem; border-radius: 10px; }
-    .m-icon { width: 32px; height: 32px; background: rgba(155,93,229,0.15); color: var(--accent-purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .m-icon { width: 32px; height: 32px; background: rgba(212, 168, 67,0.15); color: var(--accent-purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
     .meal-log-item h6 { font-size: 0.75rem; }
     .meal-log-item p { font-size: 0.65rem; color: var(--text-muted); }
 
@@ -503,9 +503,47 @@ interface TabScreen {
     .add-btn { background: rgba(76,201,240,0.15); border: 1px solid rgba(76,201,240,0.3); color: var(--accent-cyan); padding: 0.4rem 0.6rem; border-radius: 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
 
     @media (max-width: 992px) {
+      .showcase-section {
+        padding: 4rem 0;
+      }
       .showcase-content {
         grid-template-columns: 1fr;
         padding: 2rem;
+        gap: 2rem;
+      }
+      .tab-heading {
+        font-size: 1.75rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .tabs-nav {
+        gap: 0.55rem;
+        margin-bottom: 2rem;
+      }
+      .tab-btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.84rem;
+      }
+      .showcase-content {
+        padding: 1.4rem;
+      }
+      .tab-heading {
+        font-size: 1.45rem;
+      }
+      .tab-desc {
+        font-size: 0.96rem;
+      }
+      .tab-metrics-grid {
+        gap: 0.85rem;
+      }
+      .m-val {
+        font-size: 1.4rem;
+      }
+      .phone-frame {
+        width: 100%;
+        max-width: 290px;
+        height: 540px;
       }
     }
   `]

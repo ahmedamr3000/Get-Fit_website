@@ -99,8 +99,8 @@ import { LanguageService } from '../../services/language.service';
       gap: 3.5rem;
       padding: 4rem;
       align-items: center;
-      border: 1px solid rgba(155, 93, 229, 0.25);
-      background: linear-gradient(135deg, rgba(18, 20, 32, 0.8) 0%, rgba(35, 20, 50, 0.4) 100%);
+      border: 1px solid rgba(212, 168, 67, 0.25);
+      background: linear-gradient(135deg, rgba(14, 18, 26, 0.8) 0%, rgba(35, 20, 50, 0.4) 100%);
     }
 
     .ai-desc {
@@ -126,7 +126,7 @@ import { LanguageService } from '../../services/language.service';
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: rgba(155, 93, 229, 0.15);
+      background: rgba(212, 168, 67, 0.15);
       color: var(--accent-purple);
       display: flex;
       align-items: center;

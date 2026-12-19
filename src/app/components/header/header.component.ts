@@ -15,11 +15,11 @@ import { AdminAuthService } from '../../services/admin-auth.service';
         <a routerLink="/" class="logo">
           <div class="logo-icon">
             <img
-              src="./Gemini_Generated_Image_ecet84ecet84ecet.png"
+              src="./logo.png"
               alt="GetFit Logo"
-              width="30px"
-              height="30px"
-              style="object-fit: contain; border-radius: 6px;"
+              width="38"
+              height="38"
+              style="object-fit: cover; border-radius: 10px;"
             />
           </div>
           <span class="logo-text">GET<span class="highlight">FIT</span></span>
@@ -155,7 +155,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
 
       .site-header.scrolled {
         padding: 0.8rem 0;
-        background: rgba(10, 11, 16, 0.85);
+        background: rgba(11, 14, 20, 0.85);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -182,7 +182,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
       .logo-icon {
         width: 38px;
         height: 38px;
-        background: linear-gradient(135deg, var(--accent-red) 0%, #c1121f 100%);
+        background: linear-gradient(135deg, var(--accent-red) 0%, #0d9488 100%);
         border-radius: 12px;
         display: flex;
         align-items: center;
@@ -232,19 +232,19 @@ import { AdminAuthService } from '../../services/admin-auth.service';
       }
 
       .admin-dashboard-link {
-        color: #ffd700 !important;
+        color: #d4a843 !important;
         font-weight: 700;
       }
 
       .admin-dashboard-link i {
-        color: #ffd700;
+        color: #d4a843;
       }
 
       .admin-badge {
         font-size: 0.65rem;
-        background: rgba(255, 215, 0, 0.2);
-        color: #ffd700;
-        border: 1px solid rgba(255, 215, 0, 0.4);
+        background: rgba(212, 168, 67, 0.2);
+        color: #d4a843;
+        border: 1px solid rgba(212, 168, 67, 0.4);
         padding: 0.1rem 0.4rem;
         border-radius: 4px;
         letter-spacing: 0.5px;
@@ -272,7 +272,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
       }
 
       .lang-switch-btn:hover {
-        background: rgba(230, 57, 70, 0.2);
+        background: rgba(20, 184, 166, 0.2);
         border-color: var(--accent-red);
         color: #ffffff;
       }
@@ -283,13 +283,13 @@ import { AdminAuthService } from '../../services/admin-auth.service';
       }
 
       .admin-btn {
-        background: rgba(255, 215, 0, 0.15);
-        border-color: rgba(255, 215, 0, 0.4);
-        color: #ffd700;
+        background: rgba(212, 168, 67, 0.15);
+        border-color: rgba(212, 168, 67, 0.4);
+        color: #d4a843;
       }
 
       .admin-btn:hover {
-        background: rgba(255, 215, 0, 0.25);
+        background: rgba(212, 168, 67, 0.25);
         color: #ffffff;
       }
 
@@ -308,7 +308,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
         top: 70px;
         left: 0;
         right: 0;
-        background: rgba(18, 20, 32, 0.96);
+        background: rgba(14, 18, 26, 0.96);
         backdrop-filter: blur(20px);
         padding: 2rem 1.5rem;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -334,7 +334,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
       }
 
       .mobile-admin-link {
-        color: #ffd700 !important;
+        color: #d4a843 !important;
         display: flex;
         align-items: center;
         gap: 0.5rem;
@@ -352,7 +352,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
       }
 
       .text-gold {
-        color: #ffd700;
+        color: #d4a843;
       }
 
       @media (max-width: 992px) {
@@ -360,10 +360,34 @@ import { AdminAuthService } from '../../services/admin-auth.service';
           display: none;
         }
         .mobile-toggle {
-          display: block;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.1);
         }
         .mobile-drawer {
           display: block;
+          top: 68px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .site-header {
+          padding: 0.9rem 0;
+        }
+        .header-btn {
+          display: none;
+        }
+        .lang-switch-btn {
+          padding: 0.45rem 0.8rem;
+          font-size: 0.8rem;
+        }
+        .logo {
+          font-size: 1.3rem;
         }
       }
     `,

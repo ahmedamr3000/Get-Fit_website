@@ -119,7 +119,7 @@ interface Testimonial {
     .stars-row {
       display: flex;
       gap: 0.25rem;
-      color: #ffd700;
+      color: #d4a843;
       margin-bottom: 1rem;
       font-size: 0.9rem;
     }
