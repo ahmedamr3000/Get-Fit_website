@@ -126,6 +126,63 @@ export interface UpdatePromoPayload {
   isActive?: boolean;
 }
 
+export interface AdminTransformationUserRow {
+  userId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  registeredAt: string | null;
+  accountStatus: string;
+  subscription: {
+    status: string;
+    plan: string;
+    expiresAt: string | null;
+  };
+  currentWorkoutPlan: string | null;
+  fitnessProfile: Record<string, any> | null;
+  totalPhotos: number;
+  firstPhotoAt: string | null;
+  latestPhotoAt: string | null;
+}
+
+export interface AdminTransformationPhoto {
+  photoId: string;
+  imageUrl: string;
+  imageName: string;
+  photoType: 'before' | 'progress' | 'after';
+  isInitialBefore: boolean;
+  uploadedAt: string;
+  workoutPlanId: string | null;
+  planName: string | null;
+  weightKg: number | null;
+  bodyFatPercent: number | null;
+  notes: string;
+}
+
+export interface AdminUserTransformationDetail {
+  user: {
+    userId: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    registeredAt: string | null;
+    accountStatus: string;
+    subscription: {
+      status: string;
+      plan: string;
+      expiresAt: string | null;
+    };
+    fitnessProfile: Record<string, any> | null;
+    lastWorkoutPlan: {
+      planName: string | null;
+      daysCount: number | null;
+      isGymMode: boolean | null;
+    } | null;
+  };
+  totalPhotos: number;
+  transformations: AdminTransformationPhoto[];
+}
+
 export interface ReferrerLeaderboardItem {
   userId: string;
   name: string;
@@ -144,8 +201,16 @@ export class AdminDataService {
   private readonly adminAuth = inject(AdminAuthService);
   private readonly PROMO_API_BASE =
     'https://get-fit-green.vercel.app/api/subscription/admin/promo-codes';
+  private readonly TRANSFORMATIONS_API_BASE =
+    'https://get-fit-green.vercel.app/api/progress/admin';
   readonly promoLoading = signal<boolean>(false);
   readonly promoError = signal<string | null>(null);
+  readonly transformationUsers = signal<AdminTransformationUserRow[]>([]);
+  readonly transformationUsersPage = signal<number>(1);
+  readonly transformationUsersTotalPages = signal<number>(1);
+  readonly transformationUsersTotal = signal<number>(0);
+  readonly transformationUsersLoading = signal<boolean>(false);
+  readonly transformationUsersError = signal<string | null>(null);
 
   // State Signals
   readonly users = signal<UserItem[]>([
@@ -778,6 +843,100 @@ export class AdminDataService {
         redemptions: [],
         auditLog: [],
         message: 'Network error loading redemption history.',
+      };
+    }
+  }
+
+  // Live Admin Users & Transformations API (MongoDB-backed, no fake data)
+  async fetchUsersTransformations(
+    page = 1,
+    search = '',
+    limit = 20
+  ): Promise<void> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      this.transformationUsersError.set('Admin authentication required.');
+      return;
+    }
+    this.transformationUsersLoading.set(true);
+    this.transformationUsersError.set(null);
+    try {
+      const qs = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+      });
+      if (search.trim()) qs.set('search', search.trim());
+
+      const res = await fetch(
+        `${this.TRANSFORMATIONS_API_BASE}/users-transformations?${qs.toString()}`,
+        { headers }
+      );
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        this.transformationUsersError.set(
+          data?.message || 'Failed to load users and transformations.'
+        );
+        return;
+      }
+      this.transformationUsers.set(Array.isArray(data.users) ? data.users : []);
+      this.transformationUsersPage.set(Number(data.page || page));
+      this.transformationUsersTotalPages.set(Number(data.totalPages || 1));
+      this.transformationUsersTotal.set(Number(data.totalUsers || 0));
+    } catch {
+      this.transformationUsersError.set(
+        'Network error loading users & transformations.'
+      );
+    } finally {
+      this.transformationUsersLoading.set(false);
+    }
+  }
+
+  async fetchUserTransformationGallery(
+    userId: string,
+    opts?: { photoType?: string; workoutPlanId?: string }
+  ): Promise<{
+    success: boolean;
+    data?: AdminUserTransformationDetail;
+    message?: string;
+  }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, message: 'Admin authentication required.' };
+    }
+    try {
+      const qs = new URLSearchParams();
+      if (opts?.photoType && opts.photoType !== 'all') {
+        qs.set('photoType', opts.photoType);
+      }
+      if (opts?.workoutPlanId) {
+        qs.set('workoutPlanId', opts.workoutPlanId);
+      }
+      const query = qs.toString() ? `?${qs.toString()}` : '';
+      const res = await fetch(
+        `${this.TRANSFORMATIONS_API_BASE}/users/${encodeURIComponent(userId)}/transformations${query}`,
+        { headers }
+      );
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        return {
+          success: false,
+          message: data?.message || 'Could not load user transformation gallery.',
+        };
+      }
+      return {
+        success: true,
+        data: {
+          user: data.user,
+          totalPhotos: Number(data.totalPhotos || 0),
+          transformations: Array.isArray(data.transformations)
+            ? data.transformations
+            : [],
+        },
+      };
+    } catch {
+      return {
+        success: false,
+        message: 'Network error loading user transformation gallery.',
       };
     }
   }

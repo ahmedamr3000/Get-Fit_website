@@ -15,10 +15,13 @@ import {
   PromoRewardType,
   PromoRedemptionItem,
   PromoAuditLogItem,
+  AdminTransformationUserRow,
+  AdminTransformationPhoto,
+  AdminUserTransformationDetail,
 } from '../../../services/admin-data.service';
 import { LanguageService } from '../../../services/language.service';
 
-type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'discounts' | 'referrals' | 'analytics' | 'settings';
+type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' | 'preregister' | 'discounts' | 'referrals' | 'analytics' | 'settings';
 
 @Component({
   selector: 'app-dashboard',
@@ -100,6 +103,16 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
             <i class="fa-solid fa-users nav-icon"></i>
             <span class="nav-label">{{ langService.isArabic() ? 'المستخدمين' : 'Users' }}</span>
             <span class="nav-count">{{ dataService.users().length }}</span>
+          </button>
+
+          <button
+            class="nav-item"
+            [class.active]="activeTab() === 'transformations'"
+            (click)="openTransformationsTab()"
+          >
+            <i class="fa-solid fa-images nav-icon"></i>
+            <span class="nav-label">{{ langService.isArabic() ? 'المستخدمون والتحولات' : 'Users & Transformations' }}</span>
+            <span class="nav-count active-sub">{{ dataService.transformationUsersTotal() }}</span>
           </button>
 
           <button
@@ -1474,6 +1487,293 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
                   </div>
                 </div>
               </div>
+            </section>
+          }
+
+          <!-- ================= TAB: USERS & TRANSFORMATIONS ================= -->
+          @if (activeTab() === 'transformations') {
+            <section class="tab-content animate-fade">
+              <div class="panel-card">
+                <div class="panel-header" style="flex-wrap: wrap; gap: 1rem;">
+                  <div>
+                    <h3>
+                      <i class="fa-solid fa-images text-mint"></i>
+                      {{ langService.isArabic() ? 'المستخدمون وصور التحول (مراجعة يدوية)' : 'Users & Transformations (Manual Review)' }}
+                    </h3>
+                    <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem;">
+                      {{ langService.isArabic()
+                          ? 'استعراض جميع المستخدمين المسجلين وصور التحول الخاصة بهم من قاعدة البيانات مباشرة.'
+                          : 'Inspect registered users and their chronological Before / Progress / After photos directly from MongoDB.' }}
+                    </p>
+                  </div>
+                  <div class="tr-toolbar">
+                    <input
+                      type="text"
+                      class="tr-search-input"
+                      [(ngModel)]="trSearchQuery"
+                      (keyup.enter)="searchTransformationUsers()"
+                      [placeholder]="langService.isArabic() ? 'ابحث بالاسم أو البريد الإلكتروني...' : 'Search by name or email...'"
+                    />
+                    <button class="btn-primary" style="padding: 0.6rem 1.1rem; font-size: 0.85rem;" (click)="searchTransformationUsers()">
+                      <i class="fa-solid fa-magnifying-glass"></i>
+                      {{ langService.isArabic() ? 'بحث' : 'Search' }}
+                    </button>
+                  </div>
+                </div>
+
+                @if (dataService.transformationUsersError()) {
+                  <div class="tr-error-banner">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ dataService.transformationUsersError() }}
+                  </div>
+                }
+
+                @if (dataService.transformationUsersLoading()) {
+                  <div class="tr-empty-state">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.6rem; color: #14b8a6;"></i>
+                    <p>{{ langService.isArabic() ? 'جاري تحميل المستخدمين...' : 'Loading users...' }}</p>
+                  </div>
+                } @else if (dataService.transformationUsers().length === 0) {
+                  <div class="tr-empty-state">
+                    <i class="fa-regular fa-folder-open" style="font-size: 1.8rem; color: #64748b;"></i>
+                    <p>{{ langService.isArabic() ? 'لا يوجد مستخدمون مطابقون للبحث.' : 'No users found matching your query.' }}</p>
+                  </div>
+                } @else {
+                  <div class="table-responsive">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>{{ langService.isArabic() ? 'المستخدم' : 'User' }}</th>
+                          <th>{{ langService.isArabic() ? 'الحساب والتسجيل' : 'Account & Registered' }}</th>
+                          <th>{{ langService.isArabic() ? 'الاشتراك' : 'Subscription' }}</th>
+                          <th>{{ langService.isArabic() ? 'خطة التمرين' : 'Workout Plan' }}</th>
+                          <th>{{ langService.isArabic() ? 'صور التحول' : 'Transformation Photos' }}</th>
+                          <th>{{ langService.isArabic() ? 'الإجراء' : 'Action' }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (u of dataService.transformationUsers(); track u.userId) {
+                          <tr (click)="openUserTransformationDetail(u)" style="cursor: pointer;">
+                            <td>
+                              <div style="font-weight: 700; color: #fff;">{{ u.name || '—' }}</div>
+                              <div style="font-size: 0.78rem; color: #94a3b8;">{{ u.email || '—' }}</div>
+                              @if (u.phone) {
+                                <div style="font-size: 0.74rem; color: #64748b;">{{ u.phone }}</div>
+                              }
+                              <div style="font-size: 0.7rem; color: #475569; font-family: monospace;">ID: {{ u.userId }}</div>
+                            </td>
+                            <td>
+                              <span class="status-badge" [class.active]="u.accountStatus === 'active'" [class.banned]="u.accountStatus !== 'active'">
+                                {{ u.accountStatus }}
+                              </span>
+                              <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">
+                                {{ u.registeredAt ? (u.registeredAt | date:'mediumDate') : '—' }}
+                              </div>
+                            </td>
+                            <td>
+                              <div style="font-weight: 600; color: #f8fafc;">{{ u.subscription.plan || 'none' }}</div>
+                              <div style="font-size: 0.75rem; color: #14b8a6;">{{ u.subscription.status }}</div>
+                              @if (u.subscription.expiresAt) {
+                                <div style="font-size: 0.72rem; color: #94a3b8;">
+                                  Exp: {{ u.subscription.expiresAt | date:'mediumDate' }}
+                                </div>
+                              }
+                            </td>
+                            <td>
+                              <span style="font-size: 0.82rem; color: #cbd5e1;">{{ u.currentWorkoutPlan || '—' }}</span>
+                            </td>
+                            <td>
+                              <div style="font-weight: 700; color: #14b8a6;">{{ u.totalPhotos }} {{ langService.isArabic() ? 'صورة' : 'photos' }}</div>
+                              @if (u.firstPhotoAt) {
+                                <div style="font-size: 0.72rem; color: #94a3b8;">
+                                  {{ langService.isArabic() ? 'الأولى:' : 'First:' }} {{ u.firstPhotoAt | date:'mediumDate' }}
+                                </div>
+                              }
+                              @if (u.latestPhotoAt) {
+                                <div style="font-size: 0.72rem; color: #94a3b8;">
+                                  {{ langService.isArabic() ? 'الأحدث:' : 'Latest:' }} {{ u.latestPhotoAt | date:'mediumDate' }}
+                                </div>
+                              }
+                            </td>
+                            <td>
+                              <button
+                                class="btn-secondary"
+                                style="padding: 0.45rem 0.9rem; font-size: 0.78rem; border-radius: 10px;"
+                                (click)="$event.stopPropagation(); openUserTransformationDetail(u)"
+                              >
+                                <i class="fa-solid fa-eye"></i>
+                                {{ langService.isArabic() ? 'معاينة' : 'Inspect' }}
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <!-- Pagination -->
+                  <div class="tr-pagination">
+                    <button
+                      class="btn-secondary"
+                      style="padding: 0.45rem 0.95rem; font-size: 0.82rem;"
+                      [disabled]="dataService.transformationUsersPage() <= 1"
+                      (click)="loadTransformationPage(dataService.transformationUsersPage() - 1)"
+                    >
+                      {{ langService.isArabic() ? 'السابق' : 'Previous' }}
+                    </button>
+                    <span style="font-size: 0.85rem; color: #94a3b8;">
+                      {{ langService.isArabic() ? 'صفحة' : 'Page' }}
+                      {{ dataService.transformationUsersPage() }} / {{ dataService.transformationUsersTotalPages() }}
+                      ({{ dataService.transformationUsersTotal() }})
+                    </span>
+                    <button
+                      class="btn-secondary"
+                      style="padding: 0.45rem 0.95rem; font-size: 0.82rem;"
+                      [disabled]="dataService.transformationUsersPage() >= dataService.transformationUsersTotalPages()"
+                      (click)="loadTransformationPage(dataService.transformationUsersPage() + 1)"
+                    >
+                      {{ langService.isArabic() ? 'التالي' : 'Next' }}
+                    </button>
+                  </div>
+                }
+              </div>
+
+              <!-- User Details & All Photos Gallery Modal -->
+              @if (selectedTrUser() || trDetailLoading()) {
+                <div class="tr-modal-backdrop" (click)="closeUserTransformationDetail()">
+                  <div class="tr-modal-card" (click)="$event.stopPropagation()">
+                    <div class="tr-modal-header">
+                      <div>
+                        <h3 style="margin: 0; font-size: 1.25rem; color: #fff;">
+                          {{ selectedTrUser()?.user?.name || (langService.isArabic() ? 'جاري التحميل...' : 'Loading user...') }}
+                        </h3>
+                        @if (selectedTrUser()?.user) {
+                          <div style="font-size: 0.82rem; color: #94a3b8; margin-top: 2px;">
+                            {{ selectedTrUser()!.user.email }}
+                            @if (selectedTrUser()!.user.phone) { • {{ selectedTrUser()!.user.phone }} }
+                            • ID: {{ selectedTrUser()!.user.userId }}
+                          </div>
+                        }
+                      </div>
+                      <button class="tr-close-btn" (click)="closeUserTransformationDetail()">&times;</button>
+                    </div>
+
+                    @if (trDetailLoading()) {
+                      <div class="tr-empty-state">
+                        <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.6rem; color: #14b8a6;"></i>
+                      </div>
+                    } @else {
+                      @if (selectedTrUser(); as detail) {
+                      <div class="tr-modal-body">
+                        <!-- Profile & Subscription Meta Summary -->
+                        <div class="tr-meta-grid">
+                          <div class="tr-meta-box">
+                            <span class="tr-meta-lbl">{{ langService.isArabic() ? 'تاريخ التسجيل' : 'Registered' }}</span>
+                            <strong>{{ detail.user.registeredAt ? (detail.user.registeredAt | date:'mediumDate') : '—' }}</strong>
+                          </div>
+                          <div class="tr-meta-box">
+                            <span class="tr-meta-lbl">{{ langService.isArabic() ? 'الاشتراك' : 'Subscription' }}</span>
+                            <strong>{{ detail.user.subscription.plan }} ({{ detail.user.subscription.status }})</strong>
+                          </div>
+                          <div class="tr-meta-box">
+                            <span class="tr-meta-lbl">{{ langService.isArabic() ? 'خطة التمرين' : 'Workout Plan' }}</span>
+                            <strong>{{ detail.user.lastWorkoutPlan?.planName || '—' }}</strong>
+                          </div>
+                          <div class="tr-meta-box">
+                            <span class="tr-meta-lbl">{{ langService.isArabic() ? 'إجمالي الصور' : 'Total Photos' }}</span>
+                            <strong style="color: #14b8a6;">{{ detail.totalPhotos }}</strong>
+                          </div>
+                        </div>
+
+                        <!-- Gallery Filters -->
+                        <div class="tr-filter-row">
+                          <div class="tr-pill-group">
+                            @for (t of ['all', 'before', 'progress', 'after']; track t) {
+                              <button
+                                class="tr-filter-pill"
+                                [class.active]="trPhotoTypeFilter() === t"
+                                (click)="trPhotoTypeFilter.set(t)"
+                              >
+                                {{ t | uppercase }}
+                              </button>
+                            }
+                          </div>
+                          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <select
+                              class="tr-select"
+                              [ngModel]="trPlanFilter()"
+                              (ngModelChange)="trPlanFilter.set($event)"
+                            >
+                              <option value="">{{ langService.isArabic() ? 'كل خطط التمرين' : 'All Workout Plans' }}</option>
+                              @for (plan of availableTrPlans(); track plan) {
+                                <option [value]="plan">{{ plan }}</option>
+                              }
+                            </select>
+                            <button
+                              class="tr-filter-pill"
+                              (click)="trSortNewestFirst.set(!trSortNewestFirst())"
+                            >
+                              <i class="fa-solid fa-arrow-down-short-wide"></i>
+                              {{ trSortNewestFirst()
+                                  ? (langService.isArabic() ? 'الأحدث أولاً' : 'Newest First')
+                                  : (langService.isArabic() ? 'الأقدم أولاً' : 'Oldest First') }}
+                            </button>
+                          </div>
+                        </div>
+
+                        <!-- Photos Grid -->
+                        @if (filteredTrPhotos().length === 0) {
+                          <div class="tr-empty-state">
+                            <p>{{ langService.isArabic() ? 'لا توجد صور تحول مطابقة لهذا الفلتر.' : 'No transformation photos match the selected filters.' }}</p>
+                          </div>
+                        } @else {
+                          <div class="tr-photo-grid">
+                            @for (photo of filteredTrPhotos(); track photo.photoId) {
+                              <div class="tr-photo-card" (click)="lightboxPhoto.set(photo)">
+                                <div class="tr-photo-img-wrap">
+                                  <img [src]="photo.imageUrl" [alt]="photo.imageName" loading="lazy" />
+                                  <span class="tr-type-badge" [class.before]="photo.photoType === 'before'" [class.after]="photo.photoType === 'after'">
+                                    {{ photo.photoType | uppercase }}
+                                    @if (photo.isInitialBefore) { • INITIAL }
+                                  </span>
+                                </div>
+                                <div class="tr-photo-meta">
+                                  <div class="tr-photo-name" [title]="photo.imageName">{{ photo.imageName }}</div>
+                                  <div class="tr-photo-date">{{ photo.uploadedAt | date:'medium' }}</div>
+                                  @if (photo.planName || photo.workoutPlanId) {
+                                    <div class="tr-photo-plan">
+                                      <i class="fa-solid fa-dumbbell"></i>
+                                      {{ photo.planName || photo.workoutPlanId }}
+                                    </div>
+                                  }
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Full-Resolution Photo Lightbox -->
+              @if (lightboxPhoto(); as fullPhoto) {
+                <div class="tr-lightbox-backdrop" (click)="lightboxPhoto.set(null)">
+                  <div class="tr-lightbox-inner" (click)="$event.stopPropagation()">
+                    <button class="tr-close-btn" style="position: absolute; top: 12px; right: 16px;" (click)="lightboxPhoto.set(null)">&times;</button>
+                    <img [src]="fullPhoto.imageUrl" [alt]="fullPhoto.imageName" class="tr-lightbox-img" />
+                    <div class="tr-lightbox-caption">
+                      <strong>{{ fullPhoto.imageName }}</strong>
+                      <span>• {{ fullPhoto.photoType | uppercase }} • {{ fullPhoto.uploadedAt | date:'medium' }}</span>
+                      @if (fullPhoto.planName) {
+                        <span>• {{ fullPhoto.planName }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
             </section>
           }
 
@@ -3263,6 +3563,249 @@ type DashboardTab = 'overview' | 'users' | 'subscriptions' | 'preregister' | 'di
           grid-template-columns: 1fr;
         }
       }
+
+      /* Users & Transformations Admin Gallery */
+      .tr-toolbar {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tr-search-input {
+        background: #0b0e14;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #fff;
+        padding: 0.6rem 0.9rem;
+        border-radius: 10px;
+        min-width: 240px;
+        font-size: 0.86rem;
+      }
+      .tr-error-banner {
+        margin: 1rem 0;
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+        font-size: 0.85rem;
+      }
+      .tr-empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: #94a3b8;
+      }
+      .tr-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .tr-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 7, 12, 0.85);
+        backdrop-filter: blur(8px);
+        z-index: 2500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      .tr-modal-card {
+        background: #141923;
+        border: 1px solid rgba(20, 184, 166, 0.3);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 980px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .tr-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .tr-close-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #fff;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 1.3rem;
+        cursor: pointer;
+      }
+      .tr-modal-body {
+        padding: 1.25rem 1.5rem;
+        overflow-y: auto;
+      }
+      .tr-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .tr-meta-box {
+        background: #0b0e14;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 0.75rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .tr-meta-lbl {
+        font-size: 0.74rem;
+        color: #94a3b8;
+      }
+      .tr-filter-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .tr-pill-group {
+        display: flex;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+      }
+      .tr-filter-pill {
+        background: #0b0e14;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+        padding: 0.4rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .tr-filter-pill.active {
+        background: rgba(20, 184, 166, 0.2);
+        border-color: #14b8a6;
+        color: #5eead4;
+      }
+      .tr-select {
+        background: #0b0e14;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #fff;
+        padding: 0.4rem 0.75rem;
+        border-radius: 10px;
+        font-size: 0.8rem;
+      }
+      .tr-photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 1rem;
+      }
+      .tr-photo-card {
+        background: #0b0e14;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 14px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+      }
+      .tr-photo-card:hover {
+        border-color: #14b8a6;
+        transform: translateY(-2px);
+      }
+      .tr-photo-img-wrap {
+        position: relative;
+        height: 220px;
+        background: #111622;
+      }
+      .tr-photo-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .tr-type-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: rgba(11, 14, 20, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.2rem 0.55rem;
+        border-radius: 8px;
+      }
+      .tr-type-badge.before {
+        border-color: #d4a843;
+        color: #f3d27a;
+      }
+      .tr-type-badge.after {
+        border-color: #14b8a6;
+        color: #5eead4;
+      }
+      .tr-photo-meta {
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .tr-photo-name {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tr-photo-date {
+        font-size: 0.72rem;
+        color: #94a3b8;
+      }
+      .tr-photo-plan {
+        font-size: 0.74rem;
+        color: #14b8a6;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .tr-lightbox-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        z-index: 3000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .tr-lightbox-inner {
+        position: relative;
+        max-width: 92vw;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .tr-lightbox-img {
+        max-width: 90vw;
+        max-height: 78vh;
+        border-radius: 14px;
+        object-fit: contain;
+        border: 1px solid rgba(20, 184, 166, 0.4);
+      }
+      .tr-lightbox-caption {
+        color: #e2e8f0;
+        font-size: 0.86rem;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
     `,
   ],
 })
@@ -3315,6 +3858,78 @@ export class DashboardComponent implements OnInit {
   newAdminPass = '';
   confirmAdminPass = '';
 
+  // Users & Transformations Admin Review state
+  trSearchQuery = '';
+  trDetailLoading = signal<boolean>(false);
+  selectedTrUser = signal<AdminUserTransformationDetail | null>(null);
+  trPhotoTypeFilter = signal<string>('all');
+  trPlanFilter = signal<string>('');
+  trSortNewestFirst = signal<boolean>(false);
+  lightboxPhoto = signal<AdminTransformationPhoto | null>(null);
+
+  availableTrPlans = computed(() => {
+    const photos = this.selectedTrUser()?.transformations || [];
+    const set = new Set<string>();
+    for (const p of photos) {
+      const label = p.planName || p.workoutPlanId;
+      if (label) set.add(label);
+    }
+    return Array.from(set);
+  });
+
+  filteredTrPhotos = computed(() => {
+    const photos = [...(this.selectedTrUser()?.transformations || [])];
+    const typeFilter = this.trPhotoTypeFilter();
+    const planFilter = this.trPlanFilter();
+    const filtered = photos.filter((p) => {
+      if (typeFilter !== 'all' && p.photoType !== typeFilter) return false;
+      if (planFilter) {
+        const label = p.planName || p.workoutPlanId || '';
+        if (label !== planFilter) return false;
+      }
+      return true;
+    });
+    filtered.sort((a, b) => {
+      const da = new Date(a.uploadedAt).getTime();
+      const db = new Date(b.uploadedAt).getTime();
+      return this.trSortNewestFirst() ? db - da : da - db;
+    });
+    return filtered;
+  });
+
+  openTransformationsTab(): void {
+    this.selectTab('transformations');
+    void this.dataService.fetchUsersTransformations(1, this.trSearchQuery);
+  }
+
+  searchTransformationUsers(): void {
+    void this.dataService.fetchUsersTransformations(1, this.trSearchQuery);
+  }
+
+  loadTransformationPage(page: number): void {
+    void this.dataService.fetchUsersTransformations(page, this.trSearchQuery);
+  }
+
+  async openUserTransformationDetail(u: AdminTransformationUserRow): Promise<void> {
+    this.trDetailLoading.set(true);
+    this.selectedTrUser.set(null);
+    this.trPhotoTypeFilter.set('all');
+    this.trPlanFilter.set('');
+    this.trSortNewestFirst.set(false);
+    const res = await this.dataService.fetchUserTransformationGallery(u.userId);
+    this.trDetailLoading.set(false);
+    if (res.success && res.data) {
+      this.selectedTrUser.set(res.data);
+    } else {
+      this.showToast(res.message || 'Could not load user transformation gallery.');
+    }
+  }
+
+  closeUserTransformationDetail(): void {
+    this.selectedTrUser.set(null);
+    this.lightboxPhoto.set(null);
+  }
+
   // Monthly Revenue Data for Chart
   monthlyGrowthData = [
     { month: 'Jan', amount: '120k', percent: 45, isCurrent: false },
@@ -3356,6 +3971,7 @@ export class DashboardComponent implements OnInit {
     const titles: Record<DashboardTab, { en: string; ar: string }> = {
       overview: { en: 'Mission Control Overview', ar: 'نظرة عامة على المنظومة' },
       users: { en: 'Subscribers & User Management', ar: 'إدارة المستخدمين والمشتركين' },
+      transformations: { en: 'Users & Transformations', ar: 'المستخدمون وصور التحول' },
       subscriptions: { en: 'Subscriptions & Revenue Gateways', ar: 'الاشتراكات وبوابات الدفع' },
       preregister: { en: 'Early Access Leads', ar: 'قائمة المسجلين للوصول المبكر' },
       discounts: { en: 'Discount Codes & Promo Coupons', ar: 'إدارة أكواد الخصم والكوبونات' },
