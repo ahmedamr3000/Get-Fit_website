@@ -39,6 +39,9 @@ import { AdminAuthService } from '../../services/admin-auth.service';
           <a href="#pre-register" class="nav-link">
             {{ langService.isArabic() ? 'التسجيل المسبق' : 'Pre-Register' }}
           </a>
+          <a routerLink="/privacy-policy" class="nav-link">
+            {{ langService.isArabic() ? 'سياسة الخصوصية' : 'Privacy Policy' }}
+          </a>
 
           <!-- HIDDEN DASHBOARD TAB: Visible ONLY when Admin is authenticated -->
           @if (authService.isLoggedIn()) {
@@ -102,6 +105,9 @@ import { AdminAuthService } from '../../services/admin-auth.service';
           </a>
           <a href="#pricing" (click)="closeMobileMenu()">
             {{ langService.isArabic() ? 'الأسعار (ج.م)' : 'Pricing (EGP)' }}
+          </a>
+          <a routerLink="/privacy-policy" (click)="closeMobileMenu()">
+            {{ langService.isArabic() ? 'سياسة الخصوصية' : 'Privacy Policy' }}
           </a>
 
           @if (authService.isLoggedIn()) {

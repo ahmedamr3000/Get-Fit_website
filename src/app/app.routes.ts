@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LandingComponent } from './components/landing/landing.component';
+import { PrivacyPolicyComponent } from './components/privacy-policy/privacy-policy.component';
 import { AdminLoginComponent } from './components/admin/admin-login/admin-login.component';
 import { DashboardComponent } from './components/admin/dashboard/dashboard.component';
 import { adminGuard } from './guards/admin.guard';
@@ -9,6 +10,11 @@ export const routes: Routes = [
     path: '',
     component: LandingComponent,
     title: 'GetFit - Unleash Your Peak Physique | AI Fitness',
+  },
+  {
+    path: 'privacy-policy',
+    component: PrivacyPolicyComponent,
+    title: 'Privacy Policy | GetFit',
   },
   {
     path: 'ahmedamr/login',

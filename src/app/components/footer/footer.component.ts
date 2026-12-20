@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   template: `
     <footer class="site-footer">
       <div class="container">
@@ -51,6 +52,7 @@ import { LanguageService } from '../../services/language.service';
             <ul>
               <li><a href="#pricing">{{ langService.isArabic() ? 'سياسة الاسترجاع والرد' : 'Refund & Return Policy' }}</a></li>
               <li><a href="#pricing">{{ langService.isArabic() ? 'الأسعار والاشتراكات' : 'Pricing & Billing' }}</a></li>
+              <li><a routerLink="/privacy-policy">{{ langService.isArabic() ? 'سياسة الخصوصية' : 'Privacy Policy' }}</a></li>
             </ul>
           </div>
         </div>
