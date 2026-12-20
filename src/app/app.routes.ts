@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { LandingComponent } from './components/landing/landing.component';
 import { PrivacyPolicyComponent } from './components/privacy-policy/privacy-policy.component';
+import { DeleteAccountComponent } from './components/delete-account/delete-account.component';
 import { AdminLoginComponent } from './components/admin/admin-login/admin-login.component';
 import { DashboardComponent } from './components/admin/dashboard/dashboard.component';
 import { adminGuard } from './guards/admin.guard';
@@ -15,6 +16,11 @@ export const routes: Routes = [
     path: 'privacy-policy',
     component: PrivacyPolicyComponent,
     title: 'Privacy Policy | GetFit',
+  },
+  {
+    path: 'delete-account',
+    component: DeleteAccountComponent,
+    title: 'Delete My Account & Data Permanently | GetFit AI',
   },
   {
     path: 'ahmedamr/login',

@@ -122,6 +122,20 @@ import { FooterComponent } from '../footer/footer.component';
                 that personal fitness progress images are handled responsibly.
               </p>
             </div>
+
+            <div class="policy-action-row">
+              <div>
+                <strong>Need to delete your account &amp; data?</strong>
+                <p>
+                  Read our step-by-step guide to permanently delete your Get Fit
+                  AI account and associated personal data.
+                </p>
+              </div>
+              <a routerLink="/delete-account" class="delete-link-btn">
+                <i class="fa-solid fa-user-xmark"></i>
+                Delete Account &amp; Data
+              </a>
+            </div>
           </article>
 
           <!-- Arabic Content -->
@@ -176,6 +190,20 @@ import { FooterComponent } from '../footer/footer.component';
                 يلتزم Get Fit بحماية خصوصية المستخدمين وضمان التعامل مع صور
                 التقدم الرياضي الشخصية بمسؤولية تامة.
               </p>
+            </div>
+
+            <div class="policy-action-row">
+              <div>
+                <strong>هل تريد حذف حسابك وبياناتك؟</strong>
+                <p>
+                  اطّلع على دليلنا الواضح لحذف حساب Get Fit AI والبيانات الشخصية
+                  المرتبطة به نهائياً.
+                </p>
+              </div>
+              <a routerLink="/delete-account" class="delete-link-btn">
+                <i class="fa-solid fa-user-xmark"></i>
+                حذف الحساب والبيانات
+              </a>
             </div>
           </article>
         </div>
@@ -385,6 +413,53 @@ import { FooterComponent } from '../footer/footer.component';
         font-size: 0.93rem;
         color: #e2e8f0;
         line-height: 1.7;
+      }
+
+      .policy-action-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+        padding: 1.25rem 1.4rem;
+        border-radius: 14px;
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.28);
+      }
+
+      .policy-action-row strong {
+        display: block;
+        color: #ffffff;
+        font-size: 0.98rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .policy-action-row p {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--text-secondary, #cbd5e1);
+        line-height: 1.55;
+      }
+
+      .delete-link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.65rem 1.2rem;
+        border-radius: 10px;
+        background: rgba(239, 68, 68, 0.16);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fecaca;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+      }
+
+      .delete-link-btn:hover {
+        background: #ef4444;
+        color: #ffffff;
       }
 
       @media (max-width: 640px) {

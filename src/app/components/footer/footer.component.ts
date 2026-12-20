@@ -53,6 +53,7 @@ import { LanguageService } from '../../services/language.service';
               <li><a href="#pricing">{{ langService.isArabic() ? 'سياسة الاسترجاع والرد' : 'Refund & Return Policy' }}</a></li>
               <li><a href="#pricing">{{ langService.isArabic() ? 'الأسعار والاشتراكات' : 'Pricing & Billing' }}</a></li>
               <li><a routerLink="/privacy-policy">{{ langService.isArabic() ? 'سياسة الخصوصية' : 'Privacy Policy' }}</a></li>
+              <li><a routerLink="/delete-account">{{ langService.isArabic() ? 'حذف الحساب والبيانات' : 'Delete Account & Data' }}</a></li>
             </ul>
           </div>
         </div>
