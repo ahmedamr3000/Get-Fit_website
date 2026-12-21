@@ -264,7 +264,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           <!-- ================= TAB 1: OVERVIEW ================= -->
           @if (activeTab() === 'overview') {
             <section class="tab-pane animate-fade-in">
-              <!-- KPI Cards Row -->
+              <!-- KPI Cards Row (100% Live MongoDB Data) -->
+              @if (dataService.dashboardError()) {
+                <div class="card glass-panel" style="margin-bottom: 1rem; border-color: rgba(239,68,68,0.45); color: #fca5a5;">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  {{ dataService.dashboardError() }}
+                </div>
+              }
               <div class="kpi-grid">
                 <!-- Card 1: Total Users -->
                 <div class="kpi-card">
@@ -275,13 +281,17 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     </div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">{{ dataService.users().length + 1240 }}</span>
+                    <span class="kpi-number">{{ dataService.overview().totalUsers }}</span>
                     <span class="kpi-trend positive">
-                      <i class="fa-solid fa-arrow-trend-up"></i> +14.2%
+                      <i class="fa-solid fa-database"></i> {{ langService.isArabic() ? 'مباشر' : 'Live' }}
                     </span>
                   </div>
                   <div class="kpi-footer">
-                    <span>{{ langService.isArabic() ? 'منهم 840 مستخدم نشط هذا الشهر' : '840 active this month' }}</span>
+                    <span>
+                      {{ langService.isArabic()
+                        ? ('منهم ' + dataService.overview().activeThisMonth + ' مستخدم نشط خلال آخر 30 يوم')
+                        : (dataService.overview().activeThisMonth + ' active in last 30 days') }}
+                    </span>
                   </div>
                 </div>
 
@@ -294,13 +304,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     </div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">{{ activeSubscriptionsCount() + 830 }}</span>
+                    <span class="kpi-number">{{ dataService.overview().activeSubscriptions }}</span>
                     <span class="kpi-trend positive">
-                      <i class="fa-solid fa-arrow-trend-up"></i> +8.5%
+                      <i class="fa-solid fa-star"></i> {{ dataService.overview().goldSharePercent }}% Gold
                     </span>
                   </div>
                   <div class="kpi-footer">
-                    <span>{{ langService.isArabic() ? 'معدل التجديد 92.4%' : '92.4% renewal rate' }}</span>
+                    <span>{{ langService.isArabic() ? 'اشتراكات مفعّلة حالياً في قاعدة البيانات' : 'Currently active paid/promo plans' }}</span>
                   </div>
                 </div>
 
@@ -313,13 +323,14 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     </div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">265,400 <span class="currency">EGP</span></span>
-                    <span class="kpi-trend positive">
-                      <i class="fa-solid fa-arrow-trend-up"></i> +21.8%
-                    </span>
+                    <span class="kpi-number">{{ dataService.overview().monthlyRevenueEgp | number }} <span class="currency">EGP</span></span>
                   </div>
                   <div class="kpi-footer">
-                    <span>{{ langService.isArabic() ? 'الإيرادات عبر بوابة Kashier' : 'Total Revenue via Kashier' }}</span>
+                    <span>
+                      {{ langService.isArabic()
+                        ? ('الإجمالي الكلي: ' + (dataService.overview().totalRevenueEgp | number) + ' جنيه')
+                        : ('All-time total: ' + (dataService.overview().totalRevenueEgp | number) + ' EGP') }}
+                    </span>
                   </div>
                 </div>
 
@@ -332,13 +343,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     </div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">{{ dataService.preRegisters().length + 3880 }}</span>
+                    <span class="kpi-number">{{ dataService.overview().totalPreRegisters }}</span>
                     <span class="kpi-trend positive">
-                      <i class="fa-solid fa-bolt"></i> +420/wk
+                      <i class="fa-solid fa-bolt"></i> +{{ dataService.overview().preRegistersThisWeek }}/wk
                     </span>
                   </div>
                   <div class="kpi-footer">
-                    <span>{{ langService.isArabic() ? 'جاهزون لإطلاق التطبيق' : 'Ready for v1 launch campaign' }}</span>
+                    <span>{{ langService.isArabic() ? 'مسجلون فعلياً عبر الموقع' : 'Real leads saved in MongoDB' }}</span>
                   </div>
                 </div>
               </div>
@@ -349,8 +360,8 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                 <div class="card glass-panel chart-card">
                   <div class="panel-header">
                     <div>
-                      <h3 class="panel-title">{{ langService.isArabic() ? 'نمو الإيرادات والاشتراكات (2026)' : 'Revenue & Subscriptions Growth (2026)' }}</h3>
-                      <p class="panel-sub">{{ langService.isArabic() ? 'توزيع الأرباح الشهرية بالجنيه المصري' : 'Monthly revenue breakdown in EGP' }}</p>
+                      <h3 class="panel-title">{{ langService.isArabic() ? 'نمو الإيرادات (آخر 6 شهور)' : 'Revenue Growth (Last 6 Months)' }}</h3>
+                      <p class="panel-sub">{{ langService.isArabic() ? 'إيرادات حقيقية من سجل المدفوعات بالجنيه المصري' : 'Real payment totals per month in EGP' }}</p>
                     </div>
                     <span class="tag-pill live-pill">
                       <span class="pulse-dot"></span> {{ langService.isArabic() ? 'مباشر' : 'Live Data' }}
@@ -358,7 +369,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   </div>
 
                   <div class="bars-chart">
-                    @for (bar of monthlyGrowthData; track bar.month) {
+                    @for (bar of dataService.monthlyGrowth(); track bar.month) {
                       <div class="bar-col">
                         <div class="bar-track">
                           <div class="bar-fill" [style.height]="bar.percent + '%'" [class.highlight]="bar.isCurrent">
@@ -455,7 +466,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                           <td><span class="code-badge">{{ sub.orderId }}</span></td>
                           <td>
                             <div class="user-cell">
-                              <img [src]="sub.userAvatar" alt="User" class="avatar-sm" />
+                              @if (sub.userAvatar) {
+                                <img [src]="sub.userAvatar" alt="User" class="avatar-sm" />
+                              } @else {
+                                <div class="avatar-sm" style="display:flex;align-items:center;justify-content:center;background:#14b8a6;color:#fff;font-weight:700;">
+                                  {{ (sub.userName || '?').charAt(0).toUpperCase() }}
+                                </div>
+                              }
                               <div>
                                 <div class="user-name">{{ sub.userName }}</div>
                                 <div class="user-email">{{ sub.userEmail }}</div>
@@ -484,6 +501,12 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             </span>
                           </td>
                           <td class="date-cell">{{ sub.startDate }}</td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="7" style="text-align:center; padding: 1.5rem; color: #94a3b8;">
+                            {{ langService.isArabic() ? 'لا توجد اشتراكات مسجلة حتى الآن.' : 'No subscriptions recorded yet.' }}
+                          </td>
                         </tr>
                       }
                     </tbody>
@@ -555,7 +578,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     <thead>
                       <tr>
                         <th>{{ langService.isArabic() ? 'المستخدم' : 'User' }}</th>
-                        <th>{{ langService.isArabic() ? 'الدولة' : 'Country' }}</th>
+                        <th>{{ langService.isArabic() ? 'طريقة الدخول' : 'Auth Method' }}</th>
                         <th>{{ langService.isArabic() ? 'حالة الاشتراك' : 'Subscription' }}</th>
                         <th>{{ langService.isArabic() ? 'الستريك اليومي' : 'Active Streak' }}</th>
                         <th>{{ langService.isArabic() ? 'كود الإحالة' : 'Referral Code' }}</th>
@@ -569,7 +592,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         <tr [class.banned-row]="user.isBanned">
                           <td>
                             <div class="user-cell">
-                              <img [src]="user.avatar" alt="Avatar" class="avatar-sm" />
+                              @if (user.avatar) {
+                                <img [src]="user.avatar" alt="Avatar" class="avatar-sm" />
+                              } @else {
+                                <div class="avatar-sm" style="display:flex;align-items:center;justify-content:center;background:#14b8a6;color:#fff;font-weight:700;">
+                                  {{ (user.name || '?').charAt(0).toUpperCase() }}
+                                </div>
+                              }
                               <div>
                                 <div class="user-name">
                                   {{ user.name }}
@@ -642,25 +671,25 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           <!-- ================= TAB 3: SUBSCRIPTIONS ================= -->
           @if (activeTab() === 'subscriptions') {
             <section class="tab-pane animate-fade-in">
-              <!-- Subscriptions Summary Row -->
+              <!-- Subscriptions Summary Row (Real MongoDB Totals) -->
               <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 1.5rem;">
                 <div class="kpi-card">
                   <div class="kpi-header">
-                    <span class="kpi-label">{{ langService.isArabic() ? 'إجمالي فواتير Kashier' : 'Kashier Volume (EGP)' }}</span>
+                    <span class="kpi-label">{{ langService.isArabic() ? 'إجمالي الإيرادات المسجلة (EGP)' : 'Total Recorded Volume (EGP)' }}</span>
                     <div class="kpi-icon-wrap red"><i class="fa-solid fa-credit-card"></i></div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">273,850 <small>EGP</small></span>
+                    <span class="kpi-number">{{ dataService.overview().totalRevenueEgp | number }} <small>EGP</small></span>
                   </div>
                 </div>
 
                 <div class="kpi-card">
                   <div class="kpi-header">
-                    <span class="kpi-label">{{ langService.isArabic() ? 'باقات Gold VIP' : 'Gold VIP Share' }}</span>
+                    <span class="kpi-label">{{ langService.isArabic() ? 'نسبة باقات Gold VIP' : 'Gold VIP Share' }}</span>
                     <div class="kpi-icon-wrap cyan"><i class="fa-solid fa-star"></i></div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">74%</span>
+                    <span class="kpi-number">{{ dataService.overview().goldSharePercent }}%</span>
                   </div>
                 </div>
               </div>
@@ -711,7 +740,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                           <td><span class="code-badge">{{ sub.orderId }}</span></td>
                           <td>
                             <div class="user-cell">
-                              <img [src]="sub.userAvatar" alt="User" class="avatar-sm" />
+                              @if (sub.userAvatar) {
+                                <img [src]="sub.userAvatar" alt="User" class="avatar-sm" />
+                              } @else {
+                                <div class="avatar-sm" style="display:flex;align-items:center;justify-content:center;background:#14b8a6;color:#fff;font-weight:700;">
+                                  {{ (sub.userName || '?').charAt(0).toUpperCase() }}
+                                </div>
+                              }
                               <div>
                                 <div class="user-name">{{ sub.userName }}</div>
                                 <div class="user-email">{{ sub.userEmail }}</div>
@@ -742,6 +777,12 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                           </td>
                           <td class="date-cell">{{ sub.expiresAt }}</td>
                         </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="8" style="text-align:center; padding: 1.5rem; color: #94a3b8;">
+                            {{ langService.isArabic() ? 'لا توجد اشتراكات مسجلة بعد.' : 'No subscriptions found in database.' }}
+                          </td>
+                        </tr>
                       }
                     </tbody>
                   </table>
@@ -758,7 +799,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   <div>
                     <h3 class="panel-title">
                       {{ langService.isArabic() ? 'قائمة المسجلين للوصول المبكر' : 'Early Access Pre-Registrations' }}
-                      <span class="counter-badge">({{ dataService.preRegisters().length + 3880 }})</span>
+                      <span class="counter-badge">({{ dataService.preRegisters().length }})</span>
                     </h3>
                     <p class="panel-sub">
                       {{ langService.isArabic() ? 'قائمة العملاء المحتملين المسجلين عبر اللاندنج بيج' : 'Verified leads collected from landing page forms' }}
@@ -1270,7 +1311,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                           </td>
                           <td>
                             <div class="user-cell">
-                              <img [src]="leader.avatar" alt="Avatar" class="avatar-sm" />
+                              @if (leader.avatar) {
+                                <img [src]="leader.avatar" alt="Avatar" class="avatar-sm" />
+                              } @else {
+                                <div class="avatar-sm" style="display:flex;align-items:center;justify-content:center;background:#14b8a6;color:#fff;font-weight:700;">
+                                  {{ (leader.name || '?').charAt(0).toUpperCase() }}
+                                </div>
+                              }
                               <div>
                                 <div class="user-name">{{ leader.name }}</div>
                                 <div class="user-email">{{ leader.email }}</div>
@@ -1290,7 +1337,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                               </span>
                             } @else {
                               <span class="gold-locked-badge">
-                                <i class="fa-solid fa-hourglass-half"></i> {{ 5 - leader.totalReferred }} more to 50%
+                                <i class="fa-solid fa-hourglass-half"></i> {{ (5 - leader.totalReferred) > 0 ? (5 - leader.totalReferred) : 0 }} more to 50%
                               </span>
                             }
                           </td>
@@ -1298,6 +1345,12 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             <span class="discount-pill fifty">
                               {{ leader.totalEarningsDiscount }}% OFF
                             </span>
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="6" style="text-align:center; padding: 1.5rem; color: #94a3b8;">
+                            {{ langService.isArabic() ? 'لا توجد إحالات مسجلة بعد.' : 'No referrals recorded yet.' }}
                           </td>
                         </tr>
                       }
@@ -1308,18 +1361,18 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
             </section>
           }
 
-          <!-- ================= TAB 7: ANALYTICS ================= -->
+          <!-- ================= TAB 7: ANALYTICS (100% REAL MONGODB METRICS) ================= -->
           @if (activeTab() === 'analytics') {
             <section class="tab-pane animate-fade-in">
               <div class="kpi-grid">
                 <div class="kpi-card">
                   <div class="kpi-header">
-                    <span class="kpi-label">{{ langService.isArabic() ? 'المستخدمون النشطون يومياً (DAU)' : 'Daily Active Users (DAU)' }}</span>
+                    <span class="kpi-label">{{ langService.isArabic() ? 'المستخدمون النشطون اليوم (DAU)' : 'Daily Active Users (DAU)' }}</span>
                     <div class="kpi-icon-wrap red"><i class="fa-solid fa-person-running"></i></div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">984</span>
-                    <span class="kpi-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> 79% retention</span>
+                    <span class="kpi-number">{{ dataService.analytics().dauToday | number }}</span>
+                    <span class="kpi-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> {{ dataService.analytics().retentionPercent }}% 30d active</span>
                   </div>
                 </div>
 
@@ -1329,74 +1382,74 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     <div class="kpi-icon-wrap cyan"><i class="fa-solid fa-shoe-prints"></i></div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">14.2M</span>
-                    <span class="kpi-trend positive"><i class="fa-solid fa-fire"></i> +12% vs yesterday</span>
+                    <span class="kpi-number">{{ dataService.analytics().totalStepsToday | number }}</span>
+                    <span class="kpi-trend positive"><i class="fa-solid fa-fire"></i> {{ langService.isArabic() ? 'اليوم' : 'Today' }}</span>
                   </div>
                 </div>
 
                 <div class="kpi-card">
                   <div class="kpi-header">
-                    <span class="kpi-label">{{ langService.isArabic() ? 'وجبات تم تحليلها بالذكاء الاصطناعي' : 'AI Meals Analyzed' }}</span>
+                    <span class="kpi-label">{{ langService.isArabic() ? 'الوجبات والمنتجات المحلّلة' : 'AI Meals & Products Scanned' }}</span>
                     <div class="kpi-icon-wrap gold"><i class="fa-solid fa-brain"></i></div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">2,340</span>
-                    <span class="kpi-trend positive"><i class="fa-solid fa-camera"></i> Gemini AI Vision</span>
+                    <span class="kpi-number">{{ dataService.analytics().totalMealsAnalyzed | number }}</span>
+                    <span class="kpi-trend positive"><i class="fa-solid fa-camera"></i> {{ dataService.analytics().totalTransformationPhotos }} {{ langService.isArabic() ? 'صورة تحول' : 'photos' }}</span>
                   </div>
                 </div>
 
                 <div class="kpi-card">
                   <div class="kpi-header">
-                    <span class="kpi-label">{{ langService.isArabic() ? 'أكواب المياه المسجلة' : 'Water Glasses Logged' }}</span>
+                    <span class="kpi-label">{{ langService.isArabic() ? 'أكواب المياه المسجلة اليوم' : 'Water Glasses Logged Today' }}</span>
                     <div class="kpi-icon-wrap purple"><i class="fa-solid fa-glass-water"></i></div>
                   </div>
                   <div class="kpi-value-row">
-                    <span class="kpi-number">18,450</span>
-                    <span class="kpi-trend positive">Hydration Goal: 91%</span>
+                    <span class="kpi-number">{{ dataService.analytics().totalWaterGlassesToday | number }}</span>
+                    <span class="kpi-trend positive">{{ dataService.analytics().totalWaterMlToday | number }} ml</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Analytics Breakdown Panel -->
+              <!-- Real Auth & Training Preferences Breakdown -->
               <div class="card glass-panel" style="margin-top: 1.5rem;">
                 <div class="panel-header">
                   <div>
-                    <h3 class="panel-title">{{ langService.isArabic() ? 'توزيع الأجهزة وأنظمة التشغيل' : 'Platform & Device Ecosystem Breakdown' }}</h3>
-                    <p class="panel-sub">{{ langService.isArabic() ? 'نسبة الاستخدام حسب النظام والموقع الجغرافي' : 'iOS vs Android traffic & regional distribution' }}</p>
+                    <h3 class="panel-title">{{ langService.isArabic() ? 'توزيع طرق تسجيل الدخول ومكان التمرين' : 'Sign-In Methods & Training Preferences' }}</h3>
+                    <p class="panel-sub">{{ langService.isArabic() ? 'إحصائيات حقيقية من حسابات المستخدمين في MongoDB' : 'Real breakdown computed directly from registered MongoDB users' }}</p>
                   </div>
                 </div>
 
                 <div class="platform-grid">
                   <div class="platform-item">
                     <div class="platform-header">
-                      <div class="platform-icon apple"><i class="fa-brands fa-apple"></i> Apple iOS</div>
-                      <strong>68%</strong>
+                      <div class="platform-icon android"><i class="fa-brands fa-google"></i> Google Sign-In ({{ dataService.analytics().authProviders.googleCount }})</div>
+                      <strong>{{ dataService.analytics().authProviders.googlePercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill" style="width: 68%;"></div></div>
+                    <div class="progress-track"><div class="progress-fill cyan-fill" [style.width]="dataService.analytics().authProviders.googlePercent + '%'"></div></div>
                   </div>
 
                   <div class="platform-item">
                     <div class="platform-header">
-                      <div class="platform-icon android"><i class="fa-brands fa-android"></i> Google Android</div>
-                      <strong>32%</strong>
+                      <div class="platform-icon apple"><i class="fa-solid fa-envelope"></i> Email & Password ({{ dataService.analytics().authProviders.emailCount }})</div>
+                      <strong>{{ dataService.analytics().authProviders.emailPercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill cyan-fill" style="width: 32%;"></div></div>
+                    <div class="progress-track"><div class="progress-fill" [style.width]="dataService.analytics().authProviders.emailPercent + '%'"></div></div>
                   </div>
 
                   <div class="platform-item">
                     <div class="platform-header">
-                      <div class="platform-icon eg"><i class="fa-solid fa-location-dot"></i> Egypt 🇪🇬</div>
-                      <strong>84%</strong>
+                      <div class="platform-icon eg"><i class="fa-solid fa-dumbbell"></i> {{ langService.isArabic() ? 'تمرين الجيم' : 'Gym Training' }} ({{ dataService.analytics().workoutLocations.gymCount }})</div>
+                      <strong>{{ dataService.analytics().workoutLocations.gymPercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill gold-fill" style="width: 84%;"></div></div>
+                    <div class="progress-track"><div class="progress-fill gold-fill" [style.width]="dataService.analytics().workoutLocations.gymPercent + '%'"></div></div>
                   </div>
 
                   <div class="platform-item">
                     <div class="platform-header">
-                      <div class="platform-icon global"><i class="fa-solid fa-earth-americas"></i> Global / GCC 🌍</div>
-                      <strong>16%</strong>
+                      <div class="platform-icon global"><i class="fa-solid fa-house"></i> {{ langService.isArabic() ? 'تمرين منزلي' : 'Train at Home' }} ({{ dataService.analytics().workoutLocations.homeCount }})</div>
+                      <strong>{{ dataService.analytics().workoutLocations.homePercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill purple-fill" style="width: 16%;"></div></div>
+                    <div class="progress-track"><div class="progress-fill purple-fill" [style.width]="dataService.analytics().workoutLocations.homePercent + '%'"></div></div>
                   </div>
                 </div>
               </div>
@@ -3930,24 +3983,19 @@ export class DashboardComponent implements OnInit {
     this.lightboxPhoto.set(null);
   }
 
-  // Monthly Revenue Data for Chart
-  monthlyGrowthData = [
-    { month: 'Jan', amount: '120k', percent: 45, isCurrent: false },
-    { month: 'Feb', amount: '155k', percent: 58, isCurrent: false },
-    { month: 'Mar', amount: '190k', percent: 71, isCurrent: false },
-    { month: 'Apr', amount: '210k', percent: 79, isCurrent: false },
-    { month: 'May', amount: '235k', percent: 88, isCurrent: false },
-    { month: 'Jun', amount: '248k', percent: 93, isCurrent: false },
-    { month: 'Jul', amount: '252k', percent: 95, isCurrent: false },
-    { month: 'Aug', amount: '265k', percent: 100, isCurrent: true },
-  ];
-
   ngOnInit(): void {
+    // Load 100% live MongoDB data immediately on dashboard open
+    void Promise.all([
+      this.dataService.fetchDashboardSummary(),
+      this.dataService.fetchPromoCodes(),
+      this.dataService.fetchUsersTransformations(1, this.trSearchQuery),
+    ]);
+
     // Check route param if tab is specified
     this.route.params.subscribe((params) => {
       if (params['tab']) {
         const tab = params['tab'] as DashboardTab;
-        if (['overview', 'users', 'subscriptions', 'preregister', 'discounts', 'referrals', 'analytics', 'settings'].includes(tab)) {
+        if (['overview', 'users', 'transformations', 'subscriptions', 'preregister', 'discounts', 'referrals', 'analytics', 'settings'].includes(tab)) {
           this.activeTab.set(tab);
         }
       }
@@ -4023,11 +4071,15 @@ export class DashboardComponent implements OnInit {
   });
 
   // Actions
-  toggleBan(user: UserItem): void {
-    this.dataService.toggleBanUser(user.id);
-    const msg = user.isBanned
-      ? (this.langService.isArabic() ? `تم إلغاء حظر ${user.name}` : `Unbanned ${user.name}`)
-      : (this.langService.isArabic() ? `تم حظر ${user.name}` : `Banned ${user.name}`);
+  async toggleBan(user: UserItem): Promise<void> {
+    const res = await this.dataService.toggleBanUser(user.id);
+    if (!res.success) {
+      this.showToast(res.message || 'Failed to update ban status.');
+      return;
+    }
+    const msg = res.isBanned
+      ? (this.langService.isArabic() ? `تم حظر ${user.name}` : `Banned ${user.name}`)
+      : (this.langService.isArabic() ? `تم إلغاء حظر ${user.name}` : `Unbanned ${user.name}`);
     this.showToast(msg);
   }
 
@@ -4195,12 +4247,16 @@ export class DashboardComponent implements OnInit {
 
   refreshData(): void {
     this.isRefreshing.set(true);
-    void this.dataService.fetchPromoCodes().finally(() => {
+    void Promise.all([
+      this.dataService.fetchDashboardSummary(),
+      this.dataService.fetchPromoCodes(),
+      this.dataService.fetchUsersTransformations(1, this.trSearchQuery),
+    ]).finally(() => {
       this.isRefreshing.set(false);
       this.showToast(
         this.langService.isArabic()
-          ? 'تمت مزامنة وتحديث البيانات'
-          : 'All dashboard feeds synced'
+          ? 'تمت مزامنة وتحديث البيانات الحقيقية'
+          : 'All live MongoDB feeds synced'
       );
     });
   }

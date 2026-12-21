@@ -36,7 +36,7 @@ export interface SubscriptionItem {
   tier: 'Gold VIP' | 'Silver' | 'Standard';
   amountEgp: number;
   amountUsd: number;
-  gateway: 'Kashier';
+  gateway: 'Kashier' | 'Promo';
   status: 'active' | 'expired' | 'refunded';
   startDate: string;
   expiresAt: string;
@@ -50,6 +50,49 @@ export interface PreRegisterItem {
   createdAt: string;
   source: string;
   notified: boolean;
+}
+
+export interface DashboardOverviewStats {
+  totalUsers: number;
+  activeThisMonth: number;
+  activeSubscriptions: number;
+  goldSharePercent: number;
+  monthlyRevenueEgp: number;
+  totalRevenueEgp: number;
+  totalPreRegisters: number;
+  preRegistersThisWeek: number;
+}
+
+export interface MonthlyGrowthPoint {
+  month: string;
+  amount: string;
+  amountEgp: number;
+  percent: number;
+  isCurrent: boolean;
+}
+
+export interface DashboardAnalyticsStats {
+  dauToday: number;
+  retentionPercent: number;
+  totalStepsToday: number;
+  totalMealsAnalyzed: number;
+  totalWaterGlassesToday: number;
+  totalWaterMlToday: number;
+  totalTransformationPhotos: number;
+  authProviders: {
+    googleCount: number;
+    facebookCount: number;
+    emailCount: number;
+    googlePercent: number;
+    facebookPercent: number;
+    emailPercent: number;
+  };
+  workoutLocations: {
+    gymCount: number;
+    homeCount: number;
+    gymPercent: number;
+    homePercent: number;
+  };
 }
 
 export type PromoPlanType = 'silver' | 'gold' | 'both';
@@ -199,12 +242,18 @@ export interface ReferrerLeaderboardItem {
 })
 export class AdminDataService {
   private readonly adminAuth = inject(AdminAuthService);
+  private readonly ADMIN_API_BASE = 'https://get-fit-green.vercel.app/api/admin';
   private readonly PROMO_API_BASE =
     'https://get-fit-green.vercel.app/api/subscription/admin/promo-codes';
   private readonly TRANSFORMATIONS_API_BASE =
     'https://get-fit-green.vercel.app/api/progress/admin';
+
+  readonly dashboardLoading = signal<boolean>(false);
+  readonly dashboardError = signal<string | null>(null);
+
   readonly promoLoading = signal<boolean>(false);
   readonly promoError = signal<string | null>(null);
+
   readonly transformationUsers = signal<AdminTransformationUserRow[]>([]);
   readonly transformationUsersPage = signal<number>(1);
   readonly transformationUsersTotalPages = signal<number>(1);
@@ -212,447 +261,48 @@ export class AdminDataService {
   readonly transformationUsersLoading = signal<boolean>(false);
   readonly transformationUsersError = signal<string | null>(null);
 
-  // State Signals
-  readonly users = signal<UserItem[]>([
-    {
-      id: 'usr_001',
-      name: 'Ahmed Amr',
-      email: 'ahmed.amr@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 100 123 4567',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'active',
-        plan: 'gold_annual',
-        planName: 'Gold VIP 1 Year',
-        expiresAt: '2027-02-15',
-        gateway: 'kashier',
-        orderId: 'KASH-948102',
-      },
-      referralCode: 'GF-AHMED1',
-      referredBy: null,
-      consecutiveActiveDays: 45,
-      lastActiveDate: '2026-08-15',
-      earned50PercentGoldDiscount: true,
-      createdAt: '2026-01-01',
-      isBanned: false,
-    },
-    {
-      id: 'usr_002',
-      name: 'Omar Khaled',
-      email: 'omar.khaled@outlook.com',
-      avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 111 987 6543',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'active',
-        plan: 'gold_6months',
-        planName: 'Gold VIP 6 Months',
-        expiresAt: '2026-11-20',
-        gateway: 'kashier',
-        orderId: 'KASH-882314',
-      },
-      referralCode: 'GF-OMAR99',
-      referredBy: 'GF-AHMED1',
-      consecutiveActiveDays: 28,
-      lastActiveDate: '2026-08-15',
-      earned50PercentGoldDiscount: true,
-      createdAt: '2026-02-10',
-      isBanned: false,
-    },
-    {
-      id: 'usr_003',
-      name: 'Sarah Mohamed',
-      email: 'sarah.m@yahoo.com',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 122 456 7890',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'active',
-        plan: 'silver_annual',
-        planName: 'Silver 1 Year',
-        expiresAt: '2027-01-15',
-        gateway: 'kashier',
-        orderId: 'KASH-773912',
-      },
-      referralCode: 'GF-SARAH7',
-      referredBy: 'GF-AHMED1',
-      consecutiveActiveDays: 19,
-      lastActiveDate: '2026-08-14',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-03-05',
-      isBanned: false,
-    },
-    {
-      id: 'usr_004',
-      name: 'Marcus Vance',
-      email: 'marcus.vance@techcorp.io',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      phone: '+1 415 555 0192',
-      country: 'USA 🇺🇸',
-      subscription: {
-        status: 'active',
-        plan: '12_months',
-        planName: 'Gold Annual Global',
-        expiresAt: '2027-04-10',
-        gateway: 'kashier',
-        orderId: 'KASH-84920',
-      },
-      referralCode: 'GF-MARCUS',
-      referredBy: null,
-      consecutiveActiveDays: 34,
-      lastActiveDate: '2026-08-15',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-04-10',
-      isBanned: false,
-    },
-    {
-      id: 'usr_005',
-      name: 'Youssef Hassan',
-      email: 'youssef.h@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 102 333 4455',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'expired',
-        plan: 'gold_monthly',
-        planName: 'Gold Monthly',
-        expiresAt: '2026-07-28',
-        gateway: 'kashier',
-        orderId: 'KASH-662910',
-      },
-      referralCode: 'GF-YOUSSEF',
-      referredBy: 'GF-OMAR99',
-      consecutiveActiveDays: 3,
-      lastActiveDate: '2026-08-01',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-05-12',
-      isBanned: false,
-    },
-    {
-      id: 'usr_006',
-      name: 'Layla Nour',
-      email: 'layla.nour@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 115 889 0011',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'active',
-        plan: 'gold_3months',
-        planName: 'Gold VIP 3 Months',
-        expiresAt: '2026-09-30',
-        gateway: 'kashier',
-        orderId: 'KASH-993012',
-      },
-      referralCode: 'GF-LAYLA',
-      referredBy: 'GF-AHMED1',
-      consecutiveActiveDays: 14,
-      lastActiveDate: '2026-08-15',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-06-01',
-      isBanned: false,
-    },
-    {
-      id: 'usr_007',
-      name: 'Tarek Ibrahim',
-      email: 'tarek.ibrahim@yahoo.com',
-      avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 109 222 3344',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'free',
-        plan: 'none',
-        planName: 'Free Tier',
-        expiresAt: null,
-      },
-      referralCode: 'GF-TAREK',
-      referredBy: 'GF-OMAR99',
-      consecutiveActiveDays: 5,
-      lastActiveDate: '2026-08-13',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-07-15',
-      isBanned: false,
-    },
-    {
-      id: 'usr_008',
-      name: 'Elena Rostova',
-      email: 'elena.rostova@cloudmail.eu',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
-      phone: '+44 7700 900077',
-      country: 'UK 🇬🇧',
-      subscription: {
-        status: 'active',
-        plan: '6_months',
-        planName: 'Gold 6 Months Global',
-        expiresAt: '2026-12-15',
-        gateway: 'kashier',
-        orderId: 'KASH-99104',
-      },
-      referralCode: 'GF-ELENA',
-      referredBy: null,
-      consecutiveActiveDays: 22,
-      lastActiveDate: '2026-08-15',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-06-15',
-      isBanned: false,
-    },
-    {
-      id: 'usr_009',
-      name: 'Kareem Mostafa',
-      email: 'kareem.mostafa@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 101 777 8899',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'active',
-        plan: 'silver_monthly',
-        planName: 'Silver Monthly',
-        expiresAt: '2026-09-08',
-        gateway: 'kashier',
-        orderId: 'KASH-445892',
-      },
-      referralCode: 'GF-KAREEM',
-      referredBy: 'GF-AHMED1',
-      consecutiveActiveDays: 11,
-      lastActiveDate: '2026-08-14',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-08-08',
-      isBanned: false,
-    },
-    {
-      id: 'usr_010',
-      name: 'Nourhan Adel',
-      email: 'nourhan.adel@hotmail.com',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
-      phone: '+20 120 444 5566',
-      country: 'Egypt 🇪🇬',
-      subscription: {
-        status: 'free',
-        plan: 'none',
-        planName: 'Free Tier',
-        expiresAt: null,
-      },
-      referralCode: 'GF-NOURHAN',
-      referredBy: null,
-      consecutiveActiveDays: 1,
-      lastActiveDate: '2026-08-12',
-      earned50PercentGoldDiscount: false,
-      createdAt: '2026-08-12',
-      isBanned: false,
-    },
-  ]);
-
-  readonly subscriptions = signal<SubscriptionItem[]>([
-    {
-      id: 'sub_001',
-      orderId: 'PM-948102',
-      userName: 'Ahmed Amr',
-      userEmail: 'ahmed.amr@gmail.com',
-      userAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      planKey: 'gold_annual',
-      planName: 'Gold VIP - 1 Year Pass',
-      tier: 'Gold VIP',
-      amountEgp: 3600,
-      amountUsd: 72,
-      gateway: 'Kashier',
-      status: 'active',
-      startDate: '2026-02-15',
-      expiresAt: '2027-02-15',
-      paymentMethod: 'Credit Card (Visa)',
-    },
-    {
-      id: 'sub_002',
-      orderId: 'PM-882314',
-      userName: 'Omar Khaled',
-      userEmail: 'omar.khaled@outlook.com',
-      userAvatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&auto=format&fit=crop&q=80',
-      planKey: 'gold_6months',
-      planName: 'Gold VIP - 6 Months',
-      tier: 'Gold VIP',
-      amountEgp: 2250,
-      amountUsd: 45,
-      gateway: 'Kashier',
-      status: 'active',
-      startDate: '2026-05-20',
-      expiresAt: '2026-11-20',
-      paymentMethod: 'Credit Card (Visa)',
-    },
-    {
-      id: 'sub_003',
-      orderId: 'PM-773912',
-      userName: 'Sarah Mohamed',
-      userEmail: 'sarah.m@yahoo.com',
-      userAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-      planKey: 'silver_annual',
-      planName: 'Silver Tier - 1 Year',
-      tier: 'Silver',
-      amountEgp: 2880,
-      amountUsd: 58,
-      gateway: 'Kashier',
-      status: 'active',
-      startDate: '2026-01-15',
-      expiresAt: '2027-01-15',
-      paymentMethod: 'Mastercard',
-    },
-    {
-      id: 'sub_004',
-      orderId: 'LS-84920',
-      userName: 'Marcus Vance',
-      userEmail: 'marcus.vance@techcorp.io',
-      userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      planKey: '12_months',
-      planName: 'Gold VIP Annual Global',
-      tier: 'Gold VIP',
-      amountEgp: 3950,
-      amountUsd: 80,
-      gateway: 'Kashier',
-      status: 'active',
-      startDate: '2026-04-10',
-      expiresAt: '2027-04-10',
-      paymentMethod: 'Credit Card (Visa)',
-    },
-    {
-      id: 'sub_005',
-      orderId: 'PM-993012',
-      userName: 'Layla Nour',
-      userEmail: 'layla.nour@gmail.com',
-      userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      planKey: 'gold_3months',
-      planName: 'Gold VIP - 3 Months',
-      tier: 'Gold VIP',
-      amountEgp: 1275,
-      amountUsd: 25,
-      gateway: 'Kashier',
-      status: 'active',
-      startDate: '2026-06-30',
-      expiresAt: '2026-09-30',
-      paymentMethod: 'Credit Card (Mastercard)',
-    },
-    {
-      id: 'sub_006',
-      orderId: 'LS-99104',
-      userName: 'Elena Rostova',
-      userEmail: 'elena.rostova@cloudmail.eu',
-      userAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
-      planKey: '6_months',
-      planName: 'Gold Tier - 6 Months',
-      tier: 'Gold VIP',
-      amountEgp: 2200,
-      amountUsd: 45,
-      gateway: 'Kashier',
-      status: 'active',
-      startDate: '2026-06-15',
-      expiresAt: '2026-12-15',
-      paymentMethod: 'Credit Card',
-    },
-    {
-      id: 'sub_007',
-      orderId: 'PM-445892',
-      userName: 'Kareem Mostafa',
-      userEmail: 'kareem.mostafa@gmail.com',
-      userAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-      planKey: 'silver_monthly',
-      planName: 'Silver Tier - Monthly',
-      tier: 'Silver',
-      amountEgp: 400,
-      amountUsd: 8,
-      gateway: 'Kashier',
-      status: 'active',
-      startDate: '2026-08-08',
-      expiresAt: '2026-09-08',
-      paymentMethod: 'Credit Card (Meeza)',
-    },
-    {
-      id: 'sub_008',
-      orderId: 'PM-662910',
-      userName: 'Youssef Hassan',
-      userEmail: 'youssef.h@gmail.com',
-      userAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      planKey: 'gold_monthly',
-      planName: 'Gold VIP - Monthly',
-      tier: 'Gold VIP',
-      amountEgp: 500,
-      amountUsd: 10,
-      gateway: 'Kashier',
-      status: 'expired',
-      startDate: '2026-06-28',
-      expiresAt: '2026-07-28',
-      paymentMethod: 'Credit Card',
-    },
-  ]);
-
-  readonly preRegisters = signal<PreRegisterItem[]>([
-    {
-      id: 'pr_001',
-      email: 'karim.tarek@gmail.com',
-      referenceId: 'REF-GF-2026-891234',
-      createdAt: '2026-08-15 11:42',
-      source: 'Landing Page Early Access Banner',
-      notified: true,
-    },
-    {
-      id: 'pr_002',
-      email: 'fatma.elzahraa@yahoo.com',
-      referenceId: 'REF-GF-2026-554109',
-      createdAt: '2026-08-15 09:15',
-      source: 'Hero CTA Pre-Register',
-      notified: true,
-    },
-    {
-      id: 'pr_003',
-      email: 'hassan.elshamy@outlook.com',
-      referenceId: 'REF-GF-2026-119842',
-      createdAt: '2026-08-14 22:30',
-      source: 'Pricing Section Early Access',
-      notified: true,
-    },
-    {
-      id: 'pr_004',
-      email: 'mona.zaki.fitness@gmail.com',
-      referenceId: 'REF-GF-2026-782390',
-      createdAt: '2026-08-14 18:05',
-      source: 'Landing Page Early Access Banner',
-      notified: true,
-    },
-    {
-      id: 'pr_005',
-      email: 'alex.morgan.fit@gmail.com',
-      referenceId: 'REF-GF-2026-339014',
-      createdAt: '2026-08-14 14:20',
-      source: 'Hero CTA Pre-Register',
-      notified: true,
-    },
-    {
-      id: 'pr_006',
-      email: 'samir.lotfy@gmail.com',
-      referenceId: 'REF-GF-2026-904128',
-      createdAt: '2026-08-13 16:55',
-      source: 'Landing Page Early Access Banner',
-      notified: true,
-    },
-    {
-      id: 'pr_007',
-      email: 'mariam.sherif@hotmail.com',
-      referenceId: 'REF-GF-2026-442190',
-      createdAt: '2026-08-13 12:10',
-      source: 'Features Showcase Pre-Register',
-      notified: true,
-    },
-    {
-      id: 'pr_008',
-      email: 'david.beckett@london.co.uk',
-      referenceId: 'REF-GF-2026-663812',
-      createdAt: '2026-08-12 20:45',
-      source: 'Pricing Section Early Access',
-      notified: true,
-    },
-  ]);
-
+  // 100% Real MongoDB-backed signals (zero placeholder / mock records)
+  readonly users = signal<UserItem[]>([]);
+  readonly subscriptions = signal<SubscriptionItem[]>([]);
+  readonly preRegisters = signal<PreRegisterItem[]>([]);
   readonly discountCodes = signal<DiscountCodeItem[]>([]);
+  readonly referrerLeaderboard = signal<ReferrerLeaderboardItem[]>([]);
+  readonly monthlyGrowth = signal<MonthlyGrowthPoint[]>([]);
 
-  constructor() {
-    void this.fetchPromoCodes();
-  }
+  readonly overview = signal<DashboardOverviewStats>({
+    totalUsers: 0,
+    activeThisMonth: 0,
+    activeSubscriptions: 0,
+    goldSharePercent: 0,
+    monthlyRevenueEgp: 0,
+    totalRevenueEgp: 0,
+    totalPreRegisters: 0,
+    preRegistersThisWeek: 0,
+  });
+
+  readonly analytics = signal<DashboardAnalyticsStats>({
+    dauToday: 0,
+    retentionPercent: 0,
+    totalStepsToday: 0,
+    totalMealsAnalyzed: 0,
+    totalWaterGlassesToday: 0,
+    totalWaterMlToday: 0,
+    totalTransformationPhotos: 0,
+    authProviders: {
+      googleCount: 0,
+      facebookCount: 0,
+      emailCount: 0,
+      googlePercent: 0,
+      facebookPercent: 0,
+      emailPercent: 0,
+    },
+    workoutLocations: {
+      gymCount: 0,
+      homeCount: 0,
+      gymPercent: 0,
+      homePercent: 0,
+    },
+  });
 
   private getAdminHeaders(): Record<string, string> | null {
     const token = this.adminAuth.getAuthToken();
@@ -661,6 +311,59 @@ export class AdminDataService {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     };
+  }
+
+  /**
+   * Loads all real MongoDB metrics, users, subscriptions, pre-registrations,
+   * referral leaderboard, and live analytics from GET /api/admin/dashboard-summary.
+   */
+  async fetchDashboardSummary(): Promise<void> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return;
+    }
+    this.dashboardLoading.set(true);
+    this.dashboardError.set(null);
+    try {
+      const res = await fetch(`${this.ADMIN_API_BASE}/dashboard-summary`, {
+        headers,
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        this.dashboardError.set(
+          data?.message || 'Failed to load live dashboard data from server.'
+        );
+        return;
+      }
+
+      if (data.overview) {
+        this.overview.set(data.overview);
+      }
+      if (Array.isArray(data.monthlyGrowth)) {
+        this.monthlyGrowth.set(data.monthlyGrowth);
+      }
+      if (Array.isArray(data.users)) {
+        this.users.set(data.users);
+      }
+      if (Array.isArray(data.subscriptions)) {
+        this.subscriptions.set(data.subscriptions);
+      }
+      if (Array.isArray(data.preRegisters)) {
+        this.preRegisters.set(data.preRegisters);
+      }
+      if (Array.isArray(data.referrerLeaderboard)) {
+        this.referrerLeaderboard.set(data.referrerLeaderboard);
+      }
+      if (data.analytics) {
+        this.analytics.set(data.analytics);
+      }
+    } catch {
+      this.dashboardError.set(
+        'Could not connect to backend dashboard API. Please try refreshing.'
+      );
+    } finally {
+      this.dashboardLoading.set(false);
+    }
   }
 
   private mapApiPromo(raw: any): DiscountCodeItem {
@@ -941,14 +644,32 @@ export class AdminDataService {
     }
   }
 
-  // User Actions
-  toggleBanUser(userId: string): void {
-    this.users.update((list) =>
-      list.map((u) => (u.id === userId ? { ...u, isBanned: !u.isBanned } : u))
-    );
+  // Persisted MongoDB User Ban Toggle
+  async toggleBanUser(userId: string): Promise<{ success: boolean; isBanned?: boolean; message?: string }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, message: 'Admin session expired.' };
+    }
+    try {
+      const res = await fetch(
+        `${this.ADMIN_API_BASE}/users/${encodeURIComponent(userId)}/ban`,
+        { method: 'PATCH', headers }
+      );
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        const nextBanned = Boolean(data.isBanned);
+        this.users.update((list) =>
+          list.map((u) => (u.id === userId ? { ...u, isBanned: nextBanned } : u))
+        );
+        return { success: true, isBanned: nextBanned, message: data.message };
+      }
+      return { success: false, message: data?.message || 'Could not update ban status.' };
+    } catch {
+      return { success: false, message: 'Network error updating ban status.' };
+    }
   }
 
-  // Pre-Register export
+  // Pre-Register CSV export from live MongoDB list
   exportPreRegistersCsv(): void {
     const data = this.preRegisters();
     let csv = 'ID,Email,Reference ID,Registration Date,Source\n';
@@ -966,59 +687,8 @@ export class AdminDataService {
     document.body.removeChild(link);
   }
 
-  // Referrer Leaderboard
+  // Live Referrer Leaderboard from MongoDB
   getReferrerLeaderboard(): ReferrerLeaderboardItem[] {
-    return [
-      {
-        userId: 'usr_001',
-        name: 'Ahmed Amr',
-        email: 'ahmed.amr@gmail.com',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-        referralCode: 'GF-AHMED1',
-        totalReferred: 14,
-        unlocked50Percent: true,
-        totalEarningsDiscount: 50,
-      },
-      {
-        userId: 'usr_002',
-        name: 'Omar Khaled',
-        email: 'omar.khaled@outlook.com',
-        avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&auto=format&fit=crop&q=80',
-        referralCode: 'GF-OMAR99',
-        totalReferred: 8,
-        unlocked50Percent: true,
-        totalEarningsDiscount: 50,
-      },
-      {
-        userId: 'usr_003',
-        name: 'Sarah Mohamed',
-        email: 'sarah.m@yahoo.com',
-        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-        referralCode: 'GF-SARAH7',
-        totalReferred: 4,
-        unlocked50Percent: false,
-        totalEarningsDiscount: 20,
-      },
-      {
-        userId: 'usr_006',
-        name: 'Layla Nour',
-        email: 'layla.nour@gmail.com',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-        referralCode: 'GF-LAYLA',
-        totalReferred: 3,
-        unlocked50Percent: false,
-        totalEarningsDiscount: 20,
-      },
-      {
-        userId: 'usr_005',
-        name: 'Youssef Hassan',
-        email: 'youssef.h@gmail.com',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-        referralCode: 'GF-YOUSSEF',
-        totalReferred: 1,
-        unlocked50Percent: false,
-        totalEarningsDiscount: 20,
-      },
-    ];
+    return this.referrerLeaderboard();
   }
 }
