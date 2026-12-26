@@ -226,6 +226,22 @@ export interface AdminUserTransformationDetail {
   transformations: AdminTransformationPhoto[];
 }
 
+export interface AiKillSwitchFlag {
+  key: string;
+  enabled: boolean;
+  dbEnabled: boolean;
+  envHardKilled: boolean;
+  updatedBy: string;
+  updatedAt: string | null;
+  auditLog: Array<{
+    previousValue: boolean;
+    newValue: boolean;
+    changedBy: string;
+    reason: string;
+    timestamp: string;
+  }>;
+}
+
 export interface ReferrerLeaderboardItem {
   userId: string;
   name: string;
@@ -250,6 +266,16 @@ export class AdminDataService {
 
   readonly dashboardLoading = signal<boolean>(false);
   readonly dashboardError = signal<string | null>(null);
+  readonly aiKillSwitch = signal<AiKillSwitchFlag>({
+    key: 'ai_enabled',
+    enabled: true,
+    dbEnabled: true,
+    envHardKilled: false,
+    updatedBy: 'system',
+    updatedAt: null,
+    auditLog: [],
+  });
+  readonly aiKillSwitchLoading = signal<boolean>(false);
 
   readonly promoLoading = signal<boolean>(false);
   readonly promoError = signal<string | null>(null);
@@ -690,5 +716,62 @@ export class AdminDataService {
   // Live Referrer Leaderboard from MongoDB
   getReferrerLeaderboard(): ReferrerLeaderboardItem[] {
     return this.referrerLeaderboard();
+  }
+
+  // Emergency AI Kill Switch (Backend Feature Flag + Audit Log)
+  async fetchFeatureFlags(): Promise<void> {
+    const headers = this.getAdminHeaders();
+    if (!headers) return;
+    try {
+      const res = await fetch(`${this.ADMIN_API_BASE}/feature-flags`, { headers });
+      const data = await res.json();
+      if (res.ok && data?.success && data?.flags?.ai_enabled) {
+        this.aiKillSwitch.set(data.flags.ai_enabled);
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  async toggleAiKillSwitch(
+    enabled: boolean,
+    reason = ''
+  ): Promise<{ success: boolean; message: string }> {
+    const headers = this.getAdminHeaders();
+    if (!headers) {
+      return { success: false, message: 'Admin session expired.' };
+    }
+    this.aiKillSwitchLoading.set(true);
+    try {
+      const res = await fetch(
+        `${this.ADMIN_API_BASE}/feature-flags/ai-kill-switch`,
+        {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ enabled, reason }),
+        }
+      );
+      const data = await res.json();
+      if (res.ok && data?.success && data?.flag) {
+        this.aiKillSwitch.set(data.flag);
+        return {
+          success: true,
+          message:
+            data.message ||
+            (enabled ? 'AI features enabled.' : 'Emergency AI Kill Switch activated.'),
+        };
+      }
+      return {
+        success: false,
+        message: data?.message || 'Failed to update AI kill switch.',
+      };
+    } catch {
+      return {
+        success: false,
+        message: 'Network error updating AI kill switch.',
+      };
+    } finally {
+      this.aiKillSwitchLoading.set(false);
+    }
   }
 }

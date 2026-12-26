@@ -1459,6 +1459,72 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           <!-- ================= TAB 8: SETTINGS ================= -->
           @if (activeTab() === 'settings') {
             <section class="tab-pane animate-fade-in">
+              <!-- Emergency AI Kill Switch Card -->
+              <div class="card glass-panel" style="margin-bottom: 1.5rem; border: 1px solid rgba(239,68,68,0.4);">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title" style="display:flex;align-items:center;gap:0.5rem;">
+                      <i class="fa-solid fa-power-off" [style.color]="dataService.aiKillSwitch().enabled ? '#14b8a6' : '#ef4444'"></i>
+                      {{ langService.isArabic() ? 'زر إيقاف الطوارئ للذكاء الاصطناعي (AI Kill Switch)' : 'Emergency AI Kill Switch' }}
+                    </h3>
+                    <p class="panel-sub">
+                      {{ langService.isArabic()
+                        ? 'إيقاف فوري لجميع طلبات Gemini AI في حالات الطوارئ أو سحب الكوته الزائد بدون تحديث التطبيق. بحث الباركود والقاعدة المحلية يظلان يعملان.'
+                        : 'Immediately disable all backend Gemini AI calls during quota spikes or incidents without an app release. Barcode lookup & local DB stay active.' }}
+                    </p>
+                  </div>
+                  <span
+                    class="status-badge"
+                    [class.active]="dataService.aiKillSwitch().enabled"
+                    [class.expired]="!dataService.aiKillSwitch().enabled"
+                  >
+                    {{ dataService.aiKillSwitch().enabled
+                      ? (langService.isArabic() ? 'مُفعّل (AI ON)' : 'AI ENABLED')
+                      : (langService.isArabic() ? 'متوقف (KILL SWITCH ON)' : 'AI DISABLED') }}
+                  </span>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin-top:0.75rem;">
+                  <input
+                    type="text"
+                    [(ngModel)]="aiKillSwitchReason"
+                    [placeholder]="langService.isArabic() ? 'سبب الإيقاف / التفعيل (اختياري)...' : 'Reason for toggle (optional, logged to audit trail)...'"
+                    style="flex:1;min-width:220px;padding:0.65rem 0.9rem;border-radius:10px;background:#0b0e14;border:1px solid rgba(255,255,255,0.12);color:#fff;"
+                  />
+                  <button
+                    class="btn-primary"
+                    [disabled]="dataService.aiKillSwitchLoading() || dataService.aiKillSwitch().envHardKilled"
+                    [style.background]="dataService.aiKillSwitch().enabled ? '#ef4444' : '#14b8a6'"
+                    (click)="onToggleAiKillSwitch()"
+                  >
+                    <i class="fa-solid" [class.fa-ban]="dataService.aiKillSwitch().enabled" [class.fa-play]="!dataService.aiKillSwitch().enabled"></i>
+                    <span>
+                      {{ dataService.aiKillSwitch().enabled
+                        ? (langService.isArabic() ? 'إيقاف الذكاء الاصطناعي فوراً' : 'Disable AI Immediately')
+                        : (langService.isArabic() ? 'إعادة تشغيل الذكاء الاصطناعي' : 'Re-enable AI') }}
+                    </span>
+                  </button>
+                </div>
+
+                @if (dataService.aiKillSwitch().auditLog.length > 0) {
+                  <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.08);">
+                    <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:0.4rem;font-weight:600;">
+                      {{ langService.isArabic() ? 'سجل تغييرات زر الطوارئ (Audit Log):' : 'Kill Switch Audit Log:' }}
+                    </div>
+                    @for (log of dataService.aiKillSwitch().auditLog.slice(0, 5); track log.timestamp) {
+                      <div style="font-size:0.78rem;color:#cbd5e1;padding:0.25rem 0;display:flex;justify-content:space-between;gap:0.75rem;">
+                        <span>
+                          <strong>{{ log.newValue ? 'ENABLED' : 'DISABLED' }}</strong>
+                          by {{ log.changedBy }}
+                          @if (log.reason) { — "{{ log.reason }}" }
+                        </span>
+                        <span style="color:#64748b;">{{ log.timestamp.split('T')[0] }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+
               <div class="settings-grid">
                 <!-- Master Password Box -->
                 <div class="card glass-panel">
@@ -3910,6 +3976,7 @@ export class DashboardComponent implements OnInit {
   // Password change form
   newAdminPass = '';
   confirmAdminPass = '';
+  aiKillSwitchReason = '';
 
   // Users & Transformations Admin Review state
   trSearchQuery = '';
@@ -3989,6 +4056,7 @@ export class DashboardComponent implements OnInit {
       this.dataService.fetchDashboardSummary(),
       this.dataService.fetchPromoCodes(),
       this.dataService.fetchUsersTransformations(1, this.trSearchQuery),
+      this.dataService.fetchFeatureFlags(),
     ]);
 
     // Check route param if tab is specified
@@ -4245,12 +4313,23 @@ export class DashboardComponent implements OnInit {
     this.confirmAdminPass = '';
   }
 
+  async onToggleAiKillSwitch(): Promise<void> {
+    const currentlyEnabled = this.dataService.aiKillSwitch().enabled;
+    const res = await this.dataService.toggleAiKillSwitch(
+      !currentlyEnabled,
+      this.aiKillSwitchReason
+    );
+    this.aiKillSwitchReason = '';
+    this.showToast(res.message);
+  }
+
   refreshData(): void {
     this.isRefreshing.set(true);
     void Promise.all([
       this.dataService.fetchDashboardSummary(),
       this.dataService.fetchPromoCodes(),
       this.dataService.fetchUsersTransformations(1, this.trSearchQuery),
+      this.dataService.fetchFeatureFlags(),
     ]).finally(() => {
       this.isRefreshing.set(false);
       this.showToast(
