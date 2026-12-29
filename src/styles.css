@@ -308,10 +308,14 @@ html[lang="ar"] h6 {
   font-family: 'Alexandria', 'Outfit', sans-serif;
 }
 
-html[dir="rtl"] .store-tag,
-html[dir="rtl"] .save-badge {
+html[dir="rtl"] .store-tag {
   margin-left: initial;
   margin-right: auto;
+}
+
+html[dir="rtl"] .save-tag {
+  margin-left: 0;
+  margin-right: 0.3rem;
 }
 
 html[dir="rtl"] .done-icon,

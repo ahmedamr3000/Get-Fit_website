@@ -1,4 +1,6 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, HostListener, signal, inject, OnInit, OnDestroy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { LanguageService } from '../../services/language.service';
 
@@ -30,8 +32,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
           <p class="section-subtitle">
             {{
               langService.isArabic()
-                ? 'اختر مدة الاشتراك المناسبة (شهري، 3 شهور، 6 شهور، أو سنة). يمكنك إلغاء الاشتراك واسترداد أموالك خلال 14 يوماً بسهولة.'
-                : 'Choose your preferred billing cycle (Monthly, 3 Months, 6 Months, or 1 Year). Cancel anytime with our 14-day refund guarantee.'
+                ? 'اختر مدة الباقة مسبقة الدفع المناسبة لك (شهري، 3 شهور، 6 شهور، أو سنة) بالجنيه المصري عبر Kashier — بدون تجديد تلقائي أو خصم متكرر.'
+                : 'Choose your preferred prepaid pass (Monthly, 3 Months, 6 Months, or 1 Year) in EGP via Kashier — one-time billing with no automatic renewals.'
             }}
           </p>
 
@@ -41,7 +43,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
               <span class="promo-badge"><i class="fa-solid fa-gift"></i> {{ langService.isArabic() ? 'برنامج الإحالة والمكافآت' : 'Referral Rewards' }}</span>
               <p class="promo-text mb-0">
                 <strong>{{ langService.isArabic() ? 'احصل على خصم 20% علي اشتراك الجولد باستعمال كود إحالة!' : 'Get 20% OFF Gold Subscription with any Referral Code!' }}</strong>
-                <span class="d-block text-muted small mt-1">
+                <span class="promo-subtext">
                   {{ langService.isArabic() ? 'وحين تقوم بدعوة 5 أصدقاء ويفتحون التطبيق لـ 7 أيام متتالية، تحصل على خصم 50% على اشتراك الـ Gold 🎉' : 'Invite 5 friends who use the app for 7 consecutive days to unlock a 50% OFF Gold Subscription reward! 🎉' }}
                 </span>
               </p>
@@ -110,8 +112,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
               <p class="plan-desc">
                 {{
                   langService.isArabic()
-                    ? 'تتبع الخطوات، شرب المياه، والدخول في لوحة متصدرين أصدقاء فيسبوك مجاناً.'
-                    : 'Track steps, water hydration, and access Facebook friends leaderboard for free.'
+                    ? 'تتبع الخطوات والمياه، سجل الطعام اليومي، ماسح الباركود، وتجربة مجانية 7 أيام للماسح الذكي.'
+                    : 'Track steps, water, daily food log, 17,030-product barcode scanner, body progress, plus a 7-day AI scan trial.'
                 }}
               </p>
               
@@ -136,56 +138,48 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
                 <i class="fa-solid fa-check text-mint"></i>
                 {{
                   langService.isArabic()
-                    ? 'عداد خطوات ومسافات دقيق'
-                    : 'Precision Step & Distance Tracker'
+                    ? 'تجربة مجانية 7 أيام للماسح الذكي (5 عمليات فحص/يوم)'
+                    : '7-Day Free Scan Trial (5 scans/day)'
                 }}
               </li>
               <li>
                 <i class="fa-solid fa-check text-mint"></i>
                 {{
                   langService.isArabic()
-                    ? 'مذكر وتتبع شرب المياه'
-                    : 'Water Hydration Tracker & Reminders'
+                    ? 'ماسح باركود لـ 17,030 منتج مصري وعالمي'
+                    : '17,030-Product Barcode Scanner'
                 }}
               </li>
               <li>
-                <i class="fa-brands fa-facebook text-mint"></i>
+                <i class="fa-solid fa-check text-mint"></i>
                 {{
                   langService.isArabic()
-                    ? 'لوحة متصدرين أصدقاء فيسبوك'
-                    : 'Facebook Friends Leaderboard'
+                    ? '50 طعاماً شائعاً + سجل الطعام اليومي'
+                    : '50 Common Foods & Daily Food Log'
+                }}
+              </li>
+              <li>
+                <i class="fa-solid fa-check text-mint"></i>
+                {{
+                  langService.isArabic()
+                    ? 'تتبع الخطوات والمياه + تطور الجسم وكشف التحولات'
+                    : 'Steps, Hydration, Body Progress & Reveal Transformations'
                 }}
               </li>
               <li class="disabled">
                 <i class="fa-solid fa-xmark"></i>
                 {{
                   langService.isArabic()
-                    ? 'إنشاء وتخصيص خطط التمارين'
-                    : 'Custom Workout Routine Generator'
+                    ? 'إنشاء خطط التمارين والدايت المخصصة وتبديلها'
+                    : 'Custom Workout & Diet Plans + Instant Swaps'
                 }}
               </li>
               <li class="disabled">
                 <i class="fa-solid fa-xmark"></i>
                 {{
                   langService.isArabic()
-                    ? 'تبديل التمارين وفيديوهات الأداء'
-                    : 'Exercise Swapping & Form Videos'
-                }}
-              </li>
-              <li class="disabled">
-                <i class="fa-solid fa-xmark"></i>
-                {{
-                  langService.isArabic()
-                    ? 'تبديل أصناف وجبات الدايت'
-                    : 'Full Diet Meal Swapping'
-                }}
-              </li>
-              <li class="disabled">
-                <i class="fa-solid fa-xmark"></i>
-                {{
-                  langService.isArabic()
-                    ? 'كاميرا الذكاء الاصطناعي لتصوير الأكل'
-                    : 'AI Camera Food & Calorie Scanner'
+                    ? 'حصة يومية مستمرة لماسح الذكاء الاصطناعي ومزايا VIP'
+                    : 'Ongoing Daily AI Scan Quota & Gold VIP Cosmetics'
                 }}
               </li>
             </ul>
@@ -214,8 +208,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
               <p class="plan-desc">
                 {{
                   langService.isArabic()
-                    ? 'خطتين تمارين أسبوعياً، تبديل التمارين بالفيديوهات، وتخصيص وتبديل وجبات الدايت.'
-                    : '2 custom workout plans/week, exercise swaps with videos, and full diet meal swaps.'
+                    ? 'خطتان للتمارين أسبوعياً، تبديل التمارين والوجبات، و 5 عمليات فحص يومية مشتركة للمنتجات والوجبات بالذكاء الاصطناعي.'
+                    : '2 custom workout plans/week, exercise & meal swaps, plus 5 shared AI product & meal scans per day.'
                 }}
               </p>
 
@@ -274,12 +268,12 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
                     : 'Custom Macro & Calorie Targets'
                 }}
               </li>
-              <li class="disabled">
-                <i class="fa-solid fa-xmark"></i>
+              <li>
+                <i class="fa-solid fa-check text-mint"></i>
                 {{
                   langService.isArabic()
-                    ? 'كاميرا الذكاء الاصطناعي لتصوير الأكل'
-                    : 'AI Camera Food & Calorie Scanner'
+                    ? '5 عمليات فحص يومياً بالذكاء الاصطناعي (مشتركة للمنتجات والوجبات)'
+                    : '5 Shared AI Product & Meal Scans / Day'
                 }}
               </li>
             </ul>
@@ -312,8 +306,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
               <p class="plan-desc">
                 {{
                   langService.isArabic()
-                    ? 'كل مميزات السيلفر + حصرياً ماسح كاميرا الذكاء الاصطناعي لتصوير الوجبات وتخطيط غير محدود.'
-                    : 'Everything in Silver + Exclusive AI Camera Food & Calorie Scanner + Unlimited Plans.'
+                    ? 'كل مميزات السيلفر + 10 عمليات فحص يومية بالذكاء الاصطناعي وتخطيط غير محدود وهوية Gold VIP الحصرية.'
+                    : 'Everything in Silver + 10 shared AI scans/day, unlimited plans, and exclusive Gold VIP Obsidian identity.'
                 }}
               </p>
 
@@ -345,8 +339,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
                 <strong style="color: var(--accent-gold);">
                   {{
                     langService.isArabic()
-                      ? 'كاميرا الذكاء الاصطناعي لتصوير الأكل وحساب السعرات'
-                      : 'AI Photo & Text Food Camera Scanner'
+                      ? '10 عمليات فحص يومياً بالذكاء الاصطناعي (مشتركة للمنتجات والوجبات)'
+                      : '10 Shared AI Product & Meal Scans / Day'
                   }}
                 </strong>
               </li>
@@ -354,16 +348,24 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
                 <i class="fa-solid fa-check text-mint"></i>
                 {{
                   langService.isArabic()
-                    ? 'جداول تمارين وأنظمة غذائية غير محدودة'
-                    : 'Unlimited Workout & Diet Plans'
+                    ? 'جداول تمارين وأنظمة غذائية غير محدودة مع التبديل الفوري'
+                    : 'Unlimited Workout & Diet Plans + Instant Swaps'
                 }}
               </li>
               <li>
-                <i class="fa-solid fa-check text-mint"></i>
+                <i class="fa-solid fa-crown text-gold"></i>
                 {{
                   langService.isArabic()
-                    ? 'تبديل فوري وغير محدود للوجبات والتمارين'
-                    : 'Unlimited Meal & Exercise Swaps'
+                    ? 'ثيم Gold VIP Obsidian الفاخر + إطار Sovereign Wings للصورة'
+                    : 'Gold VIP Obsidian Theme & Sovereign Wings Avatar Frame'
+                }}
+              </li>
+              <li>
+                <i class="fa-solid fa-share-from-square text-gold"></i>
+                {{
+                  langService.isArabic()
+                    ? 'قصص Gold 9:16 الاحترافية القابلة للمشاركة'
+                    : 'Exclusive Gold 9:16 Shareable Stories'
                 }}
               </li>
               <li>
@@ -372,14 +374,6 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
                   langService.isArabic()
                     ? 'دعم فني وأولوية خاصة VIP'
                     : 'Priority VIP Customer Support'
-                }}
-              </li>
-              <li>
-                <i class="fa-solid fa-check text-mint"></i>
-                {{
-                  langService.isArabic()
-                    ? 'تثبيت السعر مدى الحياة للمشتركين المبكرين'
-                    : 'Guaranteed Price Lock For Life'
                 }}
               </li>
             </ul>
@@ -395,7 +389,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
 
         </div>
 
-        <!-- Payment Guarantee Bar -->
+        <!-- Payment & Billing Policy Bar -->
         <div class="payment-trust-bar glass-card">
           <div class="trust-info">
             <div class="trust-item">
@@ -404,21 +398,32 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
                 <h4>
                   {{
                     langService.isArabic()
-                      ? 'ضمان استرداد الأموال خلال 14 يوماً'
-                      : '14-Day Money-Back Refund Guarantee'
+                      ? 'باقات مسبقة الدفع بدون تجديد تلقائي'
+                      : 'Prepaid Non-Renewing Passes • No Auto-Charges'
                   }}
                 </h4>
                 <p *ngIf="!langService.isArabic()">
-                  Not satisfied? Request a full refund within 14 days under our
-                  <a (click)="openRefundModal()" class="policy-link"
-                    >Refund Policy</a
+                  Every plan is a one-time prepaid pass processed securely in EGP via Kashier — never auto-renewed. Review our
+                  <a
+                    role="button"
+                    tabindex="0"
+                    (click)="openRefundModal()"
+                    (keydown.enter)="openRefundModal()"
+                    (keydown.space)="$event.preventDefault(); openRefundModal()"
+                    class="policy-link"
+                    >Billing &amp; Support Policy</a
                   >.
                 </p>
                 <p *ngIf="langService.isArabic()">
-                  غير راضٍ عن الخدمة؟ يمكنك طلب استرداد كامل المبلغ خلال 14
-                  يوماً وفقاً لـ
-                  <a (click)="openRefundModal()" class="policy-link"
-                    >سياسة الاسترجاع والرد</a
+                  جميع الباقات مسبقة الدفع لمرة واحدة بالجنيه المصري عبر Kashier دون أي تجديد تلقائي. اطّلع على
+                  <a
+                    role="button"
+                    tabindex="0"
+                    (click)="openRefundModal()"
+                    (keydown.enter)="openRefundModal()"
+                    (keydown.space)="$event.preventDefault(); openRefundModal()"
+                    class="policy-link"
+                    >سياسة الفوترة والدعم</a
                   >.
                 </p>
               </div>
@@ -443,7 +448,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       </div>
     </section>
 
-    <!-- Refund Policy Modal -->
+    <!-- Billing & Support Policy Modal -->
     <div
       class="modal-overlay"
       *ngIf="showRefundModal()"
@@ -452,75 +457,78 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
       <div class="modal-card glass-card" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <div class="modal-title">
-            <i class="fa-solid fa-rotate-left text-mint"></i>
+            <i class="fa-solid fa-file-invoice-dollar text-mint"></i>
             <h3>
               {{
                 langService.isArabic()
-                  ? 'سياسة الاسترجاع والرد الخاصة بتطبيق GetFit'
-                  : 'GetFit Refund & Return Policy'
+                  ? 'سياسة الفوترة والدعم الخاصة بتطبيق GetFit'
+                  : 'GetFit Billing & Support Policy'
               }}
             </h3>
           </div>
-          <button class="close-btn" (click)="closeRefundModal()">
+          <button class="close-btn" (click)="closeRefundModal()" aria-label="Close">
             &times;
           </button>
         </div>
 
         <div class="modal-body" *ngIf="!langService.isArabic()">
           <div class="policy-section">
-            <h4>1. 14-Day Money-Back Guarantee</h4>
+            <h4>1. Prepaid Non-Renewing Passes</h4>
             <p>
-              We want you to be completely satisfied with GetFit. If you
-              purchase a Pro subscription (Silver or Gold) and decide it's
-              not for you, you are eligible for a 100% full refund within 14
-              days of your initial transaction date.
+              All GetFit Silver and Gold plans (Monthly, 3 Months, 6 Months, and
+              1 Year) are <strong>one-time prepaid passes</strong>. We do not
+              store your payment card or auto-renew your subscription — when
+              your pass expires, your account automatically reverts to the Free
+              Starter tier unless you choose to purchase another pass.
             </p>
           </div>
 
           <div class="policy-section">
-            <h4>2. How Refunds Are Processed</h4>
+            <h4>2. Secure Payment Processing &amp; Currency</h4>
             <p>
-              All payments and refunds are processed securely. Approved refunds will be
-              automatically credited back to your original payment method
-              (Credit/Debit Card, Meeza, or Mobile Wallet) within
-              <strong>7 to 14 business days</strong> depending on your bank's
-              processing times.
+              All payments are processed securely in
+              <strong>Egyptian Pounds (EGP)</strong> via
+              <strong>Kashier</strong> (Credit/Debit Card, Meeza, or Mobile
+              Wallet). Payment details are handled directly by Kashier and are
+              never stored on GetFit servers.
             </p>
           </div>
 
           <div class="policy-section">
-            <h4>3. Currency & Charges</h4>
+            <h4>3. Billing Issues &amp; Support Reviews</h4>
             <p>
-              All transactions and refunds are processed strictly in
-              <strong>Egyptian Pounds (EGP)</strong>. No administration fees or
-              cancellation charges will be deducted for valid refunds requested
-              within the 14-day window.
+              Because prepaid passes unlock digital AI quota and personalized
+              plans immediately upon activation, passes are non-renewing and
+              generally non-refundable once activated. If you experience a
+              duplicate charge, failed activation after payment, or billing
+              discrepancy, our support team will review and resolve your case
+              promptly.
             </p>
           </div>
 
           <div class="policy-section">
-            <h4>4. How to Request a Refund</h4>
+            <h4>4. How to Contact Billing Support</h4>
             <p>
-              To request a refund, please send an email to
-              <strong>support&#64;getfit-app.com</strong> with the subject line
-              <em>"Refund Request"</em> and include:
+              Please email
+              <strong>getfit0026&#64;gmail.com</strong> with the subject line
+              <em>"Billing Support Request"</em> and include:
             </p>
             <ul>
               <li>Your Registered Account Email</li>
               <li>Transaction Reference ID / Order ID</li>
-              <li>Date of Purchase</li>
+              <li>Date of Purchase &amp; Issue Summary</li>
             </ul>
 
             <div class="ref-info-box">
               <i class="fa-solid fa-circle-question ref-info-icon"></i>
               <div class="ref-info-text">
-                <strong>💡 What is a Transaction Reference ID?</strong>
+                <strong>What is a Transaction Reference ID?</strong>
                 <p>
-                  A Transaction Reference ID is a
+                  A Transaction Reference ID is the
                   <strong
                     >unique payment code (e.g. KASH-987425 or ORD-88102)</strong
                   >
-                  sent to your email receipt from payment gateway or your bank.
+                  shown on your Kashier receipt or bank confirmation.
                   <u>It is not a personal phone number.</u>
                 </p>
               </div>
@@ -530,8 +538,9 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
           <div class="policy-footer-note">
             <p>
               <i class="fa-solid fa-circle-info"></i> For any billing
-              assistance, contact customer care at support&#64;getfit-app.com or
-              call our Reference Phone: <strong>01069873931</strong> (<span dir="ltr">+20 106 987 3931</span>).
+              assistance, contact customer care at
+              <strong>getfit0026&#64;gmail.com</strong> or call our Reference
+              Phone: <strong>01069873931</strong> (<span dir="ltr">+20 106 987 3931</span>).
             </p>
           </div>
         </div>
@@ -542,53 +551,57 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
           style="direction: rtl; text-align: right;"
         >
           <div class="policy-section">
-            <h4>1. ضمان استرداد الأموال خلال 14 يوماً</h4>
+            <h4>1. باقات مسبقة الدفع بدون تجديد تلقائي</h4>
             <p>
-              نهتم برضاك الكامل عن تطبيق GetFit. إذا قمت بشراء اشتراك مدفوع
-              (سيلفر أو جولد) وقررت أنه غير مناسب لك، يحق لك الحصول على استرداد
-              كامل بنسبة 100% لثمن الاشتراك خلال 14 يوماً من تاريخ الشراء.
+              جميع باقات GetFit الفضية والذهبية (شهري، 3 شهور، 6 شهور، أو سنة)
+              هي <strong>باقات مسبقة الدفع لمرة واحدة</strong>. نحن لا نحفظ
+              بيانات بطاقتك ولا نقوم بالتجديد التلقائي أبداً؛ وعند انتهاء مدة
+              الباقة يعود حسابك تلقائياً إلى الباقة المجانية ما لم تختر الشراء
+              مجدداً.
             </p>
           </div>
 
           <div class="policy-section">
-            <h4>2. طريقة معالجة وتدفق الأموال</h4>
+            <h4>2. بوابة الدفع الآمنة والعملة</h4>
             <p>
-              تتم جميع عمليات المدفوعات والاسترجاع بشكل آمن. يتم إعادة
-              المبلغ تلقائياً إلى نفس وسيلة الدفع التي استخدمتها (بطاقة ائتمان،
-              كارت ميزة، أو المحفظة الإلكترونية) خلال
-              <strong>7 إلى 14 يوم عمل</strong> وفقاً لسياسة البنك التابع له.
+              تتم جميع عمليات الدفع بشكل آمن بالعملة الرسمية
+              <strong>الجنيه المصري (EGP)</strong> عبر بوابة
+              <strong>Kashier</strong> (بطاقة ائتمان، ميزة، أو المحفظة
+              الإلكترونية). تُعالج بيانات البطاقة مباشرة لدى Kashier ولا تُخزّن
+              على خوادم GetFit.
             </p>
           </div>
 
           <div class="policy-section">
-            <h4>3. العملة والرسوم</h4>
+            <h4>3. مشكلات الدفع ومراجعات الدعم</h4>
             <p>
-              تتم كافة المعاملات والاستردادات بالعملة الرسمية
-              <strong>الجنيه المصري (EGP)</strong>. لا يتم خصم أي رسوم إدارية أو
-              رسوم إلغاء للطلبات المستوفية للشروط خلال مهلة الـ 14 يوماً.
+              نظراً لتفعيل حصة الذكاء الاصطناعي والخطط الرقمية فور إتمام الشراء،
+              تُعد الباقات مسبقة الدفع نهائية بعد التفعيل. وفي حال حدوث خصم
+              مكرر أو عدم تفعيل الباقة بعد الدفع أو أي خطأ مالي، يقوم فريق
+              الدعم بمراجعة الحالة ومعالجتها سريعاً.
             </p>
           </div>
 
           <div class="policy-section">
-            <h4>4. كيفية تقديم طلب الاسترجاع</h4>
+            <h4>4. كيفية التواصل مع دعم الفوترة</h4>
             <p>
-              لتقديم طلب استرجاع المبلغ، يرجى إرسال بريد إلكتروني إلى
-              <strong>support&#64;getfit-app.com</strong> بعنوان
-              <em>"طلب استرجاع"</em> مع إضافة البيانات التالية:
+              يرجى إرسال بريد إلكتروني إلى
+              <strong>getfit0026&#64;gmail.com</strong> بعنوان
+              <em>"طلب دعم فوترة"</em> مع إرفاق البيانات التالية:
             </p>
             <ul>
               <li>البريد الإلكتروني المسجل به في التطبيق</li>
               <li>
                 الرقم المرجعي للمعاملة / رقم الطلب (Transaction Reference ID)
               </li>
-              <li>تاريخ الشراء</li>
+              <li>تاريخ الشراء ووصف المشكلة</li>
             </ul>
 
             <div class="ref-info-box">
               <i class="fa-solid fa-circle-question ref-info-icon"></i>
               <div class="ref-info-text">
                 <strong
-                  >💡 ما هو الرقم المرجعي للمعاملة (Transaction Reference
+                  >ما هو الرقم المرجعي للمعاملة (Transaction Reference
                   ID)؟</strong
                 >
                 <p>
@@ -597,8 +610,8 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
                     >كود فريد للعملية المالية (مثل: KASH-987425 أو
                     ORD-88102)</strong
                   >
-                  يتم إرساله إليك في إيميل إيصال الشراء من بوابة الدفع أو
-                  البنك. <u>وهو ليس رقم تليفون شخصي.</u>
+                  يظهر في إيصال Kashier أو إشعار البنك.
+                  <u>وهو ليس رقم تليفون شخصي.</u>
                 </p>
               </div>
             </div>
@@ -606,8 +619,10 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
 
           <div class="policy-footer-note">
             <p>
-              <i class="fa-solid fa-circle-info"></i> لأي استفسارات مالية أو طلبات الاسترجاع، تواصل
-              مع فريق الدعم عبر البريد support&#64;getfit-app.com أو عبر الرقم المرجعي للدعم: <strong>01069873931</strong> (<span dir="ltr">+20 106 987 3931</span>).
+              <i class="fa-solid fa-circle-info"></i> لأي استفسارات مالية أو دعم
+              للفوترة، تواصل مع فريق الدعم عبر البريد
+              <strong>getfit0026&#64;gmail.com</strong> أو عبر الرقم المرجعي
+              للدعم: <strong>01069873931</strong> (<span dir="ltr">+20 106 987 3931</span>).
             </p>
           </div>
         </div>
@@ -691,7 +706,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         font-weight: 800;
         padding: 0.15rem 0.5rem;
         border-radius: 20px;
-        margin-left: 0.3rem;
+        margin-inline-start: 0.3rem;
       }
 
       .pricing-grid {
@@ -1051,9 +1066,16 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
         line-height: 1.6;
       }
 
+      .promo-subtext {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
       .policy-section ul {
         margin-top: 0.5rem;
-        padding-left: 1.5rem;
+        padding-inline-start: 1.5rem;
         color: var(--text-secondary);
         font-size: 0.9rem;
       }
@@ -1180,8 +1202,28 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
     `,
   ],
 })
-export class PricingComponent {
+export class PricingComponent implements OnInit, OnDestroy {
   langService = inject(LanguageService);
+  private readonly router = inject(Router);
+  private navSub?: Subscription;
+
+  ngOnInit(): void {
+    this.openPolicyFromUrl();
+    this.navSub = this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd))
+      .subscribe(() => this.openPolicyFromUrl());
+  }
+
+  ngOnDestroy(): void {
+    this.navSub?.unsubscribe();
+  }
+
+  private openPolicyFromUrl(): void {
+    if (this.router.url.split('#')[1] === 'billing-policy') {
+      document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+      this.openRefundModal();
+    }
+  }
   showRefundModal = signal<boolean>(false);
   selectedCycle = signal<BillingCycle>('monthly');
 
@@ -1253,5 +1295,12 @@ export class PricingComponent {
 
   closeRefundModal() {
     this.showRefundModal.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.showRefundModal()) {
+      this.closeRefundModal();
+    }
   }
 }

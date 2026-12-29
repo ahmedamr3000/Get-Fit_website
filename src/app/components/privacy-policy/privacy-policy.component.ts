@@ -57,55 +57,208 @@ import { FooterComponent } from '../footer/footer.component';
               {{ langService.isArabic() ? 'الخصوصية والأمان' : 'Privacy & Protection' }}
             </span>
             <h1>
-              {{ langService.isArabic() ? 'سياسة الخصوصية' : 'Privacy Policy' }}
+              {{ langService.isArabic() ? 'سياسة الخصوصية — Get Fit AI' : 'Get Fit AI — Privacy Policy' }}
             </h1>
             <p class="subtitle">
               {{
                 langService.isArabic()
-                  ? 'نحن ملتزمون بحماية خصوصية بياناتك وصور التقدم الرياضي الخاصة بك.'
-                  : 'We are committed to protecting your privacy and ensuring your personal fitness data and progress photos are handled responsibly.'
+                  ? 'نحن ملتزمون بحماية خصوصية بياناتك الصحية والرياضية وصور التقدم الخاصة بك وفق أعلى معايير الأمان والشفافية.'
+                  : 'We are committed to protecting your privacy and ensuring your personal fitness, health, nutrition data, and progress photos are handled transparently and responsibly.'
               }}
             </p>
           </div>
 
           <!-- English Content -->
           <article class="policy-card" *ngIf="!langService.isArabic()">
+            <!-- 1. Effective Date & Scope -->
             <section class="policy-section">
               <h2>
-                <i class="fa-solid fa-images text-mint"></i>
-                Before &amp; After Progress Photos – Marketing Usage
+                <i class="fa-solid fa-file-contract text-mint"></i>
+                1. Effective Date &amp; Scope
               </h2>
               <p>
-                Get Fit may offer users the option to share their fitness
-                transformation and Before &amp; After progress photos for
-                marketing and promotional purposes.
+                <strong>Effective Date:</strong> December 2026
+              </p>
+              <p>
+                Get Fit AI ("we", "our", "us") respects your privacy. This Privacy
+                Policy explains how we collect, use, store, share, and delete your
+                personal information when you use the Get Fit AI mobile
+                application, website, and related backend services.
               </p>
             </section>
 
+            <!-- 2. Information We Collect -->
             <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-database text-mint"></i>
+                2. Information We Collect
+              </h2>
+              <ul class="policy-list">
+                <li>
+                  <strong>Account Profile:</strong> Your name, email address,
+                  authentication identifiers, and optional profile photo provided
+                  during account registration or via Google Sign-In / Facebook
+                  Login.
+                </li>
+                <li>
+                  <strong>Steps, Water &amp; Health Metrics:</strong> Daily step
+                  counts (via Android Health Connect or your device pedometer),
+                  daily water intake logs, weight, height, age, gender, body
+                  measurements, activity level, fitness goals, and
+                  <strong>non-diagnostic health safety screening responses</strong>
+                  used to ensure AI workout and nutrition plans stay within safe
+                  general-wellness guidelines.
+                </li>
+                <li>
+                  <strong>AI Workout &amp; Nutrition Plans:</strong> Your
+                  preferences, training location (gym or home), favorite/excluded
+                  foods, and AI-generated workout and diet plans.
+                </li>
+                <li>
+                  <strong>Food Logs &amp; Product Scans:</strong> Daily food log
+                  entries, scanned product barcodes, nutrition label scans, and
+                  meal analysis history.
+                </li>
+                <li>
+                  <strong>Optional Meal &amp; Progress Photos:</strong> Body
+                  progress photos (Before, Progress, After) and meal/label photos
+                  that you explicitly capture with the camera or select through
+                  the system Photo Picker.
+                </li>
+                <li>
+                  <strong>App Activity &amp; Diagnostics:</strong> Screen views,
+                  non-sensitive feature usage events, and server/client error
+                  diagnostics used solely to maintain stability and improve
+                  performance.
+                </li>
+              </ul>
+              <p class="mt-note">
+                AI-generated fitness, workout, and nutrition recommendations are
+                provided for informational purposes only and do not constitute
+                medical advice.
+              </p>
+            </section>
+
+            <!-- 3. Android Health Connect & Limited Use Policy -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-heart-pulse text-mint"></i>
+                3. Android Health Connect &amp; Limited Use Policy
+              </h2>
+              <p>
+                If you choose to connect Android Health Connect, Get Fit AI
+                requests read-only access to <strong>Steps</strong>
+                (<code>android.permission.health.READ_STEPS</code>) solely to
+                display your daily step progress and synchronize your step totals
+                across your sessions.
+              </p>
+              <div class="policy-highlight">
+                <i class="fa-solid fa-check-double text-mint"></i>
+                <p>
+                  The use of information received from Android Health Connect
+                  strictly adheres to the
+                  <strong>Health Connect Permissions Policy</strong>, including
+                  the <strong>Limited Use</strong> requirements. Health Connect
+                  data is <strong>never sold</strong>, never transferred to data
+                  brokers, and <strong>never used for advertising</strong> or
+                  marketing profiles.
+                </p>
+              </div>
+            </section>
+
+            <!-- 4. Third-Party Processors -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-server text-mint"></i>
+                4. Third-Party Processors &amp; Data Sharing
+              </h2>
+              <p>
+                To deliver core application functionality, we transmit only the
+                necessary data over encrypted HTTPS/TLS connections to the
+                following trusted service providers:
+              </p>
+              <ul class="policy-list">
+                <li>
+                  <strong>MongoDB Atlas &amp; Vercel:</strong> Managed cloud
+                  database storage and serverless backend API hosting for account
+                  records, plans, food logs, steps, water, and progress metadata.
+                </li>
+                <li>
+                  <strong>Cloudinary:</strong> Private,
+                  <code>authenticated</code> cloud image storage for optional
+                  body progress photos uploaded by you, delivered via short-lived
+                  signed URLs.
+                </li>
+                <li>
+                  <strong>Google Gemini API, Groq &amp; OpenRouter:</strong> AI
+                  processing of your fitness goals, meal descriptions, and
+                  optional meal/label photos to generate personalized plans and
+                  nutrition estimates.
+                </li>
+                <li>
+                  <strong>Open Food Facts:</strong> Public packaged food barcode
+                  lookups used to retrieve nutritional values for scanned
+                  products.
+                </li>
+                <li>
+                  <strong>Kashier Payment Gateway:</strong> Secure payment
+                  processing in Egyptian Pounds (EGP) for prepaid Silver and Gold
+                  subscriptions. Payment card details are handled directly by
+                  Kashier and are never stored on Get Fit servers.
+                </li>
+                <li>
+                  <strong>PostHog Analytics:</strong> Product analytics (user ID,
+                  screen views, and non-sensitive feature usage events) to
+                  improve usability and reliability.
+                </li>
+                <li>
+                  <strong>Google Sign-In (and optional Facebook Login):</strong>
+                  Optional third-party authentication. Automatic Facebook app
+                  event logging and Advertising ID collection are disabled.
+                </li>
+              </ul>
+              <p class="mt-note">
+                We do <strong>not</strong> sell your personal or health data to
+                third parties and do not display third-party behavioral ads.
+              </p>
+            </section>
+
+            <!-- 5. Before & After Progress Photos – Marketing Usage -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-images text-mint"></i>
+                5. Before &amp; After Progress Photos – Marketing Usage
+              </h2>
+              <p>
+                Users' body progress and Before &amp; After transformation
+                photos are strictly private by default and are never used for
+                marketing unless explicit, separate written consent is ever
+                provided by the user.
+              </p>
+
               <h3>Marketing Eligibility and Privacy</h3>
               <ul class="policy-list">
                 <li>
-                  Before &amp; After photos of male users may be used for Get
-                  Fit marketing, promotional campaigns, social media content,
-                  and advertising, but only with the user's explicit consent.
+                  Before &amp; After photos of male users may only be considered
+                  for Get Fit marketing, promotional campaigns, social media
+                  content, or advertising if the user ever provides explicit,
+                  separate written consent in advance.
                 </li>
                 <li>
                   Before &amp; After photos of female users will never be used
-                  for marketing, advertising, or promotional purposes.
+                  for marketing, advertising, or promotional purposes under any
+                  circumstances.
                 </li>
                 <li>Users' progress photos are private by default.</li>
                 <li>
-                  Uploading progress photos to the application does not
-                  automatically grant Get Fit permission to use them for
+                  Uploading progress photos to the application never
+                  automatically grants Get Fit permission to use them for
                   marketing.
                 </li>
                 <li>
-                  Marketing consent must be obtained separately and explicitly.
-                </li>
-                <li>
-                  Users must be informed about how their photos will be used
-                  before providing consent.
+                  Any marketing consent must be obtained separately and
+                  explicitly in writing, with clear disclosure of how photos
+                  will be used beforehand.
                 </li>
                 <li>Users may withdraw their marketing consent at any time.</li>
                 <li>
@@ -115,11 +268,67 @@ import { FooterComponent } from '../footer/footer.component';
               </ul>
             </section>
 
+            <!-- 6. Data Security, Retention & Account Deletion -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-lock text-mint"></i>
+                6. Data Security, Retention &amp; Account Deletion
+              </h2>
+              <ul class="policy-list">
+                <li>
+                  <strong>Encryption &amp; Security:</strong> All network traffic
+                  is encrypted in transit via HTTPS/TLS, passwords are hashed
+                  with bcrypt, and mobile authentication tokens are stored using
+                  Android Keystore encryption.
+                </li>
+                <li>
+                  <strong>Retention:</strong> We retain your account, fitness
+                  records, and uploaded photos only while your account remains
+                  active.
+                </li>
+                <li>
+                  <strong>Immediate In-App Deletion:</strong> You can permanently
+                  delete your account and all associated data (including MongoDB
+                  records, payment history, personal promo codes, and uploaded
+                  Cloudinary progress photos) immediately inside the app via
+                  <em>Profile &rarr; Privacy &amp; Account &rarr; Delete Account Permanently</em>.
+                </li>
+                <li>
+                  <strong>Web &amp; Email Deletion:</strong> You can also follow
+                  our
+                  <a routerLink="/delete-account" class="inline-link"
+                    >Account &amp; Data Deletion page</a
+                  >
+                  or email
+                  <a class="inline-link" href="mailto:getfit0026&#64;gmail.com"
+                    >getfit0026&#64;gmail.com</a
+                  >
+                  (completed within 7 business days after ownership verification).
+                </li>
+              </ul>
+            </section>
+
+            <!-- 7. Contact Us -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-envelope text-mint"></i>
+                7. Contact Us
+              </h2>
+              <p>
+                If you have questions about this Privacy Policy, Android Health
+                Connect permissions, or your data privacy rights, contact us at
+                <a class="inline-link" href="mailto:getfit0026&#64;gmail.com"
+                  >getfit0026&#64;gmail.com</a
+                >.
+              </p>
+            </section>
+
             <div class="policy-note">
               <i class="fa-solid fa-lock text-mint"></i>
               <p>
                 Get Fit is committed to protecting users' privacy and ensuring
-                that personal fitness progress images are handled responsibly.
+                that personal fitness data and progress images are handled
+                responsibly.
               </p>
             </div>
 
@@ -128,7 +337,7 @@ import { FooterComponent } from '../footer/footer.component';
                 <strong>Need to delete your account &amp; data?</strong>
                 <p>
                   Read our step-by-step guide to permanently delete your Get Fit
-                  AI account and associated personal data.
+                  AI account and all associated personal data.
                 </p>
               </div>
               <a routerLink="/delete-account" class="delete-link-btn">
@@ -140,29 +349,170 @@ import { FooterComponent } from '../footer/footer.component';
 
           <!-- Arabic Content -->
           <article class="policy-card" *ngIf="langService.isArabic()">
+            <!-- 1. تاريخ السريان والنطاق -->
             <section class="policy-section">
               <h2>
-                <i class="fa-solid fa-images text-mint"></i>
-                صور التقدم قبل وبعد – الاستخدام التسويقي
+                <i class="fa-solid fa-file-contract text-mint"></i>
+                1. تاريخ السريان والنطاق
               </h2>
               <p>
-                قد يتيح تطبيق Get Fit للمستخدمين خيار مشاركة تحولهم الرياضي وصور
-                التقدم (قبل وبعد) لأغراض تسويقية وترويجية.
+                <strong>تاريخ السريان:</strong> ديسمبر 2026
+              </p>
+              <p>
+                يحترم تطبيق Get Fit AI ("نحن" أو "تطبيقنا") خصوصيتك. توضح سياسة
+                الخصوصية هذه كيفية جمع معلوماتك الشخصية واستخدامها وتخزينها
+                ومشاركتها وحذفها عند استخدامك لتطبيق Get Fit AI على الهاتف
+                المحمول والموقع الإلكتروني والخدمات الخلفية المرتبطة به.
               </p>
             </section>
 
+            <!-- 2. المعلومات التي نجمعها -->
             <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-database text-mint"></i>
+                2. المعلومات التي نجمعها
+              </h2>
+              <ul class="policy-list">
+                <li>
+                  <strong>ملف الحساب الشخصي:</strong> الاسم، البريد الإلكتروني،
+                  معرّفات تسجيل الدخول، والصورة الشخصية الاختيارية عند التسجيل أو
+                  عبر تسجيل الدخول بحساب Google أو Facebook.
+                </li>
+                <li>
+                  <strong>الخطوات والمياه والمؤشرات الصحية:</strong> عدد الخطوات
+                  اليومية (عبر Android Health Connect أو عداد خطوات الجهاز)،
+                  سجلات شرب المياه اليومية، الوزن، الطول، العمر، الجنس، قياسات
+                  الجسم، مستوى النشاط، أهداف اللياقة البدنية، و
+                  <strong>إجابات فحص السلامة الصحية غير التشخيصي</strong>
+                  لضمان بقاء خطط التمرين والتغذية ضمن إرشادات السلامة العامة.
+                </li>
+                <li>
+                  <strong>خطط التمرين والتغذية بالذكاء الاصطناعي:</strong>
+                  تفضيلاتك التدريبية، مكان التمرين (الجيم أو المنزل)، الأطعمة
+                  المفضّلة والمستبعدة، وخطط التمرين والأنظمة الغذائية المولّدة
+                  بالذكاء الاصطناعي.
+                </li>
+                <li>
+                  <strong>سجلات الطعام ومسح المنتجات:</strong> سجلات الطعام
+                  اليومية، عمليات مسح الباركود، فحص ملصقات القيم الغذائية، وسجل
+                  تحليل الوجبات.
+                </li>
+                <li>
+                  <strong>صور الوجبات والتقدم الاختيارية:</strong> صور تطور الجسم
+                  (قبل / تقدم / بعد) وصور الوجبات والملصقات الغذائية التي تختارها
+                  صراحةً عبر الكاميرا أو منتقي الصور بالنظام (Photo Picker).
+                </li>
+                <li>
+                  <strong>نشاط التطبيق وتشخيص الأعطال:</strong> الشاشات التي
+                  تزورها وأحداث الاستخدام غير الحساسة وسجلات تشخيص الأخطاء لضمان
+                  استقرار الخدمة وتحسين الأداء.
+                </li>
+              </ul>
+              <p class="mt-note">
+                التوصيات الرياضية والغذائية المولّدة بالذكاء الاصطناعي هي لأغراض
+                إرشادية ومعلوماتية فقط ولا تُعد استشارة طبية.
+              </p>
+            </section>
+
+            <!-- 3. Android Health Connect وسياسة الاستخدام المحدود -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-heart-pulse text-mint"></i>
+                3. Android Health Connect وسياسة الاستخدام المحدود
+              </h2>
+              <p>
+                إذا اخترت ربط Android Health Connect، يطلب تطبيق Get Fit AI إذن
+                قراءة فقط لبيانات <strong>الخطوات</strong>
+                (<code dir="ltr">android.permission.health.READ_STEPS</code>)
+                بهدف عرض تقدم خطواتك اليومي ومزامنة إجمالي خطواتك فقط.
+              </p>
+              <div class="policy-highlight">
+                <i class="fa-solid fa-check-double text-mint"></i>
+                <p>
+                  يلتزم استخدامنا للمعلومات الواردة من Android Health Connect
+                  بشكل كامل بـ <strong>سياسة أذونات Health Connect</strong> بما
+                  في ذلك متطلبات <strong>الاستخدام المحدود (Limited Use)</strong>.
+                  نحن <strong>لا نبيع</strong> بيانات Health Connect أبداً ولا
+                  نستخدمها للإعلانات أو التسويق.
+                </p>
+              </div>
+            </section>
+
+            <!-- 4. مزودو الخدمات الخارجيون -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-server text-mint"></i>
+                4. مزودو الخدمات الخارجيون ومعالجة البيانات
+              </h2>
+              <p>
+                لتقديم وظائف التطبيق، نرسل البيانات الضرورية فقط عبر اتصالات
+                HTTPS/TLS مشفرة إلى المزودين الموثوقين التاليين:
+              </p>
+              <ul class="policy-list">
+                <li>
+                  <strong>MongoDB Atlas و Vercel:</strong> استضافة قاعدة البيانات
+                  وواجهات البرمجة الخلفية (API) لحفظ بيانات الحساب والخطط وسجلات
+                  الطعام والخطوات والمياه وبيانات التقدم.
+                </li>
+                <li>
+                  <strong>Cloudinary:</strong> تخزين سحابي خاص
+                  (<code dir="ltr">authenticated</code>) لصور تطور الجسم
+                  الاختيارية التي ترفعها، مع عرضها عبر روابط موقّعة مؤقتة فقط.
+                </li>
+                <li>
+                  <strong>Google Gemini API و Groq و OpenRouter:</strong> معالجة
+                  أهدافك الرياضية ووصف الوجبات وصور الأكل الاختيارية بالذكاء
+                  الاصطناعي لتوليد الخطط المخصصة وتقدير السعرات والماكروز.
+                </li>
+                <li>
+                  <strong>Open Food Facts:</strong> البحث العام بباركود المنتجات
+                  الغذائية المعلّبة لاسترجاع القيم الغذائية للمنتجات الممسوحة.
+                </li>
+                <li>
+                  <strong>بوابة الدفع Kashier:</strong> معالجة مدفوعات باقات
+                  Silver و Gold مسبقة الدفع بالجنيه المصري (EGP). تُعالج بيانات
+                  البطاقات مباشرة لدى Kashier ولا تُحفظ أبداً على خوادم Get Fit.
+                </li>
+                <li>
+                  <strong>PostHog Analytics:</strong> تحليلات المنتج (معرّف
+                  المستخدم، الشاشات، وأحداث الاستخدام غير الحساسة) لتحسين تجربة
+                  الاستخدام.
+                </li>
+                <li>
+                  <strong>تسجيل الدخول عبر Google (و Facebook اختيارياً):</strong>
+                  للمصادقة الاختيارية على الحساب. تم تعطيل التتبع التلقائي لأحداث
+                  تطبيق Facebook وجمع معرّف الإعلانات (Advertising ID).
+                </li>
+              </ul>
+              <p class="mt-note">
+                نحن <strong>لا نبيع</strong> بياناتك الشخصية أو الصحية لأي طرف
+                ثالث، ولا نعرض إعلانات استهداف سلوكي من أطراف خارجية.
+              </p>
+            </section>
+
+            <!-- 5. صور التقدم قبل وبعد – الاستخدام التسويقي -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-images text-mint"></i>
+                5. صور التقدم قبل وبعد – الاستخدام التسويقي
+              </h2>
+              <p>
+                صور تطور الجسم وصور التقدم (قبل وبعد) الخاصة بالمستخدمين خاصة
+                تماماً بشكل افتراضي ولا تُستخدم أبداً في التسويق إلا إذا قدّم
+                المستخدم موافقة كتابية صريحة ومنفصلة بشكل مسبق.
+              </p>
+
               <h3>الأهلية التسويقية والخصوصية</h3>
               <ul class="policy-list">
                 <li>
-                  يمكن استخدام صور (قبل وبعد) الخاصة بالمستخدمين الذكور في
-                  التسويق والحملات الترويجية ومحتوى وسائل التواصل الاجتماعي
-                  والإعلانات الخاصة بـ Get Fit، وذلك فقط بعد الحصول على موافقة
-                  صريحة من المستخدم.
+                  لا يمكن استخدام صور (قبل وبعد) الخاصة بالمستخدمين الذكور في
+                  التسويق أو الحملات الترويجية أو وسائل التواصل الاجتماعي
+                  الخاصة بـ Get Fit إلا في حال تقديم المستخدم موافقة كتابية
+                  صريحة ومنفصلة مسبقاً.
                 </li>
                 <li>
                   لن يتم استخدام صور (قبل وبعد) الخاصة بالمستخدمات الإناث أبداً
-                  لأغراض التسويق أو الإعلان أو الترويج.
+                  لأغراض التسويق أو الإعلان أو الترويج تحت أي ظرف.
                 </li>
                 <li>
                   صور التقدم الخاصة بالمستخدمين خاصة (غير مرئية للآخرين) بشكل
@@ -172,9 +522,9 @@ import { FooterComponent } from '../footer/footer.component';
                   رفع صور التقدم إلى التطبيق لا يمنح Get Fit تلقائياً إذناً
                   باستخدامها في التسويق.
                 </li>
-                <li>يجب الحصول على الموافقة التسويقية بشكل منفصل وصريح.</li>
                 <li>
-                  يجب إبلاغ المستخدمين بكيفية استخدام صورهم قبل تقديم الموافقة.
+                  يجب الحصول على أي موافقة تسويقية بشكل كتابي منفصل وصريح مع
+                  توضيح كيفية استخدام الصور قبل تقديم الموافقة.
                 </li>
                 <li>يمكن للمستخدمين سحب موافقتهم التسويقية في أي وقت.</li>
                 <li>
@@ -184,11 +534,65 @@ import { FooterComponent } from '../footer/footer.component';
               </ul>
             </section>
 
+            <!-- 6. أمان البيانات والاحتفاظ وحذف الحساب -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-lock text-mint"></i>
+                6. أمان البيانات والاحتفاظ وحذف الحساب
+              </h2>
+              <ul class="policy-list">
+                <li>
+                  <strong>التشفير والأمان:</strong> جميع الاتصالات مشفرة عبر
+                  HTTPS/TLS، وتُحفظ كلمات المرور بتشفير bcrypt، وتُخزّن رموز
+                  الجلسة على الهاتف باستخدام تشفير Android Keystore.
+                </li>
+                <li>
+                  <strong>الاحتفاظ بالبيانات:</strong> نحتفظ ببيانات حسابك
+                  وسجلاتك الرياضية وصورك المرفوعة فقط طوال فترة بقاء حسابك نشطاً.
+                </li>
+                <li>
+                  <strong>الحذف الفوري من داخل التطبيق:</strong> يمكنك حذف حسابك
+                  وجميع بياناتك المرتبطة به نهائياً وفوراً (بما في ذلك سجلات
+                  MongoDB وسجل المدفوعات وأكوادك الشخصية وصور التقدم على
+                  Cloudinary) من داخل التطبيق عبر:
+                  <em>الملف الشخصي &larr; الخصوصية والحساب &larr; حذف الحساب نهائياً</em>.
+                </li>
+                <li>
+                  <strong>الحذف عبر الويب أو البريد الإلكتروني:</strong> يمكنك
+                  أيضاً زيارة
+                  <a routerLink="/delete-account" class="inline-link"
+                    >صفحة حذف الحساب والبيانات</a
+                  >
+                  أو مراسلة
+                  <a class="inline-link" href="mailto:getfit0026&#64;gmail.com"
+                    >getfit0026&#64;gmail.com</a
+                  >
+                  (يُنفَّذ الحذف خلال 7 أيام عمل بعد التحقق من ملكية الحساب).
+                </li>
+              </ul>
+            </section>
+
+            <!-- 7. تواصل معنا -->
+            <section class="policy-section">
+              <h2>
+                <i class="fa-solid fa-envelope text-mint"></i>
+                7. تواصل معنا
+              </h2>
+              <p>
+                إذا كانت لديك أي أسئلة حول سياسة الخصوصية أو أذونات Health
+                Connect أو حقوقك المتعلقة ببياناتك، تواصل معنا عبر البريد
+                الإلكتروني
+                <a class="inline-link" href="mailto:getfit0026&#64;gmail.com"
+                  >getfit0026&#64;gmail.com</a
+                >.
+              </p>
+            </section>
+
             <div class="policy-note">
               <i class="fa-solid fa-lock text-mint"></i>
               <p>
-                يلتزم Get Fit بحماية خصوصية المستخدمين وضمان التعامل مع صور
-                التقدم الرياضي الشخصية بمسؤولية تامة.
+                يلتزم Get Fit بحماية خصوصية المستخدمين وضمان التعامل مع البيانات
+                الصحية وصور التقدم الرياضي الشخصية بمسؤولية تامة.
               </p>
             </div>
 
@@ -196,8 +600,8 @@ import { FooterComponent } from '../footer/footer.component';
               <div>
                 <strong>هل تريد حذف حسابك وبياناتك؟</strong>
                 <p>
-                  اطّلع على دليلنا الواضح لحذف حساب Get Fit AI والبيانات الشخصية
-                  المرتبطة به نهائياً.
+                  اطّلع على دليلنا الواضح لحذف حساب Get Fit AI وجميع البيانات
+                  الشخصية المرتبطة به نهائياً.
                 </p>
               </div>
               <a routerLink="/delete-account" class="delete-link-btn">
@@ -361,7 +765,7 @@ import { FooterComponent } from '../footer/footer.component';
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        font-size: 1.35rem;
+        font-size: 1.3rem;
         font-weight: 700;
         color: #ffffff;
         margin-bottom: 0.85rem;
@@ -369,17 +773,31 @@ import { FooterComponent } from '../footer/footer.component';
       }
 
       .policy-section h3 {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         font-weight: 700;
         color: #ffffff;
-        margin-bottom: 0.85rem;
+        margin: 1rem 0 0.75rem;
       }
 
       .policy-section p {
-        font-size: 0.98rem;
+        font-size: 0.96rem;
         color: var(--text-secondary, #cbd5e1);
         line-height: 1.8;
-        margin: 0;
+        margin: 0 0 0.65rem;
+      }
+
+      .policy-section code {
+        background: rgba(255, 255, 255, 0.08);
+        padding: 0.12rem 0.4rem;
+        border-radius: 6px;
+        font-size: 0.86rem;
+        color: #5eead4;
+      }
+
+      .mt-note {
+        margin-top: 0.85rem !important;
+        font-size: 0.92rem !important;
+        color: #94a3b8 !important;
       }
 
       .policy-list {
@@ -389,8 +807,40 @@ import { FooterComponent } from '../footer/footer.component';
         flex-direction: column;
         gap: 0.75rem;
         color: var(--text-secondary, #cbd5e1);
-        font-size: 0.96rem;
+        font-size: 0.95rem;
         line-height: 1.75;
+      }
+
+      .policy-highlight {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.85rem;
+        padding: 1.1rem 1.25rem;
+        border-radius: 14px;
+        background: rgba(20, 184, 166, 0.09);
+        border: 1px solid rgba(20, 184, 166, 0.28);
+        margin-top: 0.75rem;
+      }
+
+      .policy-highlight i {
+        margin-top: 0.2rem;
+        font-size: 1rem;
+      }
+
+      .policy-highlight p {
+        margin: 0;
+        color: #e2e8f0;
+        font-size: 0.93rem;
+      }
+
+      .inline-link {
+        color: #2dd4bf;
+        text-decoration: underline;
+        font-weight: 600;
+      }
+
+      .inline-link:hover {
+        color: #5eead4;
       }
 
       .policy-note {

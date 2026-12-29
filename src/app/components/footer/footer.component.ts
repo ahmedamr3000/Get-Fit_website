@@ -13,7 +13,7 @@ import { LanguageService } from '../../services/language.service';
         <div class="footer-grid">
           <!-- Brand Column -->
           <div class="brand-col">
-            <a href="#" class="logo">
+            <a [routerLink]="['/']" class="logo">
               <div class="logo-icon">
                 <img
                   src="./logo.png"
@@ -30,8 +30,8 @@ import { LanguageService } from '../../services/language.service';
 
             <p class="brand-desc">
               {{ langService.isArabic()
-                  ? 'تطبيق لياقة بدنية عالي الأداء للموبايل. مصمم لتتبع الخطوات، التمارين الذكية، التغذية والمكرو، والمنافسة الجماعية.'
-                  : 'High-performance mobile fitness app. Built for step tracking, workout programming, macro nutrition, and social leaderboard competition.' }}
+                  ? 'تطبيق لياقة بدنية عالي الأداء للموبايل. مصمم لتتبع الخطوات، التمارين والخطط الذكية بالذكاء الاصطناعي، التغذية والماكروز، والتروية اليومية.'
+                  : 'High-performance mobile fitness app. Built for step tracking, AI-personalized workout & diet plans, macro nutrition scanning, and daily hydration.' }}
             </p>
           </div>
 
@@ -39,19 +39,19 @@ import { LanguageService } from '../../services/language.service';
           <div class="footer-col">
             <h4>{{ langService.isArabic() ? 'خريطة الموقع' : 'App Navigation' }}</h4>
             <ul>
-              <li><a href="#features">{{ langService.isArabic() ? 'المميزات الأساسية' : 'Core Features' }}</a></li>
-              <li><a href="#showcase">{{ langService.isArabic() ? 'تفاعلي والتصميم' : 'Interactive Demo' }}</a></li>
-              <li><a href="#pricing">{{ langService.isArabic() ? 'الأسعار والخطط' : 'Pricing Plans' }}</a></li>
-              <li><a href="#pre-register">{{ langService.isArabic() ? 'احجز مكانك الآن' : 'Pre-Register Now' }}</a></li>
+              <li><a [routerLink]="['/']" fragment="features">{{ langService.isArabic() ? 'المميزات الأساسية' : 'Core Features' }}</a></li>
+              <li><a [routerLink]="['/']" fragment="showcase">{{ langService.isArabic() ? 'تفاعلي والتصميم' : 'Interactive Demo' }}</a></li>
+              <li><a [routerLink]="['/']" fragment="pricing">{{ langService.isArabic() ? 'الأسعار والخطط' : 'Pricing Plans' }}</a></li>
+              <li><a [routerLink]="['/']" fragment="pre-register">{{ langService.isArabic() ? 'احجز مكانك الآن' : 'Pre-Register Now' }}</a></li>
             </ul>
           </div>
 
           <!-- Column 3: Support & Policies -->
           <div class="footer-col">
-            <h4>{{ langService.isArabic() ? 'الاسترجاع والدعم' : 'Refund & Support' }}</h4>
+            <h4>{{ langService.isArabic() ? 'الفوترة والدعم' : 'Billing & Support' }}</h4>
             <ul>
-              <li><a href="#pricing">{{ langService.isArabic() ? 'سياسة الاسترجاع والرد' : 'Refund & Return Policy' }}</a></li>
-              <li><a href="#pricing">{{ langService.isArabic() ? 'الأسعار والاشتراكات' : 'Pricing & Billing' }}</a></li>
+              <li><a [routerLink]="['/']" fragment="billing-policy">{{ langService.isArabic() ? 'سياسة الفوترة والدعم' : 'Billing & Support Policy' }}</a></li>
+              <li><a [routerLink]="['/']" fragment="pricing">{{ langService.isArabic() ? 'الأسعار والاشتراكات' : 'Pricing & Billing' }}</a></li>
               <li><a routerLink="/privacy-policy">{{ langService.isArabic() ? 'سياسة الخصوصية' : 'Privacy Policy' }}</a></li>
               <li><a routerLink="/delete-account">{{ langService.isArabic() ? 'حذف الحساب والبيانات' : 'Delete Account & Data' }}</a></li>
             </ul>

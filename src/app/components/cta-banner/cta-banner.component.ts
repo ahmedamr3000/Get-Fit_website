@@ -1,7 +1,10 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, computed, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { API_BASE_URL, LOCAL_DEV_API_BASE_URL } from '../../config/api.config';
 import { LanguageService } from '../../services/language.service';
+
+type CtaErrorKey = 'invalid_email' | 'too_many' | 'server' | 'network' | 'generic';
 
 @Component({
   selector: 'app-cta-banner',
@@ -34,8 +37,8 @@ import { LanguageService } from '../../services/language.service';
 
               <p>
                 {{ langService.isArabic()
-                    ? 'تطبيق GetFit ينطلق قريباً على iOS و Android. أدخل بريدك الإلكتروني ليصلك إشعار فوري فور الإطلاق، وتجربة تجريبية مبكرة، وشارة VIP مجانية مدى الحياة!'
-                    : 'GetFit is releasing soon on iOS & Android. Submit your email below to receive instant launch notifications, early beta access, and free lifetime VIP badges!' }}
+                    ? 'تطبيق GetFit ينطلق قريباً على Android و iOS. أدخل بريدك الإلكتروني أدناه ليصلك إشعار فوري فور الإطلاق وتحديثات الوصول المبكر للنسخة التجريبية.'
+                    : 'GetFit is releasing soon on Android & iOS. Submit your email below to receive instant launch notifications and early beta access updates.' }}
               </p>
 
               <!-- Pre-Registration Email Form -->
@@ -43,7 +46,7 @@ import { LanguageService } from '../../services/language.service';
                 class="pre-register-box"
                 *ngIf="!submitted(); else successState"
               >
-                <form (ngSubmit)="onSubscribe($event)" class="email-form">
+                <form (ngSubmit)="onSubscribe($event)" class="email-form" novalidate>
                   <div class="input-wrapper">
                     <i class="fa-regular fa-envelope mail-icon"></i>
                     <input
@@ -53,6 +56,7 @@ import { LanguageService } from '../../services/language.service';
                       required
                       class="email-input"
                       [(ngModel)]="emailValue"
+                      (ngModelChange)="errorKey.set(null)"
                     />
                   </div>
                   <button
@@ -69,18 +73,34 @@ import { LanguageService } from '../../services/language.service';
                     {{ isLoading() ? (langService.isArabic() ? 'جاري الحفظ...' : 'Sending...') : (langService.isArabic() ? 'سجلني الآن' : 'Notify Me') }}
                   </button>
                 </form>
+
+                <!-- Error Banner -->
+                <div
+                  *ngIf="errorText()"
+                  class="error-alert animate-fade"
+                  role="alert"
+                >
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  <span>{{ errorText() }}</span>
+                </div>
               </div>
 
               <ng-template #successState>
                 <div class="success-alert animate-fade">
                   <i class="fa-solid fa-circle-check success-icon"></i>
                   <div class="success-content">
-                    <h4>{{ langService.isArabic() ? 'أنت الآن في قائمة الوصول المبكر VIP! 🎉' : "You're On The VIP Early Access List! 🎉" }}</h4>
+                    <h4>{{ langService.isArabic() ? 'تم تسجيلك في قائمة الوصول المبكر بنجاح! 🎉' : "You're On The Early Access Waitlist! 🎉" }}</h4>
                     <p>
-                      {{ langService.isArabic() 
-                          ? 'شكرًا لك! تم حفظ بريدك الإلكتروني بنجاح في قاعدة البيانات.' 
-                          : 'Thank you! Your email has been saved successfully in our database.' }}
+                      {{ langService.isArabic()
+                          ? 'شكرًا لك! تم حفظ بريدك الإلكتروني بنجاح في قاعدة البيانات وسنخطرك فور الإطلاق.'
+                          : 'Thank you! Your email has been saved successfully and we will notify you as soon as GetFit launches.' }}
                     </p>
+                    <div *ngIf="referenceId()" class="ref-pill">
+                      <span class="ref-lbl">
+                        {{ langService.isArabic() ? 'الرقم المرجعي:' : 'Reference ID:' }}
+                      </span>
+                      <code class="ref-code" dir="ltr">{{ referenceId() }}</code>
+                    </div>
                   </div>
                 </div>
               </ng-template>
@@ -203,7 +223,9 @@ import { LanguageService } from '../../services/language.service';
         margin: 0 auto 2rem auto;
         width: 100%;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.85rem;
       }
 
       .email-form {
@@ -253,6 +275,27 @@ import { LanguageService } from '../../services/language.service';
         white-space: nowrap;
       }
 
+      .form-submit-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .error-alert {
+        max-width: 680px;
+        width: 100%;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.42);
+        color: #fca5a5;
+        padding: 0.8rem 1.2rem;
+        border-radius: 14px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+      }
+
       .success-alert {
         background: rgba(45, 212, 191, 0.12);
         border: 1px solid rgba(45, 212, 191, 0.3);
@@ -270,18 +313,42 @@ import { LanguageService } from '../../services/language.service';
       .success-icon {
         font-size: 2rem;
         color: var(--accent-mint);
+        flex-shrink: 0;
       }
 
       .success-alert h4 {
         font-size: 1.1rem;
         color: #ffffff;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.25rem;
       }
 
       .success-alert p {
         font-size: 0.9rem;
         color: var(--text-secondary);
         margin: 0;
+      }
+
+      .ref-pill {
+        margin-top: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 10px;
+        background: rgba(11, 14, 20, 0.65);
+        border: 1px solid rgba(45, 212, 191, 0.35);
+        font-size: 0.85rem;
+      }
+
+      .ref-lbl {
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+
+      .ref-code {
+        color: #5eead4;
+        font-weight: 800;
+        letter-spacing: 0.5px;
       }
 
       /* Store Buttons */
@@ -342,7 +409,7 @@ import { LanguageService } from '../../services/language.service';
         color: var(--accent-red);
         padding: 0.2rem 0.5rem;
         border-radius: 6px;
-        margin-left: auto;
+        margin-inline-start: auto;
         font-weight: 700;
       }
 
@@ -420,70 +487,118 @@ export class CtaBannerComponent {
   langService = inject(LanguageService);
   submitted = signal(false);
   isLoading = signal(false);
+  errorKey = signal<CtaErrorKey | null>(null);
+  referenceId = signal<string>('');
   emailValue = '';
-  referenceId = '';
 
-  async onSubscribe(event: Event) {
+  private async postPreRegister(
+    url: string,
+    email: string
+  ): Promise<{ ok: boolean; status: number; data: any }> {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    let data: any = null;
+    if (contentType.includes('application/json')) {
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+    }
+    return { ok: response.ok, status: response.status, data };
+  }
+
+  errorText = computed<string | null>(() => {
+    const key = this.errorKey();
+    if (!key) return null;
+    const isAr = this.langService.isArabic();
+    switch (key) {
+      case 'invalid_email':
+        return isAr ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.';
+      case 'too_many':
+        return isAr
+          ? 'محاولات كثيرة جداً، يرجى المحاولة مرة أخرى بعد 15 دقيقة.'
+          : 'Too many attempts, please try again in 15 minutes.';
+      case 'server':
+        return isAr
+          ? 'حدث خطأ في الخادم أثناء التسجيل. يرجى المحاولة مرة أخرى لاحقاً.'
+          : 'Server error while saving your email. Please try again shortly.';
+      case 'network':
+        return isAr
+          ? 'تعذر الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.'
+          : 'Unable to reach the server. Please check your internet connection and try again.';
+      default:
+        return isAr
+          ? 'تعذر إكمال التسجيل حالياً. يرجى المحاولة مرة أخرى.'
+          : 'Could not complete pre-registration. Please try again.';
+    }
+  });
+
+  private mapErrorForStatus(status: number): CtaErrorKey {
+    if (status === 400) return 'invalid_email';
+    if (status === 429) return 'too_many';
+    if (status >= 500) return 'server';
+    return 'generic';
+  }
+
+  async onSubscribe(event: Event): Promise<void> {
     event.preventDefault();
-    if (!this.emailValue) return;
+    if (this.isLoading()) return;
+    const cleanEmail = this.emailValue.trim().toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    this.errorKey.set(null);
+
+    if (!cleanEmail || cleanEmail.length > 254 || !emailPattern.test(cleanEmail)) {
+      this.errorKey.set('invalid_email');
+      return;
+    }
 
     this.isLoading.set(true);
 
-    const localRefId =
-      'REF-GF-2026-' + Math.floor(100000 + Math.random() * 900000);
-    this.referenceId = localRefId;
-
-    const apiUrl = 'https://get-fit-green.vercel.app/api/auth/pre-register';
-    const fallbackLocalUrl = 'http://localhost:3000/api/auth/pre-register';
-
-    let storedInDb = false;
-
-    try {
-      // 1. Try primary production API on Vercel
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: this.emailValue }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          if (data.referenceId) this.referenceId = data.referenceId;
-          storedInDb = true;
-        }
-      }
-    } catch (e) {
-      console.warn('Vercel API request failed, trying local fallback...', e);
-    }
-
-    // 2. Try local backend fallback ONLY during local development (never probe cleartext localhost from HTTPS production)
+    const apiUrl = `${API_BASE_URL}/api/auth/pre-register`;
+    const fallbackLocalUrl = `${LOCAL_DEV_API_BASE_URL}/api/auth/pre-register`;
     const isLocalOrigin =
       typeof window !== 'undefined' &&
       (window.location.hostname === 'localhost' ||
         window.location.hostname === '127.0.0.1');
-    if (!storedInDb && isLocalOrigin) {
+
+    let result: { ok: boolean; status: number; data: any } | null = null;
+    let networkFailed = false;
+
+    try {
+      result = await this.postPreRegister(apiUrl, cleanEmail);
+    } catch {
+      networkFailed = true;
+    }
+
+    // Try local backend fallback ONLY during local development when production API is unreachable
+    if (networkFailed && isLocalOrigin) {
       try {
-        const localResp = await fetch(fallbackLocalUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: this.emailValue }),
-        });
-        if (localResp.ok) {
-          const localData = await localResp.json();
-          if (localData.success) {
-            if (localData.referenceId) this.referenceId = localData.referenceId;
-            storedInDb = true;
-          }
-        }
-      } catch (localErr) {
-        console.warn('Local backend unavailable:', localErr);
+        result = await this.postPreRegister(fallbackLocalUrl, cleanEmail);
+        networkFailed = false;
+      } catch {
+        networkFailed = true;
       }
     }
 
     this.isLoading.set(false);
-    if (storedInDb) {
-      this.submitted.set(true);
+
+    if (networkFailed || !result) {
+      this.errorKey.set('network');
+      return;
     }
+
+    if (result.ok && result.data?.success) {
+      this.referenceId.set(String(result.data.referenceId || ''));
+      this.submitted.set(true);
+      return;
+    }
+
+    this.errorKey.set(this.mapErrorForStatus(result.status));
   }
 }

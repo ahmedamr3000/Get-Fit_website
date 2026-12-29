@@ -1,4 +1,12 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
@@ -35,8 +43,17 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
 
       <!-- Toast Notification -->
       @if (toastMessage()) {
-        <div class="dashboard-toast animate-slide-down">
-          <i class="fa-solid fa-circle-check"></i>
+        <div
+          class="dashboard-toast animate-slide-down"
+          [class.toast-error]="toastType() === 'error'"
+          [class.toast-warning]="toastType() === 'warning'"
+          role="status"
+        >
+          <i
+            class="fa-solid"
+            [class.fa-circle-check]="toastType() === 'success'"
+            [class.fa-triangle-exclamation]="toastType() !== 'success'"
+          ></i>
           <span>{{ toastMessage() }}</span>
         </div>
       }
@@ -71,10 +88,22 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         </div>
 
         <!-- System Status Indicator -->
-        <div class="system-status-chip">
-          <span class="status-pulse"></span>
+        <div
+          class="system-status-chip"
+          [class.offline]="dataService.backendReachable() === false"
+        >
+          <span
+            class="status-pulse"
+            [class.offline]="dataService.backendReachable() === false"
+          ></span>
           <span class="status-txt">
-            {{ langService.isArabic() ? 'النظام متصل • مباشر' : 'System Online • Live' }}
+            @if (dataService.backendReachable() === false) {
+              {{ langService.isArabic() ? 'الخادم غير متصل' : 'Backend Unreachable' }}
+            } @else if (dataService.backendReachable() === null) {
+              {{ langService.isArabic() ? 'جارِ المزامنة...' : 'Syncing Live Feed...' }}
+            } @else {
+              {{ langService.isArabic() ? 'النظام متصل • مباشر' : 'System Online • Live' }}
+            }
           </span>
           <span class="version-tag">v2.4</span>
         </div>
@@ -102,7 +131,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           >
             <i class="fa-solid fa-users nav-icon"></i>
             <span class="nav-label">{{ langService.isArabic() ? 'المستخدمين' : 'Users' }}</span>
-            <span class="nav-count">{{ dataService.users().length }}</span>
+            <span class="nav-count">{{ dataService.overview().totalUsers }}</span>
           </button>
 
           <button
@@ -122,7 +151,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           >
             <i class="fa-solid fa-credit-card nav-icon"></i>
             <span class="nav-label">{{ langService.isArabic() ? 'الاشتراكات' : 'Subscriptions' }}</span>
-            <span class="nav-count active-sub">{{ activeSubscriptionsCount() }}</span>
+            <span class="nav-count active-sub">{{ dataService.overview().activeSubscriptions }}</span>
           </button>
 
           <button
@@ -132,7 +161,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           >
             <i class="fa-solid fa-envelope-open-text nav-icon"></i>
             <span class="nav-label">{{ langService.isArabic() ? 'التسجيل المسبق' : 'Pre-Register' }}</span>
-            <span class="nav-count highlight">{{ dataService.preRegisters().length }}</span>
+            <span class="nav-count highlight">{{ dataService.overview().totalPreRegisters }}</span>
           </button>
 
           <button
@@ -142,7 +171,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           >
             <i class="fa-solid fa-tags nav-icon"></i>
             <span class="nav-label">{{ langService.isArabic() ? 'أكواد الخصم' : 'Discount Codes' }}</span>
-            <span class="nav-count gold">{{ dataService.discountCodes().length }}</span>
+            <span class="nav-count gold">{{ dataService.promoPagination().total }}</span>
           </button>
 
           <button
@@ -186,7 +215,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
               class="admin-thumb"
             />
             <div class="admin-info">
-              <span class="admin-name">{{ authService.currentAdmin()?.name || 'Ahmed Amr' }}</span>
+              <span class="admin-name">{{ authService.currentAdmin()?.name || 'Admin' }}</span>
               <span class="admin-role">{{ authService.currentAdmin()?.role || 'Super Admin' }}</span>
             </div>
             <button
@@ -211,19 +240,21 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
             <div class="topbar-title-box">
               <h1 class="page-title">{{ getTabTitle() }}</h1>
               <span class="page-breadcrumbs">
-                GetFit Admin / {{ getTabTitle() }}
+                {{ langService.isArabic() ? 'إدارة GetFit' : 'GetFit Admin' }} / {{ getTabTitle() }}
               </span>
             </div>
           </div>
 
           <div class="topbar-right">
-            <!-- Search bar -->
+            <!-- Contextual Quick Search -->
             <div class="topbar-search">
               <i class="fa-solid fa-magnifying-glass search-icon"></i>
               <input
                 type="text"
-                [(ngModel)]="searchQuery"
-                [placeholder]="langService.isArabic() ? 'بحث سريع...' : 'Quick search...'"
+                [ngModel]="globalSearch()"
+                (ngModelChange)="onGlobalSearchChange($event)"
+                (keyup.enter)="onGlobalSearchEnter()"
+                [placeholder]="getGlobalSearchPlaceholder()"
               />
             </div>
 
@@ -396,7 +427,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         <strong>{{ langService.isArabic() ? 'إنشاء كود خصم جديد' : 'Create Discount Code' }}</strong>
                         <small>{{ langService.isArabic() ? 'أكواد 10% حتى 50%' : '10% to 50% promo coupons' }}</small>
                       </div>
-                      <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                      <i class="fa-solid arrow-icon" [class.fa-chevron-right]="!langService.isArabic()" [class.fa-chevron-left]="langService.isArabic()"></i>
                     </button>
 
                     <button class="shortcut-btn" (click)="exportPreRegs()">
@@ -416,20 +447,20 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                       </div>
                       <div class="shortcut-text">
                         <strong>{{ langService.isArabic() ? 'إدارة المشتركين النشطين' : 'Manage Subscribers' }}</strong>
-                        <small>{{ langService.isArabic() ? 'التحقق من ستريك 45 يوم والـ VIP' : 'Inspect 45-day streaks & VIP' }}</small>
+                        <small>{{ langService.isArabic() ? 'متابعة المستخدمين والستريك والـ VIP' : 'Manage users, active streaks & VIP' }}</small>
                       </div>
-                      <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                      <i class="fa-solid arrow-icon" [class.fa-chevron-right]="!langService.isArabic()" [class.fa-chevron-left]="langService.isArabic()"></i>
                     </button>
 
                     <button class="shortcut-btn" (click)="selectTab('settings')">
                       <div class="shortcut-icon gold">
-                        <i class="fa-solid fa-key"></i>
+                        <i class="fa-solid fa-shield-halved"></i>
                       </div>
                       <div class="shortcut-text">
-                        <strong>{{ langService.isArabic() ? 'تغيير كلمة مرور الإدارة' : 'Change Master Password' }}</strong>
-                        <small>{{ langService.isArabic() ? 'تأمين حساب الأدمن' : 'Update secret access key' }}</small>
+                        <strong>{{ langService.isArabic() ? 'الأمان وإدارة الجلسات' : 'Security & Session Control' }}</strong>
+                        <small>{{ langService.isArabic() ? 'زر طوارئ AI وإلغاء جلسات الإدارة' : 'AI kill switch & session revocation' }}</small>
                       </div>
-                      <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                      <i class="fa-solid arrow-icon" [class.fa-chevron-right]="!langService.isArabic()" [class.fa-chevron-left]="langService.isArabic()"></i>
                     </button>
                   </div>
                 </div>
@@ -443,7 +474,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     <p class="panel-sub">{{ langService.isArabic() ? 'آخر العمليات الناجحة عبر بوابة الدفع' : 'Latest completed transactions via Kashier' }}</p>
                   </div>
                   <button class="view-all-link" (click)="selectTab('subscriptions')">
-                    {{ langService.isArabic() ? 'عرض كل الاشتراكات' : 'View All Subscriptions' }} →
+                    {{ langService.isArabic() ? 'عرض كل الاشتراكات ←' : 'View All Subscriptions →' }}
                   </button>
                 </div>
 
@@ -490,14 +521,22 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             </strong>
                           </td>
                           <td>
-                            <span class="gateway-pill kashier">
-                              <i class="fa-solid fa-credit-card"></i>
+                            <span
+                              class="gateway-pill"
+                              [class.kashier]="sub.gateway === 'Kashier'"
+                              [class.promo]="sub.gateway === 'Promo'"
+                            >
+                              <i
+                                class="fa-solid"
+                                [class.fa-credit-card]="sub.gateway !== 'Promo'"
+                                [class.fa-ticket]="sub.gateway === 'Promo'"
+                              ></i>
                               {{ sub.gateway }}
                             </span>
                           </td>
                           <td>
                             <span class="status-badge" [class.active]="sub.status === 'active'" [class.expired]="sub.status === 'expired'">
-                              {{ sub.status }}
+                              {{ formatStatusLabel(sub.status) }}
                             </span>
                           </td>
                           <td class="date-cell">{{ sub.startDate }}</td>
@@ -526,7 +565,8 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input
                       type="text"
-                      [(ngModel)]="userSearch"
+                      [ngModel]="globalSearch()"
+                      (ngModelChange)="onGlobalSearchChange($event)"
                       [placeholder]="langService.isArabic() ? 'بحث بالاسم، الإيميل أو كود الإحالة...' : 'Search by name, email, or referral code...'"
                     />
                   </div>
@@ -628,19 +668,29 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             </div>
                           </td>
                           <td>
-                            <span class="code-badge copyable" (click)="copyToClipboard(user.referralCode, 'Referral code copied!')">
+                            <span
+                              class="code-badge copyable"
+                              (click)="copyToClipboard(user.referralCode, langService.isArabic() ? 'تم نسخ كود الإحالة!' : 'Referral code copied!')"
+                            >
                               {{ user.referralCode }}
                               <i class="fa-solid fa-copy copy-icon"></i>
                             </span>
                           </td>
                           <td>
-                            @if (user.earned50PercentGoldDiscount) {
+                            @if (user.referral50DiscountRedeemed) {
+                              <span class="gold-unlocked-badge">
+                                <i class="fa-solid fa-circle-check"></i>
+                                {{ langService.isArabic() ? 'تم استخدام 50%' : '50% Redeemed' }}
+                              </span>
+                            } @else if (user.earned50PercentGoldDiscount) {
                               <span class="gold-unlocked-badge animate-pulse">
-                                <i class="fa-solid fa-crown"></i> 50% UNLOCKED
+                                <i class="fa-solid fa-crown"></i>
+                                {{ langService.isArabic() ? 'مفتوح 50%' : '50% UNLOCKED' }}
                               </span>
                             } @else {
                               <span class="gold-locked-badge">
-                                <i class="fa-solid fa-lock"></i> Locked
+                                <i class="fa-solid fa-lock"></i>
+                                {{ langService.isArabic() ? 'مقفل' : 'Locked' }}
                               </span>
                             }
                           </td>
@@ -651,13 +701,28 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                                 class="action-btn"
                                 [class.ban-btn]="!user.isBanned"
                                 [class.unban-btn]="user.isBanned"
+                                [disabled]="isBanningUser(user.id)"
                                 (click)="toggleBan(user)"
-                                [attr.title]="user.isBanned ? 'Unban User' : 'Ban User'"
+                                [attr.title]="user.isBanned ? (langService.isArabic() ? 'إلغاء حظر المستخدم' : 'Unban User') : (langService.isArabic() ? 'حظر المستخدم' : 'Ban User')"
                               >
-                                <i [class]="user.isBanned ? 'fa-solid fa-user-check' : 'fa-solid fa-user-slash'"></i>
+                                <i
+                                  [class]="
+                                    isBanningUser(user.id)
+                                      ? 'fa-solid fa-spinner fa-spin'
+                                      : user.isBanned
+                                        ? 'fa-solid fa-user-check'
+                                        : 'fa-solid fa-user-slash'
+                                  "
+                                ></i>
                                 <span>{{ user.isBanned ? (langService.isArabic() ? 'إلغاء الحظر' : 'Unban') : (langService.isArabic() ? 'حظر' : 'Ban') }}</span>
                               </button>
                             </div>
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="8" style="text-align:center; padding: 1.5rem; color: #94a3b8;">
+                            {{ langService.isArabic() ? 'لا يوجد مستخدمون مطابقون للبحث أو التصفية.' : 'No users match the current search or filter.' }}
                           </td>
                         </tr>
                       }
@@ -717,6 +782,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     >
                       Kashier
                     </button>
+                    <button
+                      class="filter-chip"
+                      [class.active]="subGatewayFilter() === 'Promo'"
+                      (click)="subGatewayFilter.set('Promo')"
+                    >
+                      {{ langService.isArabic() ? 'أكواد الترويج (Promo)' : 'Promo' }}
+                    </button>
                   </div>
                 </div>
 
@@ -731,7 +803,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         <th>{{ langService.isArabic() ? 'وسيلة الدفع' : 'Payment Method' }}</th>
                         <th>{{ langService.isArabic() ? 'البوابة' : 'Gateway' }}</th>
                         <th>{{ langService.isArabic() ? 'الحالة' : 'Status' }}</th>
-                        <th>{{ langService.isArabic() ? 'تاريخ التجديد' : 'Renews On' }}</th>
+                        <th>{{ langService.isArabic() ? 'تاريخ الانتهاء' : 'Expires On' }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -765,14 +837,22 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                           </td>
                           <td><span class="method-tag">{{ sub.paymentMethod }}</span></td>
                           <td>
-                            <span class="gateway-pill kashier">
-                              <i class="fa-solid fa-credit-card"></i>
+                            <span
+                              class="gateway-pill"
+                              [class.kashier]="sub.gateway === 'Kashier'"
+                              [class.promo]="sub.gateway === 'Promo'"
+                            >
+                              <i
+                                class="fa-solid"
+                                [class.fa-credit-card]="sub.gateway !== 'Promo'"
+                                [class.fa-ticket]="sub.gateway === 'Promo'"
+                              ></i>
                               {{ sub.gateway }}
                             </span>
                           </td>
                           <td>
                             <span class="status-badge" [class.active]="sub.status === 'active'" [class.expired]="sub.status === 'expired'">
-                              {{ sub.status }}
+                              {{ formatStatusLabel(sub.status) }}
                             </span>
                           </td>
                           <td class="date-cell">{{ sub.expiresAt }}</td>
@@ -799,11 +879,19 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   <div>
                     <h3 class="panel-title">
                       {{ langService.isArabic() ? 'قائمة المسجلين للوصول المبكر' : 'Early Access Pre-Registrations' }}
-                      <span class="counter-badge">({{ dataService.preRegisters().length }})</span>
+                      <span class="counter-badge">({{ dataService.preRegisters().length }}{{ dataService.overview().totalPreRegisters > dataService.preRegisters().length ? ' / ' + dataService.overview().totalPreRegisters : '' }})</span>
                     </h3>
                     <p class="panel-sub">
                       {{ langService.isArabic() ? 'قائمة العملاء المحتملين المسجلين عبر اللاندنج بيج' : 'Verified leads collected from landing page forms' }}
                     </p>
+                    @if (dataService.overview().totalPreRegisters > dataService.preRegisters().length) {
+                      <p class="promo-alert-error" style="margin-top: 0.5rem;">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>{{ langService.isArabic()
+                          ? 'تنبيه: يتم عرض آخر ' + dataService.preRegisters().length + ' من إجمالي ' + dataService.overview().totalPreRegisters + ' تسجيل فقط. سيتضمن ملف CSV الصفوف المحملة فقط.'
+                          : 'Showing only the latest ' + dataService.preRegisters().length + ' of ' + dataService.overview().totalPreRegisters + ' pre-registrations. CSV export will include loaded rows only.' }}</span>
+                      </p>
+                    }
                   </div>
 
                   <div class="panel-actions">
@@ -827,7 +915,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                       </tr>
                     </thead>
                     <tbody>
-                      @for (item of dataService.preRegisters(); track item.id; let idx = $index) {
+                      @for (item of filteredPreRegisters(); track item.id; let idx = $index) {
                         <tr>
                           <td><span class="index-num">{{ idx + 1 }}</span></td>
                           <td>
@@ -837,7 +925,10 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             </div>
                           </td>
                           <td>
-                            <span class="code-badge copyable" (click)="copyToClipboard(item.referenceId, 'Reference ID copied!')">
+                            <span
+                              class="code-badge copyable"
+                              (click)="copyToClipboard(item.referenceId, langService.isArabic() ? 'تم نسخ كود المرجع!' : 'Reference ID copied!')"
+                            >
                               {{ item.referenceId }}
                               <i class="fa-solid fa-copy copy-icon"></i>
                             </span>
@@ -852,6 +943,12 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             <span class="notify-status ready">
                               <i class="fa-solid fa-check"></i> {{ langService.isArabic() ? 'جاهز للإرسال' : 'Queued for Launch' }}
                             </span>
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="6" style="text-align:center; padding: 1.5rem; color: #94a3b8;">
+                            {{ langService.isArabic() ? 'لا توجد تسجيلات مطابقة.' : 'No pre-registrations match the current search.' }}
                           </td>
                         </tr>
                       }
@@ -900,22 +997,29 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
 
                     <!-- Duration Selector -->
                     <div class="form-field">
-                      <label class="form-label">{{ langService.isArabic() ? 'مدة الاشتراك:' : 'Subscription Duration:' }}</label>
+                      <label class="form-label">
+                        {{ newPromoRewardType === 'free'
+                          ? (langService.isArabic() ? 'مدة الاشتراك:' : 'Subscription Duration:')
+                          : (langService.isArabic() ? 'دورة الاشتراك المؤهلة:' : 'Eligible Billing Cycle:') }}
+                      </label>
                       <select [(ngModel)]="newPromoDurationType" class="dash-select">
-                        <option value="7_days">{{ langService.isArabic() ? '7 أيام' : '7 Days' }}</option>
-                        <option value="14_days">{{ langService.isArabic() ? '14 يوم' : '14 Days' }}</option>
-                        <option value="1_month">{{ langService.isArabic() ? 'شهر واحد (30 يوم)' : '1 Month (30 Days)' }}</option>
-                        <option value="3_months">{{ langService.isArabic() ? '3 شهور (90 يوم)' : '3 Months (90 Days)' }}</option>
-                        <option value="6_months">{{ langService.isArabic() ? '6 شهور (180 يوم)' : '6 Months (180 Days)' }}</option>
-                        <option value="12_months">{{ langService.isArabic() ? '12 شهر (365 يوم)' : '12 Months (365 Days)' }}</option>
-                        <option value="custom">{{ langService.isArabic() ? 'مدة مخصصة (أيام)' : 'Custom Duration (Days)' }}</option>
+                        @for (opt of promoDurationOptions(newPromoRewardType); track opt.value) {
+                          <option [value]="opt.value">{{ langService.isArabic() ? opt.ar : opt.en }}</option>
+                        }
                       </select>
+                      @if (newPromoRewardType !== 'free') {
+                        <small class="form-hint">{{ langService.isArabic() ? 'خصم النسبة/المبلغ الثابت: اختر "كل دورات الفوترة" أو اقصر الكود على دورة فوترة واحدة.' : 'Percentage/fixed discounts: choose "All billing cycles" or lock the code to one billing cycle.' }}</small>
+                      }
                     </div>
 
                     <!-- Reward Type Selector -->
                     <div class="form-field">
                       <label class="form-label">{{ langService.isArabic() ? 'نوع الكود:' : 'Reward Type:' }}</label>
-                      <select [(ngModel)]="newPromoRewardType" class="dash-select">
+                      <select
+                        [ngModel]="newPromoRewardType"
+                        (ngModelChange)="onNewRewardTypeChange($event)"
+                        class="dash-select"
+                      >
                         <option value="free">{{ langService.isArabic() ? 'اشتراك مجاني بالكامل (100%)' : 'Free Subscription (100% Off)' }}</option>
                         <option value="percentage">{{ langService.isArabic() ? 'نسبة خصم (%)' : 'Percentage Discount (%)' }}</option>
                         <option value="fixed">{{ langService.isArabic() ? 'خصم مبلغ ثابت (EGP)' : 'Fixed Discount (EGP)' }}</option>
@@ -981,7 +1085,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         type="number"
                         [(ngModel)]="newDiscountMaxUses"
                         min="1"
-                        max="100000"
+                        max="1000000"
                         placeholder="100"
                       />
                     </div>
@@ -989,7 +1093,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     <!-- Expiry Date -->
                     <div class="form-field">
                       <label class="form-label">{{ langService.isArabic() ? 'تاريخ الانتهاء:' : 'Expiration Date:' }}</label>
-                      <input type="date" [(ngModel)]="newDiscountExpiry" />
+                      <input type="date" [(ngModel)]="newDiscountExpiry" [min]="todayIsoDate" />
                     </div>
                   </div>
 
@@ -1007,8 +1111,16 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                 <div class="panel-header">
                   <h3 class="panel-title">
                     {{ langService.isArabic() ? 'جميع أكواد الاشتراك والخصم' : 'All Subscription Promo Codes' }}
-                    <span class="counter-badge">({{ dataService.discountCodes().length }})</span>
+                    <span class="counter-badge">({{ dataService.discountCodes().length }} / {{ dataService.promoPagination().total }})</span>
                   </h3>
+                  <label class="promo-personal-toggle" style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;cursor:pointer;">
+                    <input
+                      type="checkbox"
+                      [checked]="dataService.promoIncludePersonal()"
+                      (change)="onTogglePersonalPromos($any($event.target).checked)"
+                    />
+                    <span>{{ langService.isArabic() ? 'عرض الأكواد الشخصية (مثل GOLD40)' : 'Include personal codes (e.g. GOLD40)' }}</span>
+                  </label>
                 </div>
 
                 @if (dataService.discountCodes().length === 0 && !dataService.promoLoading()) {
@@ -1031,10 +1143,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         </tr>
                       </thead>
                       <tbody>
-                        @for (code of dataService.discountCodes(); track code.id) {
+                        @for (code of filteredDiscountCodes(); track code.id) {
                           <tr [class.inactive-row]="!code.isActive">
                             <td>
-                              <span class="code-badge copyable lg" (click)="copyToClipboard(code.code, 'Promo code copied!')">
+                              <span
+                                class="code-badge copyable lg"
+                                (click)="copyToClipboard(code.code, langService.isArabic() ? 'تم نسخ كود الخصم!' : 'Promo code copied!')"
+                              >
                                 <i class="fa-solid fa-tag"></i>
                                 <strong>{{ code.code }}</strong>
                                 <i class="fa-solid fa-copy copy-icon"></i>
@@ -1048,11 +1163,11 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             <td>
                               <span class="discount-pill" [class.fifty]="code.rewardType === 'free'" [class.thirty]="code.rewardType === 'percentage'">
                                 @if (code.rewardType === 'free') {
-                                  FREE • {{ code.durationLabel }}
+                                  {{ langService.isArabic() ? 'مجاني' : 'FREE' }} • {{ code.durationLabel }}
                                 } @else if (code.rewardType === 'percentage') {
-                                  {{ code.discountValue }}% OFF
+                                  {{ code.discountValue }}% {{ langService.isArabic() ? 'خصم' : 'OFF' }} • {{ promoScopeLabel(code) }}
                                 } @else {
-                                  {{ code.discountValue }} EGP OFF
+                                  {{ code.discountValue }} EGP {{ langService.isArabic() ? 'خصم' : 'OFF' }} • {{ promoScopeLabel(code) }}
                                 }
                               </span>
                             </td>
@@ -1064,19 +1179,20 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                                 <div class="progress-track">
                                   <div
                                     class="progress-fill"
-                                    [style.width]="(code.maxRedemptions > 0 ? (code.redemptionCount / code.maxRedemptions * 100) : 0) + '%'"
+                                    [style.width.%]="getUsagePercent(code)"
                                     [class.full]="code.redemptionCount >= code.maxRedemptions"
                                   ></div>
                                 </div>
                               </div>
                             </td>
-                            <td class="date-cell">{{ code.expiresAt || 'No expiry' }}</td>
+                            <td class="date-cell">{{ code.expiresAt || (langService.isArabic() ? 'بدون انتهاء' : 'No expiry') }}</td>
                             <td>
                               <label class="toggle-switch">
                                 <input
                                   type="checkbox"
                                   [checked]="code.isActive"
-                                  (change)="toggleCode(code.id)"
+                                  [disabled]="isTogglingPromo(code.id)"
+                                  (click)="$event.preventDefault(); toggleCode(code.id)"
                                 />
                                 <span class="slider"></span>
                               </label>
@@ -1105,18 +1221,52 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                                 <button
                                   type="button"
                                   class="delete-icon-btn"
-                                  (click)="deleteCode(code.id)"
+                                  [disabled]="isDeletingPromo(code.id)"
+                                  (click)="deleteCode(code)"
                                   [attr.title]="langService.isArabic() ? 'حذف / تعطيل الكود' : 'Delete / Deactivate'"
                                 >
-                                  <i class="fa-solid fa-trash-can"></i>
+                                  <i
+                                    [class]="
+                                      isDeletingPromo(code.id)
+                                        ? 'fa-solid fa-spinner fa-spin'
+                                        : 'fa-solid fa-trash-can'
+                                    "
+                                  ></i>
                                 </button>
                               </div>
+                            </td>
+                          </tr>
+                        } @empty {
+                          <tr>
+                            <td colspan="7" style="text-align:center; padding: 1.5rem; color: #94a3b8;">
+                              {{ langService.isArabic() ? 'لا توجد أكواد خصم مطابقة للبحث.' : 'No promo codes match the current search.' }}
                             </td>
                           </tr>
                         }
                       </tbody>
                     </table>
                   </div>
+                  @if (dataService.promoPagination().totalPages > 1) {
+                    <div class="promo-pagination" style="display:flex;align-items:center;justify-content:center;gap:1rem;padding:1rem;">
+                      <button
+                        type="button"
+                        class="topbar-action-btn"
+                        [disabled]="dataService.promoPagination().page <= 1 || dataService.promoLoading()"
+                        (click)="loadPromoPage(dataService.promoPagination().page - 1)"
+                      >
+                        {{ langService.isArabic() ? 'السابق' : 'Prev' }}
+                      </button>
+                      <span>{{ dataService.promoPagination().page }} / {{ dataService.promoPagination().totalPages }}</span>
+                      <button
+                        type="button"
+                        class="topbar-action-btn"
+                        [disabled]="dataService.promoPagination().page >= dataService.promoPagination().totalPages || dataService.promoLoading()"
+                        (click)="loadPromoPage(dataService.promoPagination().page + 1)"
+                      >
+                        {{ langService.isArabic() ? 'التالي' : 'Next' }}
+                      </button>
+                    </div>
+                  }
                 }
               </div>
 
@@ -1138,50 +1288,63 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                       <div class="form-field">
                         <label class="form-label">{{ langService.isArabic() ? 'الباقة:' : 'Plan:' }}</label>
                         <select [(ngModel)]="editPromoPlanType" class="dash-select">
-                          <option value="silver">Silver</option>
-                          <option value="gold">Gold</option>
-                          <option value="both">Both</option>
+                          <option value="silver">{{ langService.isArabic() ? 'الفضية (Silver)' : 'Silver' }}</option>
+                          <option value="gold">{{ langService.isArabic() ? 'الذهبية (Gold)' : 'Gold' }}</option>
+                          <option value="both">{{ langService.isArabic() ? 'الباقتان (Both)' : 'Both' }}</option>
                         </select>
                       </div>
                       <div class="form-field">
-                        <label class="form-label">{{ langService.isArabic() ? 'المدة:' : 'Duration:' }}</label>
+                        <label class="form-label">
+                          {{ editPromoRewardType === 'free'
+                            ? (langService.isArabic() ? 'مدة الاشتراك:' : 'Subscription Duration:')
+                            : (langService.isArabic() ? 'دورة الاشتراك المؤهلة:' : 'Eligible Billing Cycle:') }}
+                        </label>
                         <select [(ngModel)]="editPromoDurationType" class="dash-select">
-                          <option value="7_days">7 Days</option>
-                          <option value="14_days">14 Days</option>
-                          <option value="1_month">1 Month</option>
-                          <option value="3_months">3 Months</option>
-                          <option value="6_months">6 Months</option>
-                          <option value="12_months">12 Months</option>
-                          <option value="custom">Custom</option>
+                          @for (opt of promoDurationOptions(editPromoRewardType); track opt.value) {
+                            <option [value]="opt.value">{{ langService.isArabic() ? opt.ar : opt.en }}</option>
+                          }
                         </select>
                       </div>
                       @if (editPromoDurationType === 'custom') {
                         <div class="form-field">
-                          <label class="form-label">{{ langService.isArabic() ? 'أيام مخصصة:' : 'Custom Days:' }}</label>
+                          <label class="form-label">{{ langService.isArabic() ? 'أيام مخصصة (1–730):' : 'Custom Days (1–730):' }}</label>
                           <input type="number" [(ngModel)]="editPromoCustomDays" min="1" max="730" />
                         </div>
                       }
                       <div class="form-field">
                         <label class="form-label">{{ langService.isArabic() ? 'نوع المكافأة:' : 'Reward Type:' }}</label>
-                        <select [(ngModel)]="editPromoRewardType" class="dash-select">
-                          <option value="free">Free Subscription</option>
-                          <option value="percentage">Percentage (%)</option>
-                          <option value="fixed">Fixed (EGP)</option>
+                        <select
+                          [ngModel]="editPromoRewardType"
+                          (ngModelChange)="onEditRewardTypeChange($event)"
+                          class="dash-select"
+                        >
+                          <option value="free">{{ langService.isArabic() ? 'اشتراك مجاني (100%)' : 'Free Subscription' }}</option>
+                          <option value="percentage">{{ langService.isArabic() ? 'نسبة مئوية (%)' : 'Percentage (%)' }}</option>
+                          <option value="fixed">{{ langService.isArabic() ? 'مبلغ ثابت (EGP)' : 'Fixed (EGP)' }}</option>
                         </select>
                       </div>
                       @if (editPromoRewardType !== 'free') {
                         <div class="form-field">
-                          <label class="form-label">{{ langService.isArabic() ? 'قيمة الخصم:' : 'Discount Value:' }}</label>
-                          <input type="number" [(ngModel)]="editPromoDiscountValue" min="1" />
+                          <label class="form-label">
+                            {{ editPromoRewardType === 'percentage'
+                              ? (langService.isArabic() ? 'نسبة الخصم (%):' : 'Discount Percent (%):')
+                              : (langService.isArabic() ? 'قيمة الخصم (EGP):' : 'Discount Value (EGP):') }}
+                          </label>
+                          <input
+                            type="number"
+                            [(ngModel)]="editPromoDiscountValue"
+                            [min]="1"
+                            [max]="editPromoRewardType === 'percentage' ? 100 : 50000"
+                          />
                         </div>
                       }
                       <div class="form-field">
                         <label class="form-label">{{ langService.isArabic() ? 'الحد الأقصى:' : 'Max Redemptions:' }}</label>
-                        <input type="number" [(ngModel)]="editPromoMaxUses" min="1" />
+                        <input type="number" [(ngModel)]="editPromoMaxUses" [min]="Math.max(1, editingPromo()?.redemptionCount || 0)" max="1000000" />
                       </div>
                       <div class="form-field">
                         <label class="form-label">{{ langService.isArabic() ? 'تاريخ الانتهاء:' : 'Expires At:' }}</label>
-                        <input type="date" [(ngModel)]="editPromoExpiry" />
+                        <input type="date" [(ngModel)]="editPromoExpiry" [min]="todayIsoDate" />
                       </div>
                     </div>
 
@@ -1244,13 +1407,38 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                                   <div class="user-email">{{ r.userEmail }}</div>
                                 </td>
                                 <td><span class="code-badge">{{ r.planApplied }}</span></td>
-                                <td>{{ r.durationDays }}d</td>
+                                <td>{{ r.durationDays }}{{ langService.isArabic() ? ' يوم' : 'd' }}</td>
                                 <td>{{ r.discountAppliedEgp }} EGP</td>
                                 <td class="date-cell">{{ r.redeemedAt ? r.redeemedAt.split('T')[0] : '—' }}</td>
                               </tr>
                             }
                           </tbody>
                         </table>
+                      </div>
+                    }
+
+                    @if (!historyLoading() && historyAuditLog().length > 0) {
+                      <div class="promo-audit-section">
+                        <h4 class="promo-audit-title">
+                          <i class="fa-solid fa-clipboard-list"></i>
+                          {{ langService.isArabic() ? 'سجل التعديلات والمراجعة (Audit Log)' : 'Admin Audit Trail' }}
+                        </h4>
+                        <div class="promo-audit-list">
+                          @for (entry of historyAuditLog(); track entry.timestamp + entry.action) {
+                            <div class="promo-audit-item">
+                              <div>
+                                <span class="code-badge">{{ entry.action }}</span>
+                                <span class="audit-actor">
+                                  {{ entry.actorName || entry.actorEmail }}
+                                </span>
+                                @if (entry.details) {
+                                  <span class="audit-details">— {{ entry.details }}</span>
+                                }
+                              </div>
+                              <span class="date-cell">{{ entry.timestamp ? entry.timestamp.split('T')[0] : '—' }}</span>
+                            </div>
+                          }
+                        </div>
                       </div>
                     }
                   </div>
@@ -1268,11 +1456,11 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   <i class="fa-solid fa-trophy gold-trophy"></i>
                 </div>
                 <div class="concept-body">
-                  <h3>{{ langService.isArabic() ? 'نظام الإحالات وخصم الـ 50% Gold VIP' : 'Referral & 50% Gold VIP Milestone Program' }}</h3>
+                  <h3>{{ langService.isArabic() ? 'نظام الإحالات ومكافأة خصم 50% Gold VIP' : 'Referral & 50% Gold VIP Milestone Program' }}</h3>
                   <p>
                     {{ langService.isArabic()
-                      ? 'عندما يدعو المشترك أصدقاءه، يحصل على خصم تصاعدي يصل إلى 50% خصم ذهبي دائم على باقة الـ Gold السنوية عند إحالة 5 مشتركين نشطين.'
-                      : 'Subscribers refer friends and earn tiered progression up to a permanent 50% Gold VIP discount upon achieving 5 active referrals.' }}
+                      ? 'عندما يدعو المشترك أصدقاءه، يحصل على خصم 50% لمرة واحدة على باقة Gold VIP فور إتمام 5 أصدقاء مدعوين لـ 7 أيام نشاط متتالية داخل التطبيق.'
+                      : 'Subscribers refer friends and earn a one-time 50% Gold VIP discount once 5 invited friends each complete 7 consecutive active days in the app.' }}
                   </p>
                 </div>
               </div>
@@ -1282,7 +1470,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                 <div class="panel-header">
                   <div>
                     <h3 class="panel-title">{{ langService.isArabic() ? 'أفضل المحيلين (Leaderboard)' : 'Top Referral Champions' }}</h3>
-                    <p class="panel-sub">{{ langService.isArabic() ? 'المستخدمون الأكثر دعوة للأعضاء الجدد' : 'Users with highest conversion counts & unlocked gold tiers' }}</p>
+                    <p class="panel-sub">{{ langService.isArabic() ? 'المستخدمون الأكثر دعوة وتأهيلاً للأصدقاء (7 أيام نشاط)' : 'Users with highest invited & 7-day qualified referral counts' }}</p>
                   </div>
                 </div>
 
@@ -1293,13 +1481,13 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         <th>{{ langService.isArabic() ? 'الترتيب' : 'Rank' }}</th>
                         <th>{{ langService.isArabic() ? 'المستخدم' : 'Champion' }}</th>
                         <th>{{ langService.isArabic() ? 'كود الإحالة' : 'Referral Code' }}</th>
-                        <th>{{ langService.isArabic() ? 'عدد الإحالات الناجحة' : 'Invited Friends' }}</th>
+                        <th>{{ langService.isArabic() ? 'الإحالات (المؤهلة / الإجمالي)' : 'Referrals (Qualified / Total)' }}</th>
                         <th>{{ langService.isArabic() ? 'حالة خصم 50% Gold' : '50% Gold Status' }}</th>
                         <th>{{ langService.isArabic() ? 'الخصم المستحق' : 'Earned Discount' }}</th>
                       </tr>
                     </thead>
                     <tbody>
-                      @for (leader of dataService.getReferrerLeaderboard(); track leader.userId; let idx = $index) {
+                      @for (leader of filteredReferrerLeaderboard(); track leader.userId; let idx = $index) {
                         <tr>
                           <td>
                             <span class="rank-badge" [class.rank-1]="idx === 0" [class.rank-2]="idx === 1" [class.rank-3]="idx === 2">
@@ -1326,24 +1514,43 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                           </td>
                           <td><span class="code-badge">{{ leader.referralCode }}</span></td>
                           <td>
-                            <strong class="referred-count">
-                              <i class="fa-solid fa-user-plus"></i> {{ leader.totalReferred }} {{ langService.isArabic() ? 'مشترك' : 'members' }}
-                            </strong>
+                            <div class="referral-progress-cell">
+                              <strong class="referred-count">
+                                <i class="fa-solid fa-user-check"></i>
+                                {{ leader.qualifiedReferred ?? 0 }} / 5 {{ langService.isArabic() ? 'مؤهل (7 أيام)' : 'qualified (7d)' }}
+                              </strong>
+                              <small class="user-email">
+                                {{ leader.totalReferred }} {{ langService.isArabic() ? 'إجمالي المدعوين' : 'total invited' }}
+                              </small>
+                            </div>
                           </td>
                           <td>
-                            @if (leader.unlocked50Percent) {
+                            @if (leader.redeemed50Percent) {
+                              <span class="status-badge active">
+                                <i class="fa-solid fa-circle-check"></i>
+                                {{ langService.isArabic() ? 'تم استخدام خصم 50%' : '50% REDEEMED' }}
+                              </span>
+                            } @else if (leader.unlocked50Percent) {
                               <span class="gold-unlocked-badge">
-                                <i class="fa-solid fa-crown"></i> 50% UNLOCKED
+                                <i class="fa-solid fa-crown"></i>
+                                {{ langService.isArabic() ? 'مفتوح 50% (مرة واحدة)' : '50% UNLOCKED (1x)' }}
                               </span>
                             } @else {
                               <span class="gold-locked-badge">
-                                <i class="fa-solid fa-hourglass-half"></i> {{ (5 - leader.totalReferred) > 0 ? (5 - leader.totalReferred) : 0 }} more to 50%
+                                <i class="fa-solid fa-hourglass-half"></i>
+                                {{ langService.isArabic()
+                                  ? ('متبقي ' + getRemainingQualified(leader) + ' مؤهلين')
+                                  : (getRemainingQualified(leader) + ' more qualified to 50%') }}
                               </span>
                             }
                           </td>
                           <td>
                             <span class="discount-pill fifty">
-                              {{ leader.totalEarningsDiscount }}% OFF
+                              @if (leader.redeemed50Percent) {
+                                {{ langService.isArabic() ? 'خصم 50% (تم الاستخدام)' : '50% OFF (Redeemed)' }}
+                              } @else {
+                                {{ leader.totalEarningsDiscount }}% {{ langService.isArabic() ? 'خصم' : 'OFF' }}
+                              }
                             </span>
                           </td>
                         </tr>
@@ -1372,7 +1579,11 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   </div>
                   <div class="kpi-value-row">
                     <span class="kpi-number">{{ dataService.analytics().dauToday | number }}</span>
-                    <span class="kpi-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> {{ dataService.analytics().retentionPercent }}% 30d active</span>
+                    <span class="kpi-trend positive">
+                      <i class="fa-solid fa-arrow-trend-up"></i>
+                      {{ dataService.analytics().retentionPercent }}%
+                      {{ langService.isArabic() ? 'نشط (30 يوم)' : '30d active' }}
+                    </span>
                   </div>
                 </div>
 
@@ -1422,18 +1633,35 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                 <div class="platform-grid">
                   <div class="platform-item">
                     <div class="platform-header">
-                      <div class="platform-icon android"><i class="fa-brands fa-google"></i> Google Sign-In ({{ dataService.analytics().authProviders.googleCount }})</div>
+                      <div class="platform-icon android">
+                        <i class="fa-brands fa-google"></i>
+                        {{ langService.isArabic() ? 'تسجيل دخول Google' : 'Google Sign-In' }} ({{ dataService.analytics().authProviders.googleCount }})
+                      </div>
                       <strong>{{ dataService.analytics().authProviders.googlePercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill cyan-fill" [style.width]="dataService.analytics().authProviders.googlePercent + '%'"></div></div>
+                    <div class="progress-track"><div class="progress-fill cyan-fill" [style.width.%]="dataService.analytics().authProviders.googlePercent"></div></div>
                   </div>
 
                   <div class="platform-item">
                     <div class="platform-header">
-                      <div class="platform-icon apple"><i class="fa-solid fa-envelope"></i> Email & Password ({{ dataService.analytics().authProviders.emailCount }})</div>
+                      <div class="platform-icon fb">
+                        <i class="fa-brands fa-facebook"></i>
+                        {{ langService.isArabic() ? 'تسجيل دخول Facebook' : 'Facebook Login' }} ({{ dataService.analytics().authProviders.facebookCount }})
+                      </div>
+                      <strong>{{ dataService.analytics().authProviders.facebookPercent }}%</strong>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill blue-fill" [style.width.%]="dataService.analytics().authProviders.facebookPercent"></div></div>
+                  </div>
+
+                  <div class="platform-item">
+                    <div class="platform-header">
+                      <div class="platform-icon apple">
+                        <i class="fa-solid fa-envelope"></i>
+                        {{ langService.isArabic() ? 'البريد وكلمة المرور' : 'Email & Password' }} ({{ dataService.analytics().authProviders.emailCount }})
+                      </div>
                       <strong>{{ dataService.analytics().authProviders.emailPercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill" [style.width]="dataService.analytics().authProviders.emailPercent + '%'"></div></div>
+                    <div class="progress-track"><div class="progress-fill" [style.width.%]="dataService.analytics().authProviders.emailPercent"></div></div>
                   </div>
 
                   <div class="platform-item">
@@ -1441,7 +1669,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                       <div class="platform-icon eg"><i class="fa-solid fa-dumbbell"></i> {{ langService.isArabic() ? 'تمرين الجيم' : 'Gym Training' }} ({{ dataService.analytics().workoutLocations.gymCount }})</div>
                       <strong>{{ dataService.analytics().workoutLocations.gymPercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill gold-fill" [style.width]="dataService.analytics().workoutLocations.gymPercent + '%'"></div></div>
+                    <div class="progress-track"><div class="progress-fill gold-fill" [style.width.%]="dataService.analytics().workoutLocations.gymPercent"></div></div>
                   </div>
 
                   <div class="platform-item">
@@ -1449,7 +1677,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                       <div class="platform-icon global"><i class="fa-solid fa-house"></i> {{ langService.isArabic() ? 'تمرين منزلي' : 'Train at Home' }} ({{ dataService.analytics().workoutLocations.homeCount }})</div>
                       <strong>{{ dataService.analytics().workoutLocations.homePercent }}%</strong>
                     </div>
-                    <div class="progress-track"><div class="progress-fill purple-fill" [style.width]="dataService.analytics().workoutLocations.homePercent + '%'"></div></div>
+                    <div class="progress-track"><div class="progress-fill purple-fill" [style.width.%]="dataService.analytics().workoutLocations.homePercent"></div></div>
                   </div>
                 </div>
               </div>
@@ -1484,10 +1712,29 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   </span>
                 </div>
 
+                @if (dataService.aiKillSwitch().envHardKilled) {
+                  <div class="env-hard-kill-banner" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <div>
+                      <strong>
+                        {{ langService.isArabic()
+                          ? 'التعطيل الإجباري من بيئة الخادم نشط (AI_KILL_SWITCH=true)'
+                          : 'Server Environment Hard Override Active (AI_KILL_SWITCH=true)' }}
+                      </strong>
+                      <p>
+                        {{ langService.isArabic()
+                          ? 'المتغير البيئي AI_KILL_SWITCH=true مفعّل حالياً في إعدادات Vercel، مما يقفل زر التحكم هنا. لإعادة تشغيل الذكاء الاصطناعي، يرجى إزالة المتغير AI_KILL_SWITCH أو ضبطه على false في لوحة Vercel ثم إعادة النشر.'
+                          : 'AI_KILL_SWITCH=true is currently set in Vercel server environment variables, which locks this dashboard toggle. Unset AI_KILL_SWITCH (or set it to false) on Vercel and redeploy to re-enable AI.' }}
+                      </p>
+                    </div>
+                  </div>
+                }
+
                 <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin-top:0.75rem;">
                   <input
                     type="text"
                     [(ngModel)]="aiKillSwitchReason"
+                    [disabled]="dataService.aiKillSwitch().envHardKilled"
                     [placeholder]="langService.isArabic() ? 'سبب الإيقاف / التفعيل (اختياري)...' : 'Reason for toggle (optional, logged to audit trail)...'"
                     style="flex:1;min-width:220px;padding:0.65rem 0.9rem;border-radius:10px;background:#0b0e14;border:1px solid rgba(255,255,255,0.12);color:#fff;"
                   />
@@ -1514,8 +1761,12 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     @for (log of dataService.aiKillSwitch().auditLog.slice(0, 5); track log.timestamp) {
                       <div style="font-size:0.78rem;color:#cbd5e1;padding:0.25rem 0;display:flex;justify-content:space-between;gap:0.75rem;">
                         <span>
-                          <strong>{{ log.newValue ? 'ENABLED' : 'DISABLED' }}</strong>
-                          by {{ log.changedBy }}
+                          <strong>
+                            {{ log.newValue
+                              ? (langService.isArabic() ? 'تم التفعيل' : 'ENABLED')
+                              : (langService.isArabic() ? 'تم الإيقاف' : 'DISABLED') }}
+                          </strong>
+                          {{ langService.isArabic() ? 'بواسطة' : 'by' }} {{ log.changedBy }}
                           @if (log.reason) { — "{{ log.reason }}" }
                         </span>
                         <span style="color:#64748b;">{{ log.timestamp.split('T')[0] }}</span>
@@ -1526,82 +1777,176 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
               </div>
 
               <div class="settings-grid">
-                <!-- Master Password Box -->
+                <!-- Admin Credentials & Session Revocation Box -->
                 <div class="card glass-panel">
                   <div class="panel-header">
                     <div>
-                      <h3 class="panel-title">{{ langService.isArabic() ? 'تغيير كلمة مرور الإدارة' : 'Change Master Admin Password' }}</h3>
-                      <p class="panel-sub">{{ langService.isArabic() ? 'تحديث المفتاح السري المستخدم للدخول إلى /ahmedamr/login' : 'Update the secret key used to access /ahmedamr/login' }}</p>
+                      <h3 class="panel-title">
+                        <i class="fa-solid fa-shield-halved" style="color: #14b8a6;"></i>
+                        {{ langService.isArabic() ? 'أمان الإدارة وإلغاء الجلسات' : 'Admin Credentials & Session Security' }}
+                      </h3>
+                      <p class="panel-sub">
+                        {{ langService.isArabic()
+                          ? 'إدارة صلاحيات الدخول إلى /admin/login وإنهاء جميع جلسات الأدمن النشطة'
+                          : 'Credential rotation policy for /admin/login and global session revocation' }}
+                      </p>
                     </div>
                   </div>
 
-                  <div class="settings-form">
-                    <div class="form-field">
-                      <label class="form-label">{{ langService.isArabic() ? 'كلمة المرور الجديدة:' : 'New Admin Password:' }}</label>
-                      <input
-                        type="password"
-                        [(ngModel)]="newAdminPass"
-                        placeholder="••••••••••••"
-                      />
+                  <div class="security-notice-box">
+                    <i class="fa-solid fa-key"></i>
+                    <div>
+                      <strong>
+                        {{ langService.isArabic()
+                          ? 'تدوير كلمة المرور يتم عبر الخادم فقط'
+                          : 'Server-Managed Master Credentials' }}
+                      </strong>
+                      <p>
+                        {{ langService.isArabic()
+                          ? 'لأسباب أمنية، لا يمكن تغيير كلمة مرور الإدارة من المتصفح. لتحديث كلمة المرور، قم بتوليد bcrypt hash جديد وتحديث المتغير البيئي ADMIN_PASSWORD_HASH على لوحة Vercel ثم إعادة النشر.'
+                          : 'For security, master admin credentials cannot be edited from the browser. Rotate credentials by updating the ADMIN_PASSWORD_HASH environment variable in Vercel and redeploying.' }}
+                      </p>
                     </div>
+                  </div>
 
-                    <div class="form-field">
-                      <label class="form-label">{{ langService.isArabic() ? 'تأكيد كلمة المرور الجديدة:' : 'Confirm New Password:' }}</label>
-                      <input
-                        type="password"
-                        [(ngModel)]="confirmAdminPass"
-                        placeholder="••••••••••••"
-                      />
-                    </div>
-
-                    <button class="btn-primary" style="margin-top: 1rem;" (click)="onChangePassword()">
-                      <i class="fa-solid fa-lock"></i>
-                      <span>{{ langService.isArabic() ? 'حفظ كلمة المرور الجديدة' : 'Update Master Password' }}</span>
+                  <div class="session-revoke-box">
+                    @if (revokeSessionsWarning()) {
+                      <div class="promo-alert-error" role="alert" style="margin-bottom: 0.9rem;">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>
+                          {{ langService.isArabic()
+                            ? 'تحذير: تعذر إلغاء جلسات الإدارة البعيدة على الخادم (خطأ خادم أو اتصال أو تجاوز حد الطلبات). ما زالت الجلسات الأخرى صالحة — يرجى المحاولة مرة أخرى.'
+                            : 'Warning: Remote admin sessions were NOT revoked due to a server, rate-limit, or network error. Other active sessions remain valid — please retry.' }}
+                        </span>
+                      </div>
+                    }
+                    <p class="panel-sub" style="margin: 0 0 0.9rem;">
+                      {{ langService.isArabic()
+                        ? 'يؤدي الزر التالي إلى استدعاء POST /api/auth/admin-logout لرفع رقم إصدار توكن الإدارة وإبطال جميع جلسات لوحة التحكم النشطة فوراً على كل الأجهزة.'
+                        : 'Calls POST /api/auth/admin-logout to increment the admin token version and immediately invalidate every active admin session across all devices.' }}
+                    </p>
+                    <button
+                      type="button"
+                      class="btn-primary revoke-sessions-btn"
+                      [disabled]="revokingSessions()"
+                      (click)="onRevokeAllSessions()"
+                    >
+                      <i
+                        class="fa-solid"
+                        [class.fa-spinner]="revokingSessions()"
+                        [class.fa-spin]="revokingSessions()"
+                        [class.fa-right-from-bracket]="!revokingSessions()"
+                      ></i>
+                      <span>
+                        {{ langService.isArabic()
+                          ? 'إلغاء جميع جلسات الإدارة (تسجيل الخروج من كل الأجهزة)'
+                          : 'Revoke All Admin Sessions (Logout Everywhere)' }}
+                      </span>
                     </button>
                   </div>
                 </div>
 
-                <!-- System Config & Diagnostic -->
+                <!-- Live System Diagnostics -->
                 <div class="card glass-panel">
                   <div class="panel-header">
                     <div>
-                      <h3 class="panel-title">{{ langService.isArabic() ? 'حالة المنظومة والأنظمة المتصلة' : 'System Diagnostic & Health' }}</h3>
-                      <p class="panel-sub">{{ langService.isArabic() ? 'حالة السيرفر والربط ببوابات الدفع' : 'Server endpoints, MongoDB sync, and gateway integrations' }}</p>
+                      <h3 class="panel-title">{{ langService.isArabic() ? 'حالة المنظومة والأنظمة المتصلة' : 'Live System Diagnostics' }}</h3>
+                      <p class="panel-sub">{{ langService.isArabic() ? 'حالة الاتصال الحقيقية بالسيرفر وزر طوارئ الذكاء الاصطناعي' : 'Live backend reachability and AI feature flag state' }}</p>
                     </div>
                   </div>
 
                   <div class="diagnostics-list">
                     <div class="diag-item">
                       <div class="diag-left">
-                        <span class="diag-dot online"></span>
+                        <span
+                          class="diag-dot"
+                          [class.online]="dataService.backendReachable() === true && !dataService.dashboardError()"
+                          [class.offline]="dataService.backendReachable() === false || !!dataService.dashboardError()"
+                          [class.pending]="dataService.backendReachable() === null"
+                        ></span>
                         <div>
-                          <strong>Kashier Payment Gateway</strong>
-                          <small>Live HMAC SHA-256 Verification Active</small>
+                          <strong>{{ langService.isArabic() ? 'خادم API وقاعدة بيانات MongoDB' : 'Backend API & MongoDB Cluster' }}</strong>
+                          <small>
+                            @if (dataService.backendReachable() === true && !dataService.dashboardError()) {
+                              {{ langService.isArabic() ? 'متصل بواجهة Vercel API وقاعدة البيانات' : 'Connected to Vercel API & MongoDB' }}
+                            } @else if (dataService.backendReachable() === false || dataService.dashboardError()) {
+                              {{ dataService.dashboardError() || (langService.isArabic() ? 'تعذر الوصول إلى الخادم' : 'Unable to reach backend API') }}
+                            } @else {
+                              {{ langService.isArabic() ? 'جارِ التحقق من الاتصال...' : 'Checking API reachability...' }}
+                            }
+                          </small>
                         </div>
                       </div>
-                      <span class="status-badge active">ONLINE (100%)</span>
+                      <span
+                        class="status-badge"
+                        [class.active]="dataService.backendReachable() === true && !dataService.dashboardError()"
+                        [class.expired]="dataService.backendReachable() === false || !!dataService.dashboardError()"
+                        [class.free]="dataService.backendReachable() === null"
+                      >
+                        @if (dataService.backendReachable() === true && !dataService.dashboardError()) {
+                          {{ langService.isArabic() ? 'متصل' : 'CONNECTED' }}
+                        } @else if (dataService.backendReachable() === false || dataService.dashboardError()) {
+                          {{ langService.isArabic() ? 'غير متصل' : 'UNREACHABLE' }}
+                        } @else {
+                          {{ langService.isArabic() ? 'فحص...' : 'CHECKING' }}
+                        }
+                      </span>
                     </div>
 
                     <div class="diag-item">
                       <div class="diag-left">
-                        <span class="diag-dot online"></span>
+                        <span
+                          class="diag-dot"
+                          [class.online]="dataService.aiKillSwitch().enabled"
+                          [class.offline]="!dataService.aiKillSwitch().enabled"
+                        ></span>
                         <div>
-                          <strong>Gemini AI Food Vision API</strong>
-                          <small>Real-time Macronutrient Estimation</small>
+                          <strong>{{ langService.isArabic() ? 'محرك Gemini AI وتحليل الوجبات' : 'Gemini AI Vision & Plan Engine' }}</strong>
+                          <small>
+                            @if (dataService.aiKillSwitch().enabled) {
+                              {{ langService.isArabic() ? 'توليد الخطط وتحليل الوجبات يعمل بشكل مباشر' : 'Live meal analysis & AI plan generation active' }}
+                            } @else if (dataService.aiKillSwitch().envHardKilled) {
+                              {{ langService.isArabic() ? 'موقوف إجبارياً عبر AI_KILL_SWITCH=true في بيئة Vercel' : 'Hard-disabled via AI_KILL_SWITCH=true on Vercel' }}
+                            } @else {
+                              {{ langService.isArabic() ? 'تم إيقاف طلبات الذكاء الاصطناعي عبر زر الطوارئ' : 'All AI endpoints paused via Emergency Kill Switch' }}
+                            }
+                          </small>
                         </div>
                       </div>
-                      <span class="status-badge active">ONLINE (100%)</span>
+                      <span
+                        class="status-badge"
+                        [class.active]="dataService.aiKillSwitch().enabled"
+                        [class.expired]="!dataService.aiKillSwitch().enabled"
+                      >
+                        {{ dataService.aiKillSwitch().enabled
+                          ? (langService.isArabic() ? 'نشط' : 'ENABLED')
+                          : (langService.isArabic() ? 'متوقف (زر الطوارئ)' : 'DISABLED (KILL SWITCH)') }}
+                      </span>
                     </div>
 
                     <div class="diag-item">
                       <div class="diag-left">
-                        <span class="diag-dot online"></span>
+                        <span
+                          class="diag-dot"
+                          [class.online]="dataService.backendReachable() === true"
+                          [class.offline]="dataService.backendReachable() === false"
+                          [class.pending]="dataService.backendReachable() === null"
+                        ></span>
                         <div>
-                          <strong>Database Connection</strong>
-                          <small>MongoDB Cluster Active • Latency 24ms</small>
+                          <strong>{{ langService.isArabic() ? 'بوابة الدفع Kashier' : 'Kashier Payment Gateway' }}</strong>
+                          <small>{{ langService.isArabic() ? 'التحقق عبر توقيع HMAC SHA-256 للويب هوك' : 'HMAC SHA-256 Webhook Verification Configured' }}</small>
                         </div>
                       </div>
-                      <span class="status-badge active">OPTIMAL</span>
+                      <span
+                        class="status-badge"
+                        [class.active]="dataService.backendReachable() === true"
+                        [class.expired]="dataService.backendReachable() === false"
+                        [class.free]="dataService.backendReachable() === null"
+                      >
+                        {{ dataService.backendReachable() === false
+                          ? (langService.isArabic() ? 'غير متصل' : 'UNREACHABLE')
+                          : (langService.isArabic() ? 'مُعدّ' : 'CONFIGURED') }}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1611,15 +1956,15 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
 
           <!-- ================= TAB: USERS & TRANSFORMATIONS ================= -->
           @if (activeTab() === 'transformations') {
-            <section class="tab-content animate-fade">
-              <div class="panel-card">
+            <section class="tab-pane animate-fade-in">
+              <div class="card glass-panel">
                 <div class="panel-header" style="flex-wrap: wrap; gap: 1rem;">
                   <div>
-                    <h3>
+                    <h3 class="panel-title">
                       <i class="fa-solid fa-images text-mint"></i>
                       {{ langService.isArabic() ? 'المستخدمون وصور التحول (مراجعة يدوية)' : 'Users & Transformations (Manual Review)' }}
                     </h3>
-                    <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem;">
+                    <p class="panel-sub">
                       {{ langService.isArabic()
                           ? 'استعراض جميع المستخدمين المسجلين وصور التحول الخاصة بهم من قاعدة البيانات مباشرة.'
                           : 'Inspect registered users and their chronological Before / Progress / After photos directly from MongoDB.' }}
@@ -1659,7 +2004,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   </div>
                 } @else {
                   <div class="table-responsive">
-                    <table class="data-table">
+                    <table class="dash-table">
                       <thead>
                         <tr>
                           <th>{{ langService.isArabic() ? 'المستخدم' : 'User' }}</th>
@@ -1683,18 +2028,18 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             </td>
                             <td>
                               <span class="status-badge" [class.active]="u.accountStatus === 'active'" [class.banned]="u.accountStatus !== 'active'">
-                                {{ u.accountStatus }}
+                                {{ formatStatusLabel(u.accountStatus) }}
                               </span>
                               <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">
                                 {{ u.registeredAt ? (u.registeredAt | date:'mediumDate') : '—' }}
                               </div>
                             </td>
                             <td>
-                              <div style="font-weight: 600; color: #f8fafc;">{{ u.subscription.plan || 'none' }}</div>
-                              <div style="font-size: 0.75rem; color: #14b8a6;">{{ u.subscription.status }}</div>
+                              <div style="font-weight: 600; color: #f8fafc;">{{ formatPlanLabel(u.subscription.plan) }}</div>
+                              <div style="font-size: 0.75rem; color: #14b8a6;">{{ formatStatusLabel(u.subscription.status) }}</div>
                               @if (u.subscription.expiresAt) {
                                 <div style="font-size: 0.72rem; color: #94a3b8;">
-                                  Exp: {{ u.subscription.expiresAt | date:'mediumDate' }}
+                                  {{ langService.isArabic() ? 'ينتهي:' : 'Exp:' }} {{ u.subscription.expiresAt | date:'mediumDate' }}
                                 </div>
                               }
                             </td>
@@ -1743,7 +2088,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                     <span style="font-size: 0.85rem; color: #94a3b8;">
                       {{ langService.isArabic() ? 'صفحة' : 'Page' }}
                       {{ dataService.transformationUsersPage() }} / {{ dataService.transformationUsersTotalPages() }}
-                      ({{ dataService.transformationUsersTotal() }})
+                      ({{ dataService.transformationUsersMatchTotal() }})
                     </span>
                     <button
                       class="btn-secondary"
@@ -1813,7 +2158,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                                 [class.active]="trPhotoTypeFilter() === t"
                                 (click)="trPhotoTypeFilter.set(t)"
                               >
-                                {{ t | uppercase }}
+                                {{ formatPhotoTypeLabel(t) }}
                               </button>
                             }
                           </div>
@@ -1852,8 +2197,8 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                                 <div class="tr-photo-img-wrap">
                                   <img [src]="photo.imageUrl" [alt]="photo.imageName" loading="lazy" />
                                   <span class="tr-type-badge" [class.before]="photo.photoType === 'before'" [class.after]="photo.photoType === 'after'">
-                                    {{ photo.photoType | uppercase }}
-                                    @if (photo.isInitialBefore) { • INITIAL }
+                                    {{ formatPhotoTypeLabel(photo.photoType) }}
+                                    @if (photo.isInitialBefore) { • {{ langService.isArabic() ? 'أولية' : 'INITIAL' }} }
                                   </span>
                                 </div>
                                 <div class="tr-photo-meta">
@@ -1922,31 +2267,9 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         direction: rtl;
       }
 
-      /* Ambient Glow Orbs */
-      .glow-orb {
-        position: fixed;
-        border-radius: 50%;
-        filter: blur(150px);
-        pointer-events: none;
-        z-index: 0;
-        opacity: 0.15;
-      }
-
-      .orb-red {
-        width: 600px;
-        height: 600px;
-        background: var(--accent-red, #14b8a6);
-        top: -150px;
-        right: 10%;
-      }
-
-      .orb-purple {
-        width: 500px;
-        height: 500px;
-        background: #8338ec;
-        bottom: 5%;
-        left: 20%;
-      }
+      .glow-orb { position: fixed; border-radius: 50%; filter: blur(150px); pointer-events: none; z-index: 0; opacity: .15; }
+      .orb-red { width: 600px; height: 600px; background: var(--accent-red, #14b8a6); top: -150px; right: 10%; }
+      .orb-purple { width: 500px; height: 500px; background: #8338ec; bottom: 5%; left: 20%; }
 
       /* Toast Notification */
       .dashboard-toast {
@@ -1972,6 +2295,11 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         color: #4ade80;
         font-size: 1.15rem;
       }
+
+      .dashboard-toast.toast-error { border-color: #ef4444; }
+      .dashboard-toast.toast-error i { color: #f87171; }
+      .dashboard-toast.toast-warning { border-color: #f59e0b; }
+      .dashboard-toast.toast-warning i { color: #fbbf24; }
 
       /* ================= SIDEBAR STYLES ================= */
       .dashboard-sidebar {
@@ -2071,12 +2399,26 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         gap: 0.5rem;
       }
 
+      .system-status-chip.offline {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.35);
+      }
+
+      .system-status-chip.offline .status-txt {
+        color: #fca5a5;
+      }
+
       .status-pulse {
         width: 7px;
         height: 7px;
         background: #22c55e;
         border-radius: 50%;
         box-shadow: 0 0 8px #22c55e;
+      }
+
+      .status-pulse.offline {
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
       }
 
       .status-txt {
@@ -2883,6 +3225,12 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         color: #06d6a0;
       }
 
+      .gateway-pill.promo {
+        background: rgba(212, 168, 67, 0.15);
+        border: 1px solid rgba(212, 168, 67, 0.4);
+        color: #facc15;
+      }
+
       .status-badge {
         font-size: 0.72rem;
         font-weight: 700;
@@ -2898,9 +3246,10 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         color: #4ade80;
       }
 
-      .status-badge.expired {
+      .status-badge.expired,
+      .status-badge.banned {
         background: rgba(239, 68, 68, 0.15);
-        border: 1px solid rgba(239, 68, 68, 0.3);
+        border: 1px solid rgba(239, 68, 68, 0.35);
         color: #f87171;
       }
 
@@ -3323,6 +3672,143 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         background: #a855f7;
       }
 
+      .progress-fill.blue-fill {
+        background: #3b82f6;
+      }
+
+      .referral-progress-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+
+      .promo-audit-section {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .promo-audit-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #e2e8f0;
+        margin: 0 0 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .promo-audit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .promo-audit-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.6rem 0.8rem;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 0.8rem;
+        flex-wrap: wrap;
+      }
+
+      .audit-actor {
+        color: #ffffff;
+        font-weight: 600;
+        margin-inline-start: 0.45rem;
+      }
+
+      .audit-details {
+        color: rgba(255, 255, 255, 0.65);
+        margin-inline-start: 0.35rem;
+      }
+
+      .env-hard-kill-banner {
+        margin-top: 0.75rem;
+        padding: 0.9rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #fecaca;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        font-size: 0.84rem;
+        line-height: 1.55;
+      }
+
+      .env-hard-kill-banner i {
+        color: #f87171;
+        margin-top: 0.15rem;
+        font-size: 1rem;
+      }
+
+      .env-hard-kill-banner strong {
+        display: block;
+        color: #ffffff;
+        margin-bottom: 0.2rem;
+      }
+
+      .env-hard-kill-banner p {
+        margin: 0;
+        color: #fecaca;
+      }
+
+      .security-notice-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        padding: 1rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(20, 184, 166, 0.08);
+        border: 1px solid rgba(20, 184, 166, 0.28);
+        margin-bottom: 1.25rem;
+        font-size: 0.84rem;
+        line-height: 1.6;
+      }
+
+      .security-notice-box i {
+        color: #2dd4bf;
+        margin-top: 0.2rem;
+      }
+
+      .security-notice-box strong {
+        display: block;
+        color: #ffffff;
+        margin-bottom: 0.25rem;
+      }
+
+      .security-notice-box p {
+        margin: 0;
+        color: #cbd5e1;
+      }
+
+      .session-revoke-box {
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .revoke-sessions-btn {
+        background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35) !important;
+        width: 100%;
+      }
+
+      .diag-dot.offline {
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
+      }
+
+      .diag-dot.pending {
+        background: #facc15;
+        box-shadow: 0 0 8px #facc15;
+      }
+
       /* ================= REFERRALS TAB ================= */
       .concept-card {
         display: flex;
@@ -3626,10 +4112,6 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
         .promo-grid-2 {
           grid-template-columns: 1fr;
         }
-
-        .form-row-inputs {
-          grid-template-columns: 1fr 1fr;
-        }
       }
 
       @media (max-width: 860px) {
@@ -3641,7 +4123,8 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
           transform: translateX(100%);
         }
 
-        .dashboard-sidebar.open {
+        .dashboard-sidebar.open,
+        .dashboard-root.rtl .dashboard-sidebar.open {
           transform: translateX(0);
         }
 
@@ -3676,10 +4159,6 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
 
         .topbar-search {
           display: none;
-        }
-
-        .form-row-inputs {
-          grid-template-columns: 1fr;
         }
       }
 
@@ -3928,23 +4407,35 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
     `,
   ],
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   authService = inject(AdminAuthService);
   dataService = inject(AdminDataService);
   langService = inject(LanguageService);
   router = inject(Router);
   route = inject(ActivatedRoute);
 
+  readonly Math = Math;
   activeTab = signal<DashboardTab>('overview');
   isMobileSidebarOpen = signal<boolean>(false);
   isRefreshing = signal<boolean>(false);
   toastMessage = signal<string | null>(null);
+  toastType = signal<'success' | 'error' | 'warning'>('success');
+  revokeSessionsWarning = signal<boolean>(false);
 
-  // Filters & State
-  searchQuery = '';
-  userSearch = '';
+  // Filters & Search State (all reactive signals)
+  globalSearch = signal<string>('');
+  userSearch = signal<string>('');
   userFilterStatus = signal<'all' | 'active' | 'gold_streak' | 'banned'>('all');
-  subGatewayFilter = signal<'all' | 'Kashier'>('all');
+  subGatewayFilter = signal<'all' | 'Kashier' | 'Promo'>('all');
+
+  // Per-item in-flight guards to prevent double-click races
+  banningUserIds = signal<Set<string>>(new Set());
+  togglingPromoIds = signal<Set<string>>(new Set());
+  deletingPromoIds = signal<Set<string>>(new Set());
+  revokingSessions = signal<boolean>(false);
+
+  // Dynamic date helpers (never hardcode stale expiry dates)
+  readonly todayIsoDate = this.formatLocalDateIso(new Date());
 
   // Promo code creation & management state
   promoSaving = signal<boolean>(false);
@@ -3955,7 +4446,7 @@ export class DashboardComponent implements OnInit {
   newPromoRewardType: PromoRewardType = 'free';
   newPromoDiscountValue = 25;
   newDiscountMaxUses = 100;
-  newDiscountExpiry = '2026-12-31';
+  newDiscountExpiry = this.getDefaultExpiryDate(30);
 
   // Edit promo modal state
   editingPromo = signal<DiscountCodeItem | null>(null);
@@ -3973,9 +4464,7 @@ export class DashboardComponent implements OnInit {
   historyRedemptions = signal<PromoRedemptionItem[]>([]);
   historyAuditLog = signal<PromoAuditLogItem[]>([]);
 
-  // Password change form
-  newAdminPass = '';
-  confirmAdminPass = '';
+  // Emergency AI Kill Switch reason
   aiKillSwitchReason = '';
 
   // Users & Transformations Admin Review state
@@ -3986,6 +4475,81 @@ export class DashboardComponent implements OnInit {
   trPlanFilter = signal<string>('');
   trSortNewestFirst = signal<boolean>(false);
   lightboxPhoto = signal<AdminTransformationPhoto | null>(null);
+
+  private trRequestSeq = 0;
+  private redemptionHistoryReqSeq = 0;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private formatLocalDateIso(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private getDefaultExpiryDate(daysFromNow: number): string {
+    const d = new Date();
+    d.setDate(d.getDate() + daysFromNow);
+    return this.formatLocalDateIso(d);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.lightboxPhoto()) {
+      this.lightboxPhoto.set(null);
+      return;
+    }
+    if (this.selectedTrUser() || this.trDetailLoading()) {
+      this.closeUserTransformationDetail();
+      return;
+    }
+    if (this.editingPromo()) {
+      this.closeEditPromo();
+      return;
+    }
+    if (this.historyPromo()) {
+      this.closeRedemptionHistory();
+    }
+  }
+
+  ngOnInit(): void {
+    // Load 100% live MongoDB data immediately on dashboard open
+    void Promise.all([
+      this.dataService.fetchDashboardSummary(),
+      this.dataService.fetchPromoCodes(),
+      this.dataService.fetchUsersTransformations(1, this.trSearchQuery),
+      this.dataService.fetchFeatureFlags(),
+    ]);
+
+    // Read :tab route param if specified
+    this.route.params.subscribe((params) => {
+      if (params['tab']) {
+        const tab = params['tab'] as DashboardTab;
+        if (
+          [
+            'overview',
+            'users',
+            'transformations',
+            'subscriptions',
+            'preregister',
+            'discounts',
+            'referrals',
+            'analytics',
+            'settings',
+          ].includes(tab)
+        ) {
+          this.activeTab.set(tab);
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+  }
 
   availableTrPlans = computed(() => {
     const photos = this.selectedTrUser()?.transformations || [];
@@ -4031,48 +4595,91 @@ export class DashboardComponent implements OnInit {
   }
 
   async openUserTransformationDetail(u: AdminTransformationUserRow): Promise<void> {
+    const reqId = ++this.trRequestSeq;
     this.trDetailLoading.set(true);
     this.selectedTrUser.set(null);
     this.trPhotoTypeFilter.set('all');
     this.trPlanFilter.set('');
     this.trSortNewestFirst.set(false);
     const res = await this.dataService.fetchUserTransformationGallery(u.userId);
+    // Ignore stale response if another user was opened or modal was closed
+    if (reqId !== this.trRequestSeq) {
+      return;
+    }
     this.trDetailLoading.set(false);
     if (res.success && res.data) {
       this.selectedTrUser.set(res.data);
     } else {
-      this.showToast(res.message || 'Could not load user transformation gallery.');
+      this.showToast(
+        res.message ||
+          (this.langService.isArabic()
+            ? 'تعذر تحميل معرض صور التحول لهذا المستخدم.'
+            : 'Could not load user transformation gallery.'),
+        'error'
+      );
     }
   }
 
   closeUserTransformationDetail(): void {
+    ++this.trRequestSeq;
+    this.trDetailLoading.set(false);
     this.selectedTrUser.set(null);
     this.lightboxPhoto.set(null);
   }
 
-  ngOnInit(): void {
-    // Load 100% live MongoDB data immediately on dashboard open
-    void Promise.all([
-      this.dataService.fetchDashboardSummary(),
-      this.dataService.fetchPromoCodes(),
-      this.dataService.fetchUsersTransformations(1, this.trSearchQuery),
-      this.dataService.fetchFeatureFlags(),
-    ]);
-
-    // Check route param if tab is specified
-    this.route.params.subscribe((params) => {
-      if (params['tab']) {
-        const tab = params['tab'] as DashboardTab;
-        if (['overview', 'users', 'transformations', 'subscriptions', 'preregister', 'discounts', 'referrals', 'analytics', 'settings'].includes(tab)) {
-          this.activeTab.set(tab);
-        }
-      }
-    });
+  selectTab(tab: DashboardTab, preserveSearch = false): void {
+    const prevTab = this.activeTab();
+    this.activeTab.set(tab);
+    if (!preserveSearch && prevTab !== tab) {
+      this.globalSearch.set('');
+      this.userSearch.set('');
+    }
+    this.closeMobileSidebar();
+    void this.router.navigate(['/admin/dashboard', tab], { replaceUrl: true });
   }
 
-  selectTab(tab: DashboardTab): void {
-    this.activeTab.set(tab);
-    this.closeMobileSidebar();
+  onGlobalSearchChange(val: string): void {
+    this.globalSearch.set(val);
+    const tab = this.activeTab();
+    if (tab === 'users') {
+      this.userSearch.set(val);
+    } else if (tab === 'transformations') {
+      this.trSearchQuery = val;
+    }
+  }
+
+  onGlobalSearchEnter(): void {
+    const q = this.globalSearch().trim();
+    const tab = this.activeTab();
+    if (tab === 'transformations') {
+      this.trSearchQuery = q;
+      this.searchTransformationUsers();
+      return;
+    }
+    if (q && (tab === 'overview' || tab === 'analytics' || tab === 'settings')) {
+      this.userSearch.set(q);
+      this.selectTab('users', true);
+    }
+  }
+
+  getGlobalSearchPlaceholder(): string {
+    const isAr = this.langService.isArabic();
+    switch (this.activeTab()) {
+      case 'users':
+        return isAr ? 'تصفية المستخدمين...' : 'Filter users...';
+      case 'transformations':
+        return isAr ? 'بحث التحولات (Enter)...' : 'Search transformations (Enter)...';
+      case 'subscriptions':
+        return isAr ? 'تصفية الاشتراكات...' : 'Filter subscriptions...';
+      case 'preregister':
+        return isAr ? 'تصفية المسجلين...' : 'Filter pre-registers...';
+      case 'discounts':
+        return isAr ? 'تصفية أكواد الخصم...' : 'Filter promo codes...';
+      case 'referrals':
+        return isAr ? 'تصفية المحيلين...' : 'Filter referrers...';
+      default:
+        return isAr ? 'بحث المستخدمين (Enter)...' : 'Search users (Enter)...';
+    }
   }
 
   toggleMobileSidebar(): void {
@@ -4099,6 +4706,119 @@ export class DashboardComponent implements OnInit {
     return this.langService.isArabic() ? current.ar : current.en;
   }
 
+  formatStatusLabel(status: string): string {
+    const s = String(status || '').toLowerCase();
+    if (!this.langService.isArabic()) {
+      return status || '—';
+    }
+    const map: Record<string, string> = {
+      active: 'نشط',
+      expired: 'منتهي',
+      free: 'مجاني',
+      banned: 'محظور',
+      suspended: 'موقوف',
+      refunded: 'مسترد',
+      none: 'لا يوجد',
+    };
+    return map[s] || status;
+  }
+
+  formatPlanLabel(plan: string): string {
+    const p = String(plan || '').trim().toLowerCase();
+    const isAr = this.langService.isArabic();
+    if (!p || p === 'none' || p === 'free') {
+      return isAr ? 'مجاني' : 'Free';
+    }
+    return plan;
+  }
+
+  promoDurationOptions(
+    rewardType: PromoRewardType
+  ): Array<{ value: PromoDurationType; en: string; ar: string }> {
+    if (rewardType === 'free') {
+      return [
+        { value: '7_days', en: '7 Days', ar: '7 أيام' },
+        { value: '14_days', en: '14 Days', ar: '14 يوماً' },
+        { value: '1_month', en: '1 Month (30 Days)', ar: 'شهر واحد (30 يوماً)' },
+        { value: '3_months', en: '3 Months (90 Days)', ar: '3 شهور (90 يوماً)' },
+        { value: '6_months', en: '6 Months (180 Days)', ar: '6 شهور (180 يوماً)' },
+        { value: '12_months', en: '12 Months (365 Days)', ar: 'سنة كاملة (365 يوماً)' },
+        { value: 'custom', en: 'Custom Days', ar: 'مدة مخصصة بالأيام' },
+      ];
+    }
+    return [
+      { value: 'all_cycles', en: 'All Billing Cycles', ar: 'كل دورات الفوترة' },
+      { value: '1_month', en: '1 Month Cycle Only', ar: 'دورة شهر واحد فقط' },
+      { value: '3_months', en: '3 Months Cycle Only', ar: 'دورة 3 شهور فقط' },
+      { value: '6_months', en: '6 Months Cycle Only', ar: 'دورة 6 شهور فقط' },
+      { value: '12_months', en: '12 Months Cycle Only', ar: 'دورة 12 شهراً فقط' },
+    ];
+  }
+
+  promoScopeLabel(code: DiscountCodeItem): string {
+    const isAr = this.langService.isArabic();
+    switch (code.durationType) {
+      case 'all_cycles':
+        return isAr ? 'كل الدورات' : 'All Cycles';
+      case '1_month':
+        return isAr ? 'شهري' : '1 Month';
+      case '3_months':
+        return isAr ? '3 شهور' : '3 Months';
+      case '6_months':
+        return isAr ? '6 شهور' : '6 Months';
+      case '12_months':
+        return isAr ? 'سنوي' : '12 Months';
+      default:
+        return code.durationLabel;
+    }
+  }
+
+  onTogglePersonalPromos(include: boolean): void {
+    void this.dataService.fetchPromoCodes({ page: 1, includePersonal: include });
+  }
+
+  loadPromoPage(page: number): void {
+    void this.dataService.fetchPromoCodes({ page });
+  }
+
+  formatPhotoTypeLabel(type: string): string {
+    const t = String(type || '').toLowerCase();
+    if (!this.langService.isArabic()) {
+      return t.toUpperCase();
+    }
+    const map: Record<string, string> = {
+      all: 'الكل',
+      before: 'قبل',
+      progress: 'تقدم',
+      after: 'بعد',
+    };
+    return map[t] || type;
+  }
+
+  getUsagePercent(code: DiscountCodeItem): number {
+    if (!code.maxRedemptions || code.maxRedemptions <= 0) return 0;
+    return Math.min(
+      100,
+      Math.max(0, Math.round((code.redemptionCount / code.maxRedemptions) * 100))
+    );
+  }
+
+  getRemainingQualified(leader: ReferrerLeaderboardItem): number {
+    return Math.max(0, 5 - Number(leader.qualifiedReferred ?? 0));
+  }
+
+  isBanningUser(id: string): boolean {
+    return this.banningUserIds().has(id);
+  }
+
+  isTogglingPromo(id: string): boolean {
+    return this.togglingPromoIds().has(id);
+  }
+
+  isDeletingPromo(id: string): boolean {
+    return this.deletingPromoIds().has(id);
+  }
+
   activeSubscriptionsCount = computed(() => {
     return this.dataService.subscriptions().filter((s) => s.status === 'active').length;
   });
@@ -4109,7 +4829,7 @@ export class DashboardComponent implements OnInit {
 
   filteredUsers = computed(() => {
     let list = this.dataService.users();
-    const q = this.userSearch.trim().toLowerCase();
+    const q = this.userSearch().trim().toLowerCase();
     if (q) {
       list = list.filter(
         (u) =>
@@ -4122,7 +4842,9 @@ export class DashboardComponent implements OnInit {
     if (filter === 'active') {
       list = list.filter((u) => u.subscription.status === 'active');
     } else if (filter === 'gold_streak') {
-      list = list.filter((u) => u.earned50PercentGoldDiscount);
+      list = list.filter(
+        (u) => u.earned50PercentGoldDiscount || Boolean(u.referral50DiscountRedeemed)
+      );
     } else if (filter === 'banned') {
       list = list.filter((u) => u.isBanned);
     }
@@ -4135,20 +4857,114 @@ export class DashboardComponent implements OnInit {
     if (g !== 'all') {
       list = list.filter((s) => s.gateway === g);
     }
+    const q = this.activeTab() === 'subscriptions' ? this.globalSearch().trim().toLowerCase() : '';
+    if (q) {
+      list = list.filter(
+        (s) =>
+          s.orderId.toLowerCase().includes(q) ||
+          s.userName.toLowerCase().includes(q) ||
+          s.userEmail.toLowerCase().includes(q) ||
+          s.planName.toLowerCase().includes(q)
+      );
+    }
     return list;
   });
 
+  filteredPreRegisters = computed(() => {
+    let list = this.dataService.preRegisters();
+    const q = this.activeTab() === 'preregister' ? this.globalSearch().trim().toLowerCase() : '';
+    if (q) {
+      list = list.filter(
+        (item) =>
+          item.email.toLowerCase().includes(q) ||
+          item.referenceId.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  });
+
+  filteredDiscountCodes = computed(() => {
+    let list = this.dataService.discountCodes();
+    const q = this.activeTab() === 'discounts' ? this.globalSearch().trim().toLowerCase() : '';
+    if (q) {
+      list = list.filter(
+        (c) =>
+          c.code.toLowerCase().includes(q) ||
+          c.planType.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  });
+
+  filteredReferrerLeaderboard = computed(() => {
+    let list = this.dataService.referrerLeaderboard();
+    const q = this.activeTab() === 'referrals' ? this.globalSearch().trim().toLowerCase() : '';
+    if (q) {
+      list = list.filter(
+        (r) =>
+          r.name.toLowerCase().includes(q) ||
+          r.email.toLowerCase().includes(q) ||
+          r.referralCode.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  });
+
+  private addToIdSet(sig: typeof this.banningUserIds, id: string): void {
+    sig.update((curr) => {
+      const next = new Set(curr);
+      next.add(id);
+      return next;
+    });
+  }
+
+  private removeFromIdSet(sig: typeof this.banningUserIds, id: string): void {
+    sig.update((curr) => {
+      const next = new Set(curr);
+      next.delete(id);
+      return next;
+    });
+  }
+
   // Actions
   async toggleBan(user: UserItem): Promise<void> {
-    const res = await this.dataService.toggleBanUser(user.id);
-    if (!res.success) {
-      this.showToast(res.message || 'Failed to update ban status.');
+    if (this.isBanningUser(user.id)) return;
+    const isAr = this.langService.isArabic();
+    const targetBanned = !user.isBanned;
+    const confirmMsg = targetBanned
+      ? isAr
+        ? `هل أنت متأكد من حظر المستخدم "${user.name}" (${user.email})؟ سيتم إبطال جلساته النشطة فوراً.`
+        : `Are you sure you want to BAN "${user.name}" (${user.email})? Their active sessions will be revoked immediately.`
+      : isAr
+        ? `هل أنت متأكد من إلغاء حظر المستخدم "${user.name}" (${user.email})؟`
+        : `Are you sure you want to UNBAN "${user.name}" (${user.email})?`;
+
+    if (!window.confirm(confirmMsg)) {
       return;
     }
-    const msg = res.isBanned
-      ? (this.langService.isArabic() ? `تم حظر ${user.name}` : `Banned ${user.name}`)
-      : (this.langService.isArabic() ? `تم إلغاء حظر ${user.name}` : `Unbanned ${user.name}`);
-    this.showToast(msg);
+
+    this.addToIdSet(this.banningUserIds, user.id);
+    try {
+      const res = await this.dataService.toggleBanUser(user.id, targetBanned);
+      if (!res.success) {
+        this.showToast(
+          res.message ||
+            (isAr ? 'فشل تحديث حالة الحظر.' : 'Failed to update ban status.'),
+          'error'
+        );
+        return;
+      }
+      const msg = res.isBanned
+        ? isAr
+          ? `تم حظر ${user.name}`
+          : `Banned ${user.name}`
+        : isAr
+          ? `تم إلغاء حظر ${user.name}`
+          : `Unbanned ${user.name}`;
+      this.showToast(msg);
+    } finally {
+      this.removeFromIdSet(this.banningUserIds, user.id);
+    }
   }
 
   generateRandomCode(): void {
@@ -4156,14 +4972,169 @@ export class DashboardComponent implements OnInit {
       this.newPromoPlanType === 'silver'
         ? 'SILVER'
         : this.newPromoPlanType === 'gold'
-        ? 'GOLD'
-        : 'GETFIT';
+          ? 'GOLD'
+          : 'GETFIT';
     const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
     this.newDiscountCode = `${prefix}-${rand}`;
   }
 
+  onNewRewardTypeChange(nextType: PromoRewardType): void {
+    const prevType = this.newPromoRewardType;
+    this.newPromoRewardType = nextType;
+    if (nextType === 'free') {
+      this.newPromoDiscountValue = 100;
+      if (this.newPromoDurationType === 'all_cycles') {
+        this.newPromoDurationType = '1_month';
+      }
+    } else {
+      if (
+        prevType === 'free' ||
+        this.newPromoDurationType === '7_days' ||
+        this.newPromoDurationType === '14_days' ||
+        this.newPromoDurationType === 'custom'
+      ) {
+        this.newPromoDurationType = 'all_cycles';
+      }
+      if (nextType === 'percentage') {
+        const curr = Number(this.newPromoDiscountValue);
+        this.newPromoDiscountValue =
+          Number.isFinite(curr) && curr >= 1 && curr <= 100 ? curr : 25;
+      } else if (nextType === 'fixed') {
+        const curr = Number(this.newPromoDiscountValue);
+        this.newPromoDiscountValue =
+          Number.isFinite(curr) && curr >= 1 && curr <= 50000 ? curr : 100;
+      }
+    }
+  }
+
+  onEditRewardTypeChange(nextType: PromoRewardType): void {
+    const prevType = this.editPromoRewardType;
+    this.editPromoRewardType = nextType;
+    if (nextType === 'free') {
+      this.editPromoDiscountValue = 100;
+      if (this.editPromoDurationType === 'all_cycles') {
+        this.editPromoDurationType = '1_month';
+      }
+    } else {
+      if (
+        prevType === 'free' ||
+        this.editPromoDurationType === '7_days' ||
+        this.editPromoDurationType === '14_days' ||
+        this.editPromoDurationType === 'custom'
+      ) {
+        this.editPromoDurationType = 'all_cycles';
+      }
+      if (nextType === 'percentage') {
+        const curr = Number(this.editPromoDiscountValue);
+        this.editPromoDiscountValue =
+          Number.isFinite(curr) && curr >= 1 && curr <= 100 ? curr : 20;
+      } else if (nextType === 'fixed') {
+        const curr = Number(this.editPromoDiscountValue);
+        this.editPromoDiscountValue =
+          Number.isFinite(curr) && curr >= 1 && curr <= 50000 ? curr : 100;
+      }
+    }
+  }
+
+  private validatePromoForm(input: {
+    durationType: PromoDurationType;
+    customDurationDays: unknown;
+    rewardType: PromoRewardType;
+    discountValue: unknown;
+    maxRedemptions: unknown;
+    minRedemptions?: number;
+    expiresAt: string;
+  }): string | null {
+    const isAr = this.langService.isArabic();
+    const minRedemptions = Math.max(1, input.minRedemptions ?? 1);
+    const maxRedemptions = Number(input.maxRedemptions);
+    if (
+      !Number.isInteger(maxRedemptions) ||
+      maxRedemptions < 1 ||
+      maxRedemptions > 1000000
+    ) {
+      return isAr
+        ? 'الحد الأقصى للاستخدام يجب أن يكون رقماً صحيحاً بين 1 و 1,000,000.'
+        : 'Max redemptions must be a whole number between 1 and 1,000,000.';
+    }
+
+    if (maxRedemptions < minRedemptions) {
+      return isAr
+        ? `الحد الأقصى للاستخدام لا يمكن أن يقل عن عدد الاستخدامات الحالية (${minRedemptions}).`
+        : `Max redemptions cannot be less than current redemption count (${minRedemptions}).`;
+    }
+
+    if (
+      input.rewardType !== 'free' &&
+      (input.durationType === '7_days' ||
+        input.durationType === '14_days' ||
+        input.durationType === 'custom')
+    ) {
+      return isAr
+        ? 'خصومات النسبة والمبلغ الثابت تدعم دورات الفوترة فقط أو كل الدورات.'
+        : 'Percentage and fixed discounts only support billing cycles or All Cycles.';
+    }
+
+    if (input.durationType === 'custom') {
+      const customDays = Number(input.customDurationDays);
+      if (!Number.isInteger(customDays) || customDays < 1 || customDays > 730) {
+        return isAr
+          ? 'عدد الأيام المخصص يجب أن يكون رقماً صحيحاً بين 1 و 730.'
+          : 'Custom duration days must be a whole number between 1 and 730.';
+      }
+    }
+
+    if (input.rewardType === 'percentage') {
+      const pct = Number(input.discountValue);
+      if (!Number.isFinite(pct) || pct < 1 || pct > 100) {
+        return isAr
+          ? 'نسبة الخصم يجب أن تكون بين 1% و 100%.'
+          : 'Percentage discount must be between 1% and 100%.';
+      }
+      if (pct === 100 && input.durationType === 'all_cycles') {
+        return isAr
+          ? 'لا يمكن استخدام خصم 100% مع خيار "كل الدورات". اختر دورة فوترة محددة أو استخدم نوع المكافأة "مجاني".'
+          : '100% percentage discount cannot be combined with All Cycles. Choose a specific billing cycle or use a Free reward.';
+      }
+    } else if (input.rewardType === 'fixed') {
+      const fixedVal = Number(input.discountValue);
+      if (!Number.isFinite(fixedVal) || fixedVal < 1 || fixedVal > 50000) {
+        return isAr
+          ? 'قيمة الخصم الثابت يجب أن تكون بين 1 و 50,000 جنيه.'
+          : 'Fixed discount value must be between 1 and 50,000 EGP.';
+      }
+      if (fixedVal >= 400 && input.durationType === 'all_cycles') {
+        return isAr
+          ? 'الخصم الثابت بقيمة 400 جنيه أو أكثر لا يمكن دمجه مع خيار "كل الدورات" لتجنب تصفير سعر الباقات.'
+          : 'Fixed discount of 400 EGP or more cannot be combined with All Cycles to prevent zeroing out subscription plans.';
+      }
+    }
+
+    if (input.expiresAt && input.expiresAt < this.todayIsoDate) {
+      return isAr
+        ? 'تاريخ الانتهاء لا يمكن أن يكون في الماضي.'
+        : 'Expiration date cannot be in the past.';
+    }
+
+    return null;
+  }
+
   async onCreateDiscountCode(): Promise<void> {
     if (this.promoSaving()) return;
+
+    const validationError = this.validatePromoForm({
+      durationType: this.newPromoDurationType,
+      customDurationDays: this.newPromoCustomDays,
+      rewardType: this.newPromoRewardType,
+      discountValue: this.newPromoDiscountValue,
+      maxRedemptions: this.newDiscountMaxUses,
+      expiresAt: this.newDiscountExpiry,
+    });
+    if (validationError) {
+      this.showToast(validationError, 'error');
+      return;
+    }
+
     this.promoSaving.set(true);
     try {
       const res = await this.dataService.createPromoCode({
@@ -4180,14 +5151,15 @@ export class DashboardComponent implements OnInit {
           this.newPromoRewardType === 'free'
             ? 100
             : Number(this.newPromoDiscountValue),
-        maxRedemptions: Number(this.newDiscountMaxUses) || 100,
+        maxRedemptions: Number(this.newDiscountMaxUses),
         expiresAt: this.newDiscountExpiry || null,
         isActive: true,
       });
 
-      this.showToast(res.message);
+      this.showToast(res.message, res.success ? 'success' : 'error');
       if (res.success) {
         this.newDiscountCode = '';
+        this.newDiscountExpiry = this.getDefaultExpiryDate(30);
       }
     } finally {
       this.promoSaving.set(false);
@@ -4195,21 +5167,48 @@ export class DashboardComponent implements OnInit {
   }
 
   async toggleCode(id: string): Promise<void> {
-    const res = await this.dataService.toggleDiscountCode(id);
-    if (res.success) {
-      this.showToast(
-        this.langService.isArabic()
-          ? 'تم تحديث حالة الكود بنجاح'
-          : 'Promo code status updated'
-      );
-    } else {
-      this.showToast(res.message || 'Failed to update promo code status');
+    if (this.isTogglingPromo(id)) return;
+    this.addToIdSet(this.togglingPromoIds, id);
+    try {
+      const res = await this.dataService.toggleDiscountCode(id);
+      if (res.success) {
+        this.showToast(
+          this.langService.isArabic()
+            ? 'تم تحديث حالة الكود بنجاح'
+            : 'Promo code status updated'
+        );
+      } else {
+        this.showToast(
+          res.message ||
+            (this.langService.isArabic()
+              ? 'فشل تحديث حالة الكود.'
+              : 'Failed to update promo code status.'),
+          'error'
+        );
+      }
+    } finally {
+      this.removeFromIdSet(this.togglingPromoIds, id);
     }
   }
 
-  async deleteCode(id: string): Promise<void> {
-    const res = await this.dataService.deleteDiscountCode(id);
-    this.showToast(res.message);
+  async deleteCode(code: DiscountCodeItem): Promise<void> {
+    if (this.isDeletingPromo(code.id)) return;
+    const isAr = this.langService.isArabic();
+    const confirmMsg = isAr
+      ? `هل أنت متأكد من حذف / تعطيل كود الخصم "${code.code}"؟`
+      : `Are you sure you want to delete / deactivate promo code "${code.code}"?`;
+
+    if (!window.confirm(confirmMsg)) {
+      return;
+    }
+
+    this.addToIdSet(this.deletingPromoIds, code.id);
+    try {
+      const res = await this.dataService.deleteDiscountCode(code.id);
+      this.showToast(res.message, res.success ? 'success' : 'error');
+    } finally {
+      this.removeFromIdSet(this.deletingPromoIds, code.id);
+    }
   }
 
   openEditPromo(code: DiscountCodeItem): void {
@@ -4230,6 +5229,21 @@ export class DashboardComponent implements OnInit {
   async saveEditedPromo(): Promise<void> {
     const target = this.editingPromo();
     if (!target || this.promoSaving()) return;
+
+    const validationError = this.validatePromoForm({
+      durationType: this.editPromoDurationType,
+      customDurationDays: this.editPromoCustomDays,
+      rewardType: this.editPromoRewardType,
+      discountValue: this.editPromoDiscountValue,
+      maxRedemptions: this.editPromoMaxUses,
+      minRedemptions: Math.max(1, target.redemptionCount),
+      expiresAt: this.editPromoExpiry,
+    });
+    if (validationError) {
+      this.showToast(validationError, 'error');
+      return;
+    }
+
     this.promoSaving.set(true);
     try {
       const res = await this.dataService.updatePromoCode(target.id, {
@@ -4247,7 +5261,7 @@ export class DashboardComponent implements OnInit {
         maxRedemptions: Number(this.editPromoMaxUses),
         expiresAt: this.editPromoExpiry || null,
       });
-      this.showToast(res.message);
+      this.showToast(res.message, res.success ? 'success' : 'error');
       if (res.success) {
         this.closeEditPromo();
       }
@@ -4257,97 +5271,185 @@ export class DashboardComponent implements OnInit {
   }
 
   async openRedemptionHistory(code: DiscountCodeItem): Promise<void> {
+    const reqId = ++this.redemptionHistoryReqSeq;
     this.historyPromo.set(code);
     this.historyLoading.set(true);
     this.historyRedemptions.set([]);
     this.historyAuditLog.set([]);
     try {
       const res = await this.dataService.fetchPromoRedemptions(code.id);
+      if (reqId !== this.redemptionHistoryReqSeq) {
+        return;
+      }
       if (res.success) {
         this.historyRedemptions.set(res.redemptions);
         this.historyAuditLog.set(res.auditLog);
       } else {
-        this.showToast(res.message || 'Could not load redemption history');
+        this.showToast(
+          res.message ||
+            (this.langService.isArabic()
+              ? 'تعذر تحميل سجل استخدام الكود.'
+              : 'Could not load redemption history.'),
+          'error'
+        );
       }
     } finally {
-      this.historyLoading.set(false);
+      if (reqId === this.redemptionHistoryReqSeq) {
+        this.historyLoading.set(false);
+      }
     }
   }
 
   closeRedemptionHistory(): void {
+    ++this.redemptionHistoryReqSeq;
+    this.historyLoading.set(false);
     this.historyPromo.set(null);
     this.historyRedemptions.set([]);
     this.historyAuditLog.set([]);
   }
 
   exportPreRegs(): void {
-    this.dataService.exportPreRegistersCsv();
-    this.showToast(this.langService.isArabic() ? 'تم تصدير ملف CSV بنجاح' : 'CSV file exported successfully');
-  }
-
-  copyToClipboard(text: string, label: string = 'Copied to clipboard'): void {
-    navigator.clipboard.writeText(text);
-    this.showToast(label);
-  }
-
-  onChangePassword(): void {
-    if (!this.newAdminPass || this.newAdminPass.length < 8) {
-      this.showToast(this.langService.isArabic() ? 'كلمة المرور يجب أن لا تقل عن 8 أحرف' : 'Password must be at least 8 characters');
-      return;
-    }
-    if (this.newAdminPass !== this.confirmAdminPass) {
-      this.showToast(this.langService.isArabic() ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match');
-      return;
-    }
-    const updated = this.authService.updatePassword(this.newAdminPass);
-    if (updated) {
-      this.showToast(this.langService.isArabic() ? 'تم تحديث كلمة المرور بنجاح!' : 'Master Password updated successfully!');
-    } else {
+    const result = this.dataService.exportPreRegistersCsv();
+    if (result.truncated) {
       this.showToast(
         this.langService.isArabic()
-          ? 'تغيير كلمة مرور الإدارة يتم عبر متغير البيئة ADMIN_PASSWORD_HASH على الخادم فقط.'
-          : 'Admin password rotation must be configured via server ADMIN_PASSWORD_HASH.'
+          ? `تم تصدير آخر ${result.exported} من إجمالي ${result.total} تسجيل فقط (القائمة مقصوصة عند ${result.exported}).`
+          : `Exported latest ${result.exported} of ${result.total} pre-registrations (truncated to loaded rows).`,
+        'warning'
+      );
+      return;
+    }
+    this.showToast(
+      this.langService.isArabic()
+        ? 'تم تصدير ملف CSV بنجاح'
+        : 'CSV file exported successfully'
+    );
+  }
+
+  async copyToClipboard(text: string, label?: string): Promise<void> {
+    const isAr = this.langService.isArabic();
+    const successMsg =
+      label || (isAr ? 'تم النسخ إلى الحافظة' : 'Copied to clipboard');
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
+      await navigator.clipboard.writeText(text);
+      this.showToast(successMsg);
+    } catch {
+      this.showToast(
+        isAr
+          ? 'تعذر النسخ تلقائياً. يرجى النسخ يدوياً.'
+          : 'Could not copy to clipboard. Please copy manually.',
+        'error'
       );
     }
-    this.newAdminPass = '';
-    this.confirmAdminPass = '';
+  }
+
+  async onRevokeAllSessions(): Promise<void> {
+    if (this.revokingSessions()) return;
+    const isAr = this.langService.isArabic();
+    const confirmMsg = isAr
+      ? 'سيؤدي هذا إلى إلغاء جميع جلسات لوحة الإدارة النشطة على كافة الأجهزة وتسجيل خروجك فوراً. هل تريد المتابعة؟'
+      : 'This will revoke ALL active admin sessions across every device and sign you out immediately. Continue?';
+    if (!window.confirm(confirmMsg)) {
+      return;
+    }
+
+    this.revokingSessions.set(true);
+    this.revokeSessionsWarning.set(false);
+    try {
+      const result = await this.authService.logout('/admin/login', {
+        keepSessionOnRemoteFailure: true,
+      });
+      if (!result.revokedRemote) {
+        this.revokeSessionsWarning.set(true);
+        this.showToast(
+          isAr
+            ? 'تعذر إلغاء جلسات الإدارة البعيدة على الخادم. يرجى المحاولة مرة أخرى.'
+            : 'Remote admin sessions were NOT revoked. Please retry.',
+          'error'
+        );
+      }
+    } finally {
+      this.revokingSessions.set(false);
+    }
   }
 
   async onToggleAiKillSwitch(): Promise<void> {
+    if (
+      this.dataService.aiKillSwitchLoading() ||
+      this.dataService.aiKillSwitch().envHardKilled
+    ) {
+      return;
+    }
+
+    const isAr = this.langService.isArabic();
     const currentlyEnabled = this.dataService.aiKillSwitch().enabled;
+    const confirmMsg = currentlyEnabled
+      ? isAr
+        ? 'تحذير: سيؤدي هذا إلى إيقاف جميع طلبات Gemini AI فوراً لكل المستخدمين في التطبيق. هل تريد المتابعة؟'
+        : 'WARNING: This will immediately disable ALL Gemini AI requests for every app user. Continue?'
+      : isAr
+        ? 'هل تريد إعادة تشغيل ميزات الذكاء الاصطناعي لجميع المستخدمين؟'
+        : 'Re-enable AI features for all app users?';
+
+    if (!window.confirm(confirmMsg)) {
+      return;
+    }
+
     const res = await this.dataService.toggleAiKillSwitch(
       !currentlyEnabled,
       this.aiKillSwitchReason
     );
     this.aiKillSwitchReason = '';
-    this.showToast(res.message);
+    this.showToast(res.message, res.success ? 'success' : 'error');
   }
 
   refreshData(): void {
+    if (this.isRefreshing()) return;
     this.isRefreshing.set(true);
+    const currentTrPage = this.dataService.transformationUsersPage();
     void Promise.all([
       this.dataService.fetchDashboardSummary(),
       this.dataService.fetchPromoCodes(),
-      this.dataService.fetchUsersTransformations(1, this.trSearchQuery),
+      this.dataService.fetchUsersTransformations(currentTrPage, this.trSearchQuery),
       this.dataService.fetchFeatureFlags(),
     ]).finally(() => {
       this.isRefreshing.set(false);
-      this.showToast(
-        this.langService.isArabic()
-          ? 'تمت مزامنة وتحديث البيانات الحقيقية'
-          : 'All live MongoDB feeds synced'
-      );
+      if (
+        this.dataService.backendReachable() === false ||
+        this.dataService.dashboardError()
+      ) {
+        this.showToast(
+          this.langService.isArabic()
+            ? 'فشل تحديث البيانات: تعذر الاتصال بالخادم.'
+            : 'Sync failed: unable to reach backend API.',
+          'error'
+        );
+      } else {
+        this.showToast(
+          this.langService.isArabic()
+            ? 'تمت مزامنة وتحديث البيانات الحقيقية'
+            : 'All live MongoDB feeds synced'
+        );
+      }
     });
   }
 
-  showToast(msg: string): void {
+  showToast(msg: string, type: 'success' | 'error' | 'warning' = 'success'): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+    }
+    this.toastType.set(type);
     this.toastMessage.set(msg);
-    setTimeout(() => {
+    this.toastTimer = setTimeout(() => {
       this.toastMessage.set(null);
-    }, 3000);
+      this.toastTimer = null;
+    }, type === 'success' ? 3000 : 5000);
   }
 
   onLogout(): void {
-    this.authService.logout();
+    void this.authService.logout('/');
   }
 }

@@ -230,13 +230,13 @@ export class FeaturesComponent {
       description: 'Ultra-low battery background step counter using device pedometer hardware and native health services for real-time distance and active calorie estimation.',
       descriptionAr: 'عداد خطوات خلفي دقيق وموفر للبطارية يتعامل مباشرة مع حساسات الموبايل لحساب المسافة والسعرات المحروقة بدقة.',
       highlights: [
-        'Zero Battery Drain Background Tracking',
-        'Apple Health & Google Fit Sync',
+        '< 1% Battery Impact Background Tracking',
+        'Android Health Connect & Device Pedometer Sync',
         'Daily Milestones & Streak Counter'
       ],
       highlightsAr: [
-        'تتبع خلفي موفر جداً للبطارية',
-        'مزامنة مع Apple Health و Google Fit',
+        'تتبع خلفي بتأثير أقل من 1% على البطارية',
+        'مزامنة مع Android Health Connect وعداد خطوات الجهاز',
         'حساب الإنجاز اليومي وسلسلة الاستمرارية'
       ]
     },
@@ -267,8 +267,8 @@ export class FeaturesComponent {
       badgeClass: 'badge-gold',
       title: 'AI Photo & Text Calorie Scanner',
       titleAr: 'صوّر وجبتك بالكاميرا أو اكتب مكوناتها نصياً',
-      description: 'Snap a photo of your meal or write its ingredients in plain text. GetFit’s AI vision engine automatically recognizes all food components, calculates total calories, and breaks down protein, carbs, and fats with high precision.',
-      descriptionAr: 'التقط صورة لطبقك بالكاميرا أو اكتب مكونات الوجبة نصياً، وسيقوم الذكاء الاصطناعي فوراً بفك شفرة مكونات الأكل، وحساب إجمالي السعرات الحرارية وتقسيم البروتين والدهون والنشويات بدقة عالية.',
+      description: 'Snap a photo of your meal or write its ingredients in plain text. GetFit’s AI-assisted vision engine recognizes food components, estimates total calories, and breaks down protein, carbs, and fats.',
+      descriptionAr: 'التقط صورة لطبقك بالكاميرا أو اكتب مكونات الوجبة نصياً، وسيقوم محرك الذكاء الاصطناعي بالتعرف على مكونات الأكل وتقدير إجمالي السعرات الحرارية وتقسيم البروتين والدهون والنشويات بمساعدة الذكاء الاصطناعي.',
       highlights: [
         'Instant Photo Food Recognition',
         'Plain Text Meal Description Scanner',

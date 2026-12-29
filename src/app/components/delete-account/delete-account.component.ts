@@ -78,8 +78,8 @@ import { FooterComponent } from '../footer/footer.component';
             <p class="subtitle">
               {{
                 langService.isArabic()
-                  ? 'دليل واضح يشرح كيف تطلب حذف حساب Get Fit AI وبياناتك الشخصية المرتبطة به نهائياً، والفرق بين حذف الحساب وإلغاء تثبيت التطبيق.'
-                  : 'A clear guide explaining how to permanently request the deletion of your Get Fit AI account and associated personal data, and how account deletion differs from logging out or uninstalling the app.'
+                  ? 'دليل واضح يشرح كيف تحذف حساب Get Fit AI وجميع بياناتك الشخصية المرتبطة به نهائياً من داخل التطبيق فوراً أو عبر البريد الإلكتروني الرسمي، والفرق بين حذف الحساب وإلغاء تثبيت التطبيق.'
+                  : 'A clear guide explaining how to permanently delete your Get Fit AI account and all associated personal data immediately in-app or via official support email, and how account deletion differs from logging out or uninstalling.'
               }}
             </p>
           </div>
@@ -90,11 +90,11 @@ import { FooterComponent } from '../footer/footer.component';
             <div class="warning-banner" role="alert">
               <i class="fa-solid fa-triangle-exclamation"></i>
               <div>
-                <strong>Permanent Action — May Not Be Recoverable</strong>
+                <strong>Permanent Action — Cannot Be Undone</strong>
                 <p>
-                  Deleting your account is permanent. Once your deletion request
-                  is processed and completed, your account and permanently
-                  removed data may not be recoverable.
+                  Deleting your account is permanent and irreversible. Once
+                  completed, your account and all associated data cannot be
+                  recovered.
                 </p>
               </div>
             </div>
@@ -123,7 +123,7 @@ import { FooterComponent } from '../footer/footer.component';
                   </div>
                   <p>
                     Does <strong>not</strong> delete your account or server-side
-                    data. If you reinstall and sign in again, your account may
+                    data. If you reinstall and sign in again, your account will
                     still exist.
                   </p>
                 </div>
@@ -133,9 +133,9 @@ import { FooterComponent } from '../footer/footer.component';
                     Permanent Account Deletion
                   </div>
                   <p>
-                    Requests permanent removal or anonymization of your account
-                    and associated personal data from our systems, subject to
-                    any required legal retention.
+                    Permanently deletes your account, fitness logs, payment
+                    history, personal promo codes, and uploaded Cloudinary
+                    photos from our systems.
                   </p>
                 </div>
               </div>
@@ -148,19 +148,21 @@ import { FooterComponent } from '../footer/footer.component';
                 2. How to Delete Your Get Fit AI Account
               </h2>
               <p>
-                You can request permanent deletion of your account using either
-                of the options below:
+                You can permanently delete your account using either of the two
+                official methods below:
               </p>
 
               <div class="steps-list">
                 <div class="step-item">
                   <div class="step-number">1</div>
                   <div class="step-body">
-                    <h3>Check Your App Settings (If Available)</h3>
+                    <h3>Option 1: Delete Immediately Inside the App (Recommended)</h3>
                     <p>
-                      Open the Get Fit AI mobile app and check your account
-                      settings for an account deletion option, if provided in
-                      your installed version.
+                      Open the <strong>Get Fit AI</strong> mobile app, sign in,
+                      and go to
+                      <strong>Profile &rarr; Privacy &amp; Account &rarr; Delete Account Permanently</strong>.
+                      Confirm deletion to permanently remove your account and
+                      all associated data immediately and sign out your session.
                     </p>
                   </div>
                 </div>
@@ -168,18 +170,17 @@ import { FooterComponent } from '../footer/footer.component';
                 <div class="step-item">
                   <div class="step-number">2</div>
                   <div class="step-body">
-                    <h3>Submit a Request by Official Support Email</h3>
+                    <h3>Option 2: Request Deletion by Official Support Email</h3>
                     <p>
-                      If you cannot access your account or do not see an in-app
-                      deletion option in your version of the app, email our
-                      official support team at
+                      If you no longer have access to the app, send an email
+                      from your registered account email address to
                       <a
                         class="inline-link"
-                        href="mailto:support&#64;getfit-app.com?subject=Account%20%26%20Data%20Deletion%20Request"
-                        >support&#64;getfit-app.com</a
+                        href="mailto:getfit0026&#64;gmail.com?subject=Delete%20My%20Get%20Fit%20AI%20Account"
+                        >getfit0026&#64;gmail.com</a
                       >
                       with the subject line
-                      <em>"Account &amp; Data Deletion Request"</em>.
+                      <em>"Delete My Get Fit AI Account"</em>.
                     </p>
                   </div>
                 </div>
@@ -187,12 +188,11 @@ import { FooterComponent } from '../footer/footer.component';
                 <div class="step-item">
                   <div class="step-number">3</div>
                   <div class="step-body">
-                    <h3>Verify Account Ownership</h3>
+                    <h3>Optional: Remove Connected Social Login</h3>
                     <p>
-                      Include the information needed to identify your account
-                      and confirm ownership (see Section 5 below). We will
-                      review your request and confirm once processing is
-                      underway or completed.
+                      If you connected Facebook Login, you can also revoke app
+                      access at any time via
+                      <strong>Facebook Settings &rarr; Apps and Websites &rarr; Get Fit &rarr; Remove</strong>.
                     </p>
                   </div>
                 </div>
@@ -201,7 +201,7 @@ import { FooterComponent } from '../footer/footer.component';
               <div class="cta-row">
                 <a
                   class="btn-primary email-cta"
-                  href="mailto:support&#64;getfit-app.com?subject=Account%20%26%20Data%20Deletion%20Request"
+                  href="mailto:getfit0026&#64;gmail.com?subject=Delete%20My%20Get%20Fit%20AI%20Account"
                 >
                   <i class="fa-solid fa-envelope"></i>
                   Request Deletion via Email
@@ -213,45 +213,54 @@ import { FooterComponent } from '../footer/footer.component';
               </div>
             </section>
 
-            <!-- Section 3: What Data Is Covered -->
+            <!-- Section 3: What Data Is Permanently Deleted -->
             <section class="policy-section">
               <h2>
                 <i class="fa-solid fa-database text-mint"></i>
-                3. Data Covered by Account Deletion
+                3. Data Permanently Deleted
               </h2>
               <p>
-                A permanent account deletion request covers your associated
-                personal data where stored by Get Fit AI, including:
+                Permanent account deletion completely removes all personal data
+                associated with your Get Fit AI account, including:
               </p>
               <ul class="policy-list">
-                <li>Account information and profile details.</li>
-                <li>Workout plans and workout history.</li>
                 <li>
-                  Nutrition plans, meal logs, and calorie tracking history.
+                  Account profile (name, email, login identifiers, authentication
+                  tokens, non-diagnostic health safety screening profile, and
+                  pre-registration records).
                 </li>
-                <li>Weight, body measurements, and progress history.</li>
+                <li>Saved AI workout plans and workout history.</li>
                 <li>
-                  Before &amp; After progress photos and associated uploaded
-                  image files.
+                  AI nutrition plans, daily food logs, barcode scans, and meal
+                  analysis history.
                 </li>
                 <li>
-                  Water intake, steps, activity, and related tracking history.
+                  Daily step history, water intake logs, weight, body
+                  measurements, and body progress entries.
                 </li>
-                <li>User preferences and app-related personal records.</li>
                 <li>
-                  Other personal information stored on our servers or external
-                  storage providers on your behalf.
+                  All uploaded Before, Progress, and After transformation photos
+                  stored in private Cloudinary storage.
+                </li>
+                <li>
+                  Subscription records, payment history, referral records, and
+                  personal promo codes linked to your account.
                 </li>
               </ul>
 
               <div class="info-note">
                 <i class="fa-solid fa-shield-halved text-mint"></i>
                 <p>
-                  <strong>Important note on retention:</strong> Certain limited
-                  records (such as payment transactions, invoices, refund
-                  records, or security/fraud-prevention logs) may be retained or
-                  anonymized only where required to comply with applicable laws,
-                  financial obligations, or dispute resolution.
+                  <strong>Full Deletion &amp; Promo-Log PII Scrubbing:</strong>
+                  Once deleted in-app, your account, database records (including
+                  health safety screening profile, pre-registration entries,
+                  payment history, personal promo codes, and fitness logs), and
+                  all uploaded Cloudinary photos are permanently removed
+                  immediately. In shared promo code redemption logs kept for
+                  aggregate redemption counts, personal identifiers are
+                  immediately scrubbed (<code>userName: "[deleted]"</code> and
+                  email/user references cleared). No personal fitness records or
+                  photos are retained after deletion.
                 </p>
               </div>
             </section>
@@ -260,46 +269,43 @@ import { FooterComponent } from '../footer/footer.component';
             <section class="policy-section">
               <h2>
                 <i class="fa-solid fa-clock text-mint"></i>
-                4. Deletion Timeline &amp; Cancellation
+                4. Deletion Timeline (SLA) &amp; Cancellation
               </h2>
               <ul class="policy-list">
                 <li>
-                  <strong>Submission:</strong> Your request is logged when
-                  submitted via our official support email
-                  (<strong>support&#64;getfit-app.com</strong>).
+                  <strong>In-App Deletion (Immediate):</strong> Triggering
+                  <em>Profile &rarr; Privacy &amp; Account &rarr; Delete Account Permanently</em>
+                  permanently deletes your account and data
+                  <strong>immediately</strong> and revokes your session.
                 </li>
                 <li>
-                  <strong>Processing:</strong> Requests are reviewed after we
-                  verify account ownership. Exact processing times depend on the
-                  type of request and verification steps.
+                  <strong>Email Requests (Within 7 Business Days):</strong>
+                  Deletion requests sent to
+                  <strong>getfit0026&#64;gmail.com</strong> are verified for
+                  account ownership and permanently completed
+                  <strong>within 7 business days</strong>.
                 </li>
                 <li>
-                  <strong>Cancellation:</strong> If you change your mind before
-                  deletion is finalized, reply to your request email thread as
-                  soon as possible to ask us to cancel it. Once permanent
-                  deletion is completed, it cannot be undone.
-                </li>
-                <li>
-                  <strong>Retained records:</strong> Where any record must be
-                  kept for legal, security, fraud-prevention, or financial
-                  purposes, it is restricted to those purposes only and not used
-                  for marketing or general product tracking.
+                  <strong>Cancellation:</strong> Email deletion requests can be
+                  cancelled by replying to the same thread before processing
+                  completes. Once permanent deletion completes (immediately
+                  in-app or after email processing), it cannot be undone.
                 </li>
               </ul>
             </section>
 
-            <!-- Section 5: Alternative Request & Ownership Verification -->
+            <!-- Section 5: Ownership Verification -->
             <section class="policy-section">
               <h2>
                 <i class="fa-solid fa-id-card text-mint"></i>
-                5. What to Include for Ownership Verification
+                5. What to Include for Email Verification
               </h2>
               <p>
                 When emailing
                 <a
                   class="inline-link"
-                  href="mailto:support&#64;getfit-app.com?subject=Account%20%26%20Data%20Deletion%20Request"
-                  >support&#64;getfit-app.com</a
+                  href="mailto:getfit0026&#64;gmail.com?subject=Delete%20My%20Get%20Fit%20AI%20Account"
+                  >getfit0026&#64;gmail.com</a
                 >
                 to delete your account, please include:
               </p>
@@ -307,12 +313,12 @@ import { FooterComponent } from '../footer/footer.component';
                 <li>The email address registered with your Get Fit AI account.</li>
                 <li>Your account display name (if applicable).</li>
                 <li>
-                  An optional phone number or subscription/transaction reference
-                  ID to help locate your record if needed.
+                  An optional order or transaction reference ID to help locate
+                  your account if needed.
                 </li>
                 <li>
                   A clear statement confirming that you want your account and
-                  associated personal data permanently deleted.
+                  all associated personal data permanently deleted.
                 </li>
               </ul>
 
@@ -320,7 +326,7 @@ import { FooterComponent } from '../footer/footer.component';
                 <i class="fa-solid fa-lock"></i>
                 <p>
                   <strong>Security Reminder:</strong> Never send your password,
-                  OTP verification codes, or any sensitive authentication
+                  OTP verification codes, or sensitive authentication
                   credentials by email. Get Fit AI support will never ask you
                   for your password.
                 </p>
@@ -330,9 +336,8 @@ import { FooterComponent } from '../footer/footer.component';
             <!-- Footer Link back to Privacy Policy -->
             <div class="policy-footer-note">
               <p>
-                For details about how we handle your data and progress photos
-                (including our policy on Before &amp; After photos), please read
-                our
+                For full details on how we handle your data, Health Connect
+                permissions, and progress photos, please read our
                 <a routerLink="/privacy-policy" class="inline-link"
                   >Privacy Policy</a
                 >.
@@ -346,11 +351,10 @@ import { FooterComponent } from '../footer/footer.component';
             <div class="warning-banner" role="alert">
               <i class="fa-solid fa-triangle-exclamation"></i>
               <div>
-                <strong>إجراء نهائي — قد لا يمكن استعادة البيانات</strong>
+                <strong>إجراء نهائي — لا يمكن التراجع عنه</strong>
                 <p>
-                  حذف حسابك هو إجراء نهائي. بمجرد معالجة طلب الحذف وإتمامه، قد
-                  لا يكون من الممكن استعادة حسابك أو البيانات التي تم حذفها
-                  نهائياً.
+                  حذف حسابك إجراء نهائي لا يمكن عكسه. بمجرد إتمام الحذف لا يمكن
+                  استعادة حسابك أو أي من بياناتك المحذوفة.
                 </p>
               </div>
             </div>
@@ -379,7 +383,7 @@ import { FooterComponent } from '../footer/footer.component';
                   </div>
                   <p>
                     <strong>لا</strong> يحذف حسابك أو بياناتك المحفوظة على
-                    الخادم. إذا أعدت تثبيت التطبيق وسجلت الدخول، فقد يظل حسابك
+                    الخادم. إذا أعدت تثبيت التطبيق وسجلت الدخول فسيظل حسابك
                     موجوداً.
                   </p>
                 </div>
@@ -389,9 +393,8 @@ import { FooterComponent } from '../footer/footer.component';
                     حذف الحساب نهائياً
                   </div>
                   <p>
-                    يطلب إزالة حسابك وبياناتك الشخصية المرتبطة به أو إخفاء هويتها
-                    نهائياً من أنظمتنا، باستثناء أي سجلات يجب الاحتفاظ بها
-                    قانونياً.
+                    يحذف حسابك وسجلاتك الرياضية وسجل المدفوعات وأكواد الخصم
+                    الشخصية وصور التقدم على Cloudinary نهائياً من أنظمتنا.
                   </p>
                 </div>
               </div>
@@ -401,18 +404,25 @@ import { FooterComponent } from '../footer/footer.component';
             <section class="policy-section">
               <h2>
                 <i class="fa-solid fa-list-check text-mint"></i>
-                2. كيفية طلب حذف حساب Get Fit AI
+                2. كيفية حذف حساب Get Fit AI
               </h2>
-              <p>يمكنك طلب حذف حسابك نهائياً من خلال إحدى الطرق التالية:</p>
+              <p>
+                يمكنك حذف حسابك نهائياً من خلال إحدى الطريقتين الرسميتين
+                التاليتين:
+              </p>
 
               <div class="steps-list">
                 <div class="step-item">
                   <div class="step-number">1</div>
                   <div class="step-body">
-                    <h3>التحقق من إعدادات التطبيق (إن وجدت)</h3>
+                    <h3>الخيار الأول: الحذف الفوري من داخل التطبيق (موصى به)</h3>
                     <p>
-                      افتح تطبيق Get Fit AI وراجع إعدادات الحساب للتحقق من وجود
-                      خيار حذف الحساب داخل الإصدار المثبّت لديك.
+                      افتح تطبيق <strong>Get Fit AI</strong> وسجّل الدخول، ثم
+                      انتقل إلى
+                      <strong>الملف الشخصي &larr; الخصوصية والحساب &larr; حذف الحساب نهائياً</strong>
+                      (Profile &rarr; Privacy &amp; Account &rarr; Delete Account Permanently).
+                      عند التأكيد يتم حذف حسابك وجميع بياناتك نهائياً وفوراً
+                      وتسجيل الخروج من الجلسة.
                     </p>
                   </div>
                 </div>
@@ -420,16 +430,17 @@ import { FooterComponent } from '../footer/footer.component';
                 <div class="step-item">
                   <div class="step-number">2</div>
                   <div class="step-body">
-                    <h3>إرسال طلب عبر البريد الإلكتروني الرسمي للدعم</h3>
+                    <h3>الخيار الثاني: طلب الحذف عبر البريد الإلكتروني الرسمي</h3>
                     <p>
-                      إذا لم تتمكن من الوصول إلى حسابك أو لم تجد خيار الحذف داخل
-                      إصدار التطبيق لديك، أرسل رسالة إلى فريق الدعم الرسمي على
+                      إذا لم يعد لديك وصول إلى التطبيق، أرسل رسالة من بريدك
+                      الإلكتروني المسجّل بالحساب إلى
                       <a
                         class="inline-link"
-                        href="mailto:support&#64;getfit-app.com?subject=Account%20%26%20Data%20Deletion%20Request"
-                        >support&#64;getfit-app.com</a
+                        href="mailto:getfit0026&#64;gmail.com?subject=Delete%20My%20Get%20Fit%20AI%20Account"
+                        >getfit0026&#64;gmail.com</a
                       >
-                      بعنوان <em>"طلب حذف الحساب والبيانات"</em>.
+                      بعنوان <em>"Delete My Get Fit AI Account"</em> أو
+                      <em>"طلب حذف الحساب والبيانات"</em>.
                     </p>
                   </div>
                 </div>
@@ -437,11 +448,11 @@ import { FooterComponent } from '../footer/footer.component';
                 <div class="step-item">
                   <div class="step-number">3</div>
                   <div class="step-body">
-                    <h3>التحقق من ملكية الحساب</h3>
+                    <h3>اختياري: إزالة ربط تسجيل الدخول الاجتماعي</h3>
                     <p>
-                      أرفق المعلومات اللازمة لتحديد حسابك وتأكيد ملكيته (انظر
-                      القسم 5 بالأسفل). سنراجع طلبك ونبلغك عند بدء المعالجة أو
-                      إتمامها.
+                      إذا كنت قد ربطت تسجيل الدخول عبر Facebook، يمكنك أيضاً
+                      إزالة التطبيق من خلال
+                      <strong>إعدادات Facebook &larr; التطبيقات ومواقع الويب &larr; Get Fit &larr; إزالة</strong>.
                     </p>
                   </div>
                 </div>
@@ -450,7 +461,7 @@ import { FooterComponent } from '../footer/footer.component';
               <div class="cta-row">
                 <a
                   class="btn-primary email-cta"
-                  href="mailto:support&#64;getfit-app.com?subject=Account%20%26%20Data%20Deletion%20Request"
+                  href="mailto:getfit0026&#64;gmail.com?subject=Delete%20My%20Get%20Fit%20AI%20Account"
                 >
                   <i class="fa-solid fa-envelope"></i>
                   طلب الحذف عبر البريد الإلكتروني
@@ -462,38 +473,53 @@ import { FooterComponent } from '../footer/footer.component';
               </div>
             </section>
 
-            <!-- Section 3: What Data Is Covered -->
+            <!-- Section 3: What Data Is Permanently Deleted -->
             <section class="policy-section">
               <h2>
                 <i class="fa-solid fa-database text-mint"></i>
-                3. البيانات التي يشملها حذف الحساب
+                3. البيانات التي يتم حذفها نهائياً
               </h2>
               <p>
-                يشمل طلب الحذف النهائي بياناتك الشخصية المرتبطة بحسابك أينما كانت
-                مخزّنة لدى Get Fit AI، بما في ذلك:
+                يشمل الحذف النهائي إزالة كافة البيانات الشخصية المرتبطة بحسابك
+                في Get Fit AI بشكل كامل، بما في ذلك:
               </p>
               <ul class="policy-list">
-                <li>معلومات الحساب وتفاصيل الملف الشخصي.</li>
-                <li>خطط التمرين وسجل التمارين.</li>
-                <li>خطط التغذية وسجلات الوجبات وتاريخ تتبع السعرات الحرارية.</li>
-                <li>الوزن وقياسات الجسم وسجل التقدم.</li>
-                <li>صور التقدم (قبل وبعد) وملفات الصور المرفوعة المرتبطة بها.</li>
-                <li>سجلات شرب المياه والخطوات والنشاط والتتبع المرتبط بها.</li>
-                <li>تفضيلات المستخدم والسجلات الشخصية المرتبطة بالتطبيق.</li>
                 <li>
-                  أي معلومات شخصية أخرى مخزّنة على خوادمنا أو لدى مزودي التخزين
-                  الخارجيين نيابةً عنك.
+                  ملف الحساب (الاسم، البريد الإلكتروني، معرّفات تسجيل الدخول،
+                  ورموز المصادقة، وملف فحص السلامة الصحية غير التشخيصي، وسجلات
+                  التسجيل المسبق).
+                </li>
+                <li>خطط التمرين المولّدة بالذكاء الاصطناعي وسجل التمارين.</li>
+                <li>
+                  خطط التغذية وسجلات الطعام اليومية وعمليات مسح الباركود وسجل
+                  تحليل الوجبات.
+                </li>
+                <li>
+                  سجل الخطوات اليومية وسجلات شرب المياه والوزن وقياسات الجسم
+                  وتسجيلات التقدم.
+                </li>
+                <li>
+                  جميع صور التقدم (قبل / تقدم / بعد) المرفوعة على التخزين الخاص
+                  في Cloudinary.
+                </li>
+                <li>
+                  سجلات الاشتراك وسجل المدفوعات وسجلات الإحالات وأكواد الخصم
+                  الشخصية المرتبطة بحسابك.
                 </li>
               </ul>
 
               <div class="info-note">
                 <i class="fa-solid fa-shield-halved text-mint"></i>
                 <p>
-                  <strong>ملاحظة مهمة حول الاحتفاظ بالبيانات:</strong> قد يتم
-                  الاحتفاظ ببعض السجلات المحدودة (مثل معاملات الدفع أو الفواتير
-                  أو سجلات الاسترجاع أو سجلات الأمان ومنع الاحتيال) أو إخفاء
-                  هويتها فقط عندما يتطلب القانون ذلك أو للالتزامات المالية أو فض
-                  النزاعات.
+                  <strong>الحذف الكامل وإزالة المعرّفات من سجلات الأكواد:</strong>
+                  بمجرد الحذف من داخل التطبيق، يتم حذف حسابك وسجلات قاعدة
+                  البيانات (بما يشمل ملف فحص السلامة الصحية وسجلات التسجيل
+                  المسبق وسجل المدفوعات وأكواد الخصم الشخصية وسجلات اللياقة)
+                  وجميع صور Cloudinary المرفوعة نهائياً وفوراً، كما يتم محو
+                  المعرّفات الشخصية من سجلات استخدام أكواد الخصم المشتركة
+                  (<code dir="ltr">userName: "[deleted]"</code> وإزالة البريد
+                  والمرجع الشخصي). لا يتم الاحتفاظ بأي سجلات لياقة شخصية أو صور
+                  بعد إتمام الحذف.
                 </p>
               </div>
             </section>
@@ -502,27 +528,26 @@ import { FooterComponent } from '../footer/footer.component';
             <section class="policy-section">
               <h2>
                 <i class="fa-solid fa-clock text-mint"></i>
-                4. الجدول الزمني للحذف وإمكانية الإلغاء
+                4. المدة الزمنية للحذف وإمكانية الإلغاء
               </h2>
               <ul class="policy-list">
                 <li>
-                  <strong>تقديم الطلب:</strong> يُسجّل طلبك بمجرد إرساله إلى
-                  البريد الرسمي للدعم
-                  (<strong>support&#64;getfit-app.com</strong>).
+                  <strong>الحذف من داخل التطبيق (فوري):</strong> عند استخدام
+                  <em>الملف الشخصي &larr; الخصوصية والحساب &larr; حذف الحساب نهائياً</em>
+                  يتم حذف حسابك وجميع بياناتك <strong>فوراً</strong> وإنهاء
+                  الجلسة مباشرة.
                 </li>
                 <li>
-                  <strong>المعالجة:</strong> تتم مراجعة الطلبات بعد التحقق من
-                  ملكية الحساب. تعتمد المدة الفعلية على نوع الطلب وخطوات التحقق.
+                  <strong>الطلبات عبر البريد الإلكتروني (خلال 7 أيام عمل):</strong>
+                  تتم مراجعة الطلبات المرسلة إلى
+                  <strong>getfit0026&#64;gmail.com</strong> والتحقق من ملكية
+                  الحساب وإتمام الحذف النهائي <strong>خلال 7 أيام عمل</strong>.
                 </li>
                 <li>
-                  <strong>الإلغاء:</strong> إذا غيّرت رأيك قبل إتمام الحذف
-                  نهائياً، يرجى الرد على رسالة الطلب في أقرب وقت لطلب الإلغاء.
-                  بمجرد إتمام الحذف النهائي لا يمكن التراجع عنه.
-                </li>
-                <li>
-                  <strong>السجلات المحتفظ بها:</strong> عند الحاجة للاحتفاظ بأي
-                  سجل لأغراض قانونية أو أمنية أو مالية أو لمنع الاحتيال، يقتصر
-                  استخدامه على تلك الأغراض فقط ولا يُستخدم للتسويق أو التتبع.
+                  <strong>الإلغاء:</strong> يمكن إلغاء طلب الحذف عبر البريد
+                  الإلكتروني بالرد على نفس الرسالة قبل إتمام المعالجة. بمجرد
+                  إتمام الحذف النهائي (فوراً في التطبيق أو بعد تنفيذ طلب البريد)
+                  لا يمكن التراجع عنه.
                 </li>
               </ul>
             </section>
@@ -531,14 +556,14 @@ import { FooterComponent } from '../footer/footer.component';
             <section class="policy-section">
               <h2>
                 <i class="fa-solid fa-id-card text-mint"></i>
-                5. البيانات المطلوبة للتحقق من ملكية الحساب
+                5. البيانات المطلوبة عند الطلب بالبريد الإلكتروني
               </h2>
               <p>
                 عند مراسلة
                 <a
                   class="inline-link"
-                  href="mailto:support&#64;getfit-app.com?subject=Account%20%26%20Data%20Deletion%20Request"
-                  >support&#64;getfit-app.com</a
+                  href="mailto:getfit0026&#64;gmail.com?subject=Delete%20My%20Get%20Fit%20AI%20Account"
+                  >getfit0026&#64;gmail.com</a
                 >
                 لطلب حذف حسابك، يرجى تضمين:
               </p>
@@ -546,12 +571,12 @@ import { FooterComponent } from '../footer/footer.component';
                 <li>البريد الإلكتروني المسجّل به حسابك في Get Fit AI.</li>
                 <li>اسم العرض الخاص بحسابك (إن وجد).</li>
                 <li>
-                  رقم هاتف أو الرقم المرجعي للاشتراك/المعاملة (اختياري) للمساعدة
-                  في الوصول إلى حسابك عند الحاجة.
+                  رقم الطلب أو الرقم المرجعي للمعاملة (اختياري) للمساعدة في
+                  الوصول إلى حسابك عند الحاجة.
                 </li>
                 <li>
-                  عبارة واضحة تؤكد رغبتك في حذف حسابك والبيانات الشخصية المرتبطة
-                  به نهائياً.
+                  عبارة واضحة تؤكد رغبتك في حذف حسابك وجميع البيانات الشخصية
+                  المرتبطة به نهائياً.
                 </li>
               </ul>
 
@@ -569,8 +594,8 @@ import { FooterComponent } from '../footer/footer.component';
             <!-- Footer Link back to Privacy Policy -->
             <div class="policy-footer-note">
               <p>
-                لمعرفة تفاصيل كيفية تعاملنا مع بياناتك وصور التقدم (بما في ذلك
-                سياسة صور قبل وبعد)، يرجى قراءة
+                لمعرفة تفاصيل كيفية تعاملنا مع بياناتك وأذونات Health Connect
+                وصور التقدم، يرجى قراءة
                 <a routerLink="/privacy-policy" class="inline-link"
                   >سياسة الخصوصية</a
                 >.
@@ -1008,7 +1033,7 @@ export class DeleteAccountComponent implements OnInit {
     this.meta.updateTag({
       name: 'description',
       content:
-        'Learn how to permanently delete your GetFit AI account and associated personal data, what data is covered, how to verify ownership, and how deletion differs from uninstalling the app.',
+        'Learn how to permanently delete your GetFit AI account and all associated personal data immediately in-app or within 7 business days via getfit0026@gmail.com.',
     });
 
     if (typeof window !== 'undefined') {

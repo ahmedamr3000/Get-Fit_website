@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { API_BASE_URL } from '../config/api.config';
 import { AdminAuthService } from './admin-auth.service';
 
 export interface UserItem {
@@ -21,6 +22,7 @@ export interface UserItem {
   consecutiveActiveDays: number;
   lastActiveDate: string;
   earned50PercentGoldDiscount: boolean;
+  referral50DiscountRedeemed?: boolean;
   createdAt: string;
   isBanned: boolean;
 }
@@ -103,7 +105,8 @@ export type PromoDurationType =
   | '3_months'
   | '6_months'
   | '12_months'
-  | 'custom';
+  | 'custom'
+  | 'all_cycles';
 export type PromoRewardType = 'free' | 'percentage' | 'fixed';
 
 export interface PromoRedemptionItem {
@@ -143,6 +146,13 @@ export interface DiscountCodeItem {
   isActive: boolean;
   createdAt: string;
   createdByName: string;
+}
+
+export interface PromoPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 }
 
 export interface CreatePromoPayload {
@@ -249,7 +259,9 @@ export interface ReferrerLeaderboardItem {
   avatar: string;
   referralCode: string;
   totalReferred: number;
+  qualifiedReferred?: number;
   unlocked50Percent: boolean;
+  redeemed50Percent?: boolean;
   totalEarningsDiscount: number;
 }
 
@@ -258,14 +270,13 @@ export interface ReferrerLeaderboardItem {
 })
 export class AdminDataService {
   private readonly adminAuth = inject(AdminAuthService);
-  private readonly ADMIN_API_BASE = 'https://get-fit-green.vercel.app/api/admin';
-  private readonly PROMO_API_BASE =
-    'https://get-fit-green.vercel.app/api/subscription/admin/promo-codes';
-  private readonly TRANSFORMATIONS_API_BASE =
-    'https://get-fit-green.vercel.app/api/progress/admin';
+  private readonly ADMIN_API_BASE = `${API_BASE_URL}/api/admin`;
+  private readonly PROMO_API_BASE = `${API_BASE_URL}/api/subscription/admin/promo-codes`;
+  private readonly TRANSFORMATIONS_API_BASE = `${API_BASE_URL}/api/progress/admin`;
 
   readonly dashboardLoading = signal<boolean>(false);
   readonly dashboardError = signal<string | null>(null);
+  readonly backendReachable = signal<boolean | null>(null);
   readonly aiKillSwitch = signal<AiKillSwitchFlag>({
     key: 'ai_enabled',
     enabled: true,
@@ -279,11 +290,21 @@ export class AdminDataService {
 
   readonly promoLoading = signal<boolean>(false);
   readonly promoError = signal<string | null>(null);
+  readonly promoPagination = signal<PromoPagination>({
+    page: 1,
+    limit: 50,
+    total: 0,
+    totalPages: 1,
+  });
+  readonly promoIncludePersonal = signal<boolean>(false);
 
   readonly transformationUsers = signal<AdminTransformationUserRow[]>([]);
   readonly transformationUsersPage = signal<number>(1);
   readonly transformationUsersTotalPages = signal<number>(1);
+  /** Overall transformation-user total (unfiltered); never overwritten by a search. */
   readonly transformationUsersTotal = signal<number>(0);
+  /** Total rows matching the current search filter. */
+  readonly transformationUsersMatchTotal = signal<number>(0);
   readonly transformationUsersLoading = signal<boolean>(false);
   readonly transformationUsersError = signal<string | null>(null);
 
@@ -332,11 +353,34 @@ export class AdminDataService {
 
   private getAdminHeaders(): Record<string, string> | null {
     const token = this.adminAuth.getAuthToken();
-    if (!token) return null;
+    if (!token) {
+      this.adminAuth.forceExpireSession();
+      return null;
+    }
     return {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     };
+  }
+
+  private handleUnauthorized(res: Response): boolean {
+    if (res.status === 401 || res.status === 403) {
+      this.adminAuth.forceExpireSession();
+      return true;
+    }
+    return false;
+  }
+
+  private async safeJson(res: Response): Promise<any> {
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+      return null;
+    }
+    try {
+      return await res.json();
+    } catch {
+      return null;
+    }
   }
 
   /**
@@ -354,13 +398,17 @@ export class AdminDataService {
       const res = await fetch(`${this.ADMIN_API_BASE}/dashboard-summary`, {
         headers,
       });
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) return;
+      const data = await this.safeJson(res);
       if (!res.ok || !data?.success) {
+        this.backendReachable.set(false);
         this.dashboardError.set(
           data?.message || 'Failed to load live dashboard data from server.'
         );
         return;
       }
+
+      this.backendReachable.set(true);
 
       if (data.overview) {
         this.overview.set(data.overview);
@@ -384,6 +432,7 @@ export class AdminDataService {
         this.analytics.set(data.analytics);
       }
     } catch {
+      this.backendReachable.set(false);
       this.dashboardError.set(
         'Could not connect to backend dashboard API. Please try refreshing.'
       );
@@ -415,18 +464,36 @@ export class AdminDataService {
     };
   }
 
-  async fetchPromoCodes(): Promise<void> {
+  async fetchPromoCodes(
+    opts: { page?: number; includePersonal?: boolean } = {}
+  ): Promise<void> {
     const headers = this.getAdminHeaders();
     if (!headers) {
       return;
     }
+    const page = Math.max(1, Math.floor(opts.page ?? this.promoPagination().page));
+    const includePersonal = opts.includePersonal ?? this.promoIncludePersonal();
+    this.promoIncludePersonal.set(includePersonal);
     this.promoLoading.set(true);
     this.promoError.set(null);
     try {
-      const res = await fetch(this.PROMO_API_BASE, { headers });
-      const data = await res.json();
+      const qs = new URLSearchParams({
+        page: String(page),
+        limit: String(this.promoPagination().limit),
+      });
+      if (includePersonal) qs.set('includePersonal', 'true');
+      const res = await fetch(`${this.PROMO_API_BASE}?${qs.toString()}`, { headers });
+      if (this.handleUnauthorized(res)) return;
+      const data = await this.safeJson(res);
       if (res.ok && data?.success && Array.isArray(data.promoCodes)) {
         this.discountCodes.set(data.promoCodes.map((p: any) => this.mapApiPromo(p)));
+        const pg = data.pagination || {};
+        this.promoPagination.set({
+          page: Number(pg.page || page),
+          limit: Number(pg.limit || this.promoPagination().limit),
+          total: Number(pg.total ?? data.promoCodes.length),
+          totalPages: Math.max(1, Number(pg.totalPages || 1)),
+        });
       } else {
         this.promoError.set(data?.message || 'Failed to load promo codes from server.');
       }
@@ -450,10 +517,22 @@ export class AdminDataService {
         headers,
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, message: 'Admin session expired. Please sign in again.' };
+      }
+      const data = await this.safeJson(res);
       if (res.ok && data?.success && data?.promoCode) {
         const mapped = this.mapApiPromo(data.promoCode);
         this.discountCodes.update((list) => [mapped, ...list]);
+        this.promoPagination.update((pg) => {
+          const total = pg.total + 1;
+          const limit = Math.max(1, pg.limit);
+          return {
+            ...pg,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+          };
+        });
         return { success: true, message: data.message || `Promo code "${mapped.code}" created!` };
       }
       return { success: false, message: data?.message || 'Could not create promo code.' };
@@ -476,7 +555,10 @@ export class AdminDataService {
         headers,
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, message: 'Admin session expired. Please sign in again.' };
+      }
+      const data = await this.safeJson(res);
       if (res.ok && data?.success && data?.promoCode) {
         const mapped = this.mapApiPromo(data.promoCode);
         this.discountCodes.update((list) => list.map((c) => (c.id === id ? mapped : c)));
@@ -498,7 +580,10 @@ export class AdminDataService {
         method: 'PATCH',
         headers,
       });
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, message: 'Admin session expired.' };
+      }
+      const data = await this.safeJson(res);
       if (res.ok && data?.success && data?.promoCode) {
         const mapped = this.mapApiPromo(data.promoCode);
         this.discountCodes.update((list) => list.map((c) => (c.id === id ? mapped : c)));
@@ -520,13 +605,25 @@ export class AdminDataService {
         method: 'DELETE',
         headers,
       });
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, message: 'Admin session expired.' };
+      }
+      const data = await this.safeJson(res);
       if (res.ok && data?.success) {
         if (data.deactivatedOnly && data.promoCode) {
           const mapped = this.mapApiPromo(data.promoCode);
           this.discountCodes.update((list) => list.map((c) => (c.id === id ? mapped : c)));
         } else {
           this.discountCodes.update((list) => list.filter((c) => c.id !== id));
+          this.promoPagination.update((pg) => {
+            const total = Math.max(0, pg.total - 1);
+            const limit = Math.max(1, pg.limit);
+            return {
+              ...pg,
+              total,
+              totalPages: Math.max(1, Math.ceil(total / limit)),
+            };
+          });
         }
         return { success: true, message: data.message || 'Promo code removed.' };
       }
@@ -551,7 +648,10 @@ export class AdminDataService {
       const res = await fetch(`${this.PROMO_API_BASE}/${encodeURIComponent(id)}/redemptions`, {
         headers,
       });
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, redemptions: [], auditLog: [], message: 'Admin session expired.' };
+      }
+      const data = await this.safeJson(res);
       if (res.ok && data?.success) {
         return {
           success: true,
@@ -600,7 +700,8 @@ export class AdminDataService {
         `${this.TRANSFORMATIONS_API_BASE}/users-transformations?${qs.toString()}`,
         { headers }
       );
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) return;
+      const data = await this.safeJson(res);
       if (!res.ok || !data?.success) {
         this.transformationUsersError.set(
           data?.message || 'Failed to load users and transformations.'
@@ -610,7 +711,11 @@ export class AdminDataService {
       this.transformationUsers.set(Array.isArray(data.users) ? data.users : []);
       this.transformationUsersPage.set(Number(data.page || page));
       this.transformationUsersTotalPages.set(Number(data.totalPages || 1));
-      this.transformationUsersTotal.set(Number(data.totalUsers || 0));
+      const matchTotal = Number(data.totalUsers || 0);
+      this.transformationUsersMatchTotal.set(matchTotal);
+      if (!search.trim()) {
+        this.transformationUsersTotal.set(matchTotal);
+      }
     } catch {
       this.transformationUsersError.set(
         'Network error loading users & transformations.'
@@ -645,7 +750,10 @@ export class AdminDataService {
         `${this.TRANSFORMATIONS_API_BASE}/users/${encodeURIComponent(userId)}/transformations${query}`,
         { headers }
       );
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, message: 'Admin session expired.' };
+      }
+      const data = await this.safeJson(res);
       if (!res.ok || !data?.success) {
         return {
           success: false,
@@ -670,8 +778,11 @@ export class AdminDataService {
     }
   }
 
-  // Persisted MongoDB User Ban Toggle
-  async toggleBanUser(userId: string): Promise<{ success: boolean; isBanned?: boolean; message?: string }> {
+  // Persisted MongoDB User Ban Toggle (explicit target state prevents toggle races)
+  async toggleBanUser(
+    userId: string,
+    banned: boolean
+  ): Promise<{ success: boolean; isBanned?: boolean; message?: string }> {
     const headers = this.getAdminHeaders();
     if (!headers) {
       return { success: false, message: 'Admin session expired.' };
@@ -679,9 +790,16 @@ export class AdminDataService {
     try {
       const res = await fetch(
         `${this.ADMIN_API_BASE}/users/${encodeURIComponent(userId)}/ban`,
-        { method: 'PATCH', headers }
+        {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ banned }),
+        }
       );
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, message: 'Admin session expired.' };
+      }
+      const data = await this.safeJson(res);
       if (res.ok && data?.success) {
         const nextBanned = Boolean(data.isBanned);
         this.users.update((list) =>
@@ -695,22 +813,50 @@ export class AdminDataService {
     }
   }
 
-  // Pre-Register CSV export from live MongoDB list
-  exportPreRegistersCsv(): void {
+  private sanitizeCsvCell(value: unknown): string {
+    let text = String(value ?? '');
+    // Prevent CSV / spreadsheet formula injection
+    if (/^[=+\-@\t\r]/.test(text)) {
+      text = `'${text}`;
+    }
+    text = text.replace(/"/g, '""');
+    return `"${text}"`;
+  }
+
+  // Pre-Register CSV export from live MongoDB list (formula-safe + cleans up Blob URL)
+  exportPreRegistersCsv(): { exported: number; total: number; truncated: boolean } {
     const data = this.preRegisters();
-    let csv = 'ID,Email,Reference ID,Registration Date,Source\n';
+    const total = Math.max(
+      data.length,
+      Number(this.overview().totalPreRegisters || 0)
+    );
+    const rows = ['ID,Email,Reference ID,Registration Date,Source'];
     data.forEach((item) => {
-      csv += `"${item.id}","${item.email}","${item.referenceId}","${item.createdAt}","${item.source}"\n`;
+      rows.push(
+        [
+          this.sanitizeCsvCell(item.id),
+          this.sanitizeCsvCell(item.email),
+          this.sanitizeCsvCell(item.referenceId),
+          this.sanitizeCsvCell(item.createdAt),
+          this.sanitizeCsvCell(item.source),
+        ].join(',')
+      );
     });
 
+    const csv = rows.join('\n') + '\n';
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `getfit_preregister_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute(
+      'download',
+      `getfit_preregister_${new Date().toISOString().split('T')[0]}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return { exported: data.length, total, truncated: total > data.length };
   }
 
   // Live Referrer Leaderboard from MongoDB
@@ -724,7 +870,8 @@ export class AdminDataService {
     if (!headers) return;
     try {
       const res = await fetch(`${this.ADMIN_API_BASE}/feature-flags`, { headers });
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) return;
+      const data = await this.safeJson(res);
       if (res.ok && data?.success && data?.flags?.ai_enabled) {
         this.aiKillSwitch.set(data.flags.ai_enabled);
       }
@@ -751,7 +898,10 @@ export class AdminDataService {
           body: JSON.stringify({ enabled, reason }),
         }
       );
-      const data = await res.json();
+      if (this.handleUnauthorized(res)) {
+        return { success: false, message: 'Admin session expired.' };
+      }
+      const data = await this.safeJson(res);
       if (res.ok && data?.success && data?.flag) {
         this.aiKillSwitch.set(data.flag);
         return {

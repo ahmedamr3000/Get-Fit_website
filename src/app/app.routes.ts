@@ -22,22 +22,38 @@ export const routes: Routes = [
     component: DeleteAccountComponent,
     title: 'Delete My Account & Data Permanently | GetFit AI',
   },
+  // Canonical Admin Routes (aligned with BRD Section 4 & F12)
   {
-    path: 'ahmedamr/login',
+    path: 'admin/login',
     component: AdminLoginComponent,
     title: 'Admin Terminal Login | GetFit',
   },
   {
-    path: 'ahmedamr/dashboard',
+    path: 'admin/dashboard',
     component: DashboardComponent,
     canActivate: [adminGuard],
     title: 'Master Control Dashboard | GetFit Admin',
   },
   {
-    path: 'ahmedamr/dashboard/:tab',
+    path: 'admin/dashboard/:tab',
     component: DashboardComponent,
     canActivate: [adminGuard],
     title: 'Master Control Dashboard | GetFit Admin',
+  },
+  // Backward-compatible legacy admin route redirects
+  {
+    path: 'ahmedamr/login',
+    redirectTo: 'admin/login',
+    pathMatch: 'full',
+  },
+  {
+    path: 'ahmedamr/dashboard',
+    redirectTo: 'admin/dashboard',
+    pathMatch: 'full',
+  },
+  {
+    path: 'ahmedamr/dashboard/:tab',
+    redirectTo: 'admin/dashboard/:tab',
   },
   {
     path: '**',

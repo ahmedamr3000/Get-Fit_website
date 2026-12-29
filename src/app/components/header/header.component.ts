@@ -1,4 +1,4 @@
-import { Component, HostListener, signal, inject } from '@angular/core';
+import { Component, HostListener, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../services/language.service';
@@ -27,16 +27,16 @@ import { AdminAuthService } from '../../services/admin-auth.service';
 
         <!-- Desktop Navigation -->
         <nav class="desktop-nav">
-          <a href="#features" class="nav-link">
+          <a [routerLink]="['/']" fragment="features" class="nav-link">
             {{ langService.isArabic() ? 'المميزات الأساسية' : 'Core Features' }}
           </a>
-          <a href="#showcase" class="nav-link">
+          <a [routerLink]="['/']" fragment="showcase" class="nav-link">
             {{ langService.isArabic() ? 'استعراض التطبيق' : 'App Showcase' }}
           </a>
-          <a href="#pricing" class="nav-link">
+          <a [routerLink]="['/']" fragment="pricing" class="nav-link">
             {{ langService.isArabic() ? 'الأسعار (ج.م)' : 'Pricing (EGP)' }}
           </a>
-          <a href="#pre-register" class="nav-link">
+          <a [routerLink]="['/']" fragment="pre-register" class="nav-link">
             {{ langService.isArabic() ? 'التسجيل المسبق' : 'Pre-Register' }}
           </a>
           <a routerLink="/privacy-policy" class="nav-link">
@@ -45,7 +45,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
 
           <!-- HIDDEN DASHBOARD TAB: Visible ONLY when Admin is authenticated -->
           @if (authService.isLoggedIn()) {
-            <a routerLink="/ahmedamr/dashboard" class="nav-link admin-dashboard-link">
+            <a routerLink="/admin/dashboard" class="nav-link admin-dashboard-link">
               <i class="fa-solid fa-crown"></i>
               <span>{{ langService.isArabic() ? 'لوحة التحكم' : 'Dashboard' }}</span>
               <span class="admin-badge">ADMIN</span>
@@ -66,12 +66,12 @@ import { AdminAuthService } from '../../services/admin-auth.service';
 
           <!-- Dashboard Direct Quick Button if logged in -->
           @if (authService.isLoggedIn()) {
-            <a routerLink="/ahmedamr/dashboard" class="btn-secondary header-btn admin-btn">
+            <a routerLink="/admin/dashboard" class="btn-secondary header-btn admin-btn">
               <i class="fa-solid fa-gauge-high"></i>
               {{ langService.isArabic() ? 'لوحة الإدارة' : 'Dashboard' }}
             </a>
           } @else {
-            <a href="#pre-register" class="btn-primary header-btn">
+            <a [routerLink]="['/']" fragment="pre-register" class="btn-primary header-btn">
               <i class="fa-solid fa-rocket"></i>
               {{ langService.isArabic() ? 'الوصول المبكر' : 'Early Access' }}
             </a>
@@ -97,21 +97,24 @@ import { AdminAuthService } from '../../services/admin-auth.service';
       <!-- Mobile Navigation Drawer -->
       <div class="mobile-drawer" [class.open]="isMobileMenuOpen()">
         <nav class="mobile-nav">
-          <a href="#features" (click)="closeMobileMenu()">
+          <a [routerLink]="['/']" fragment="features" (click)="closeMobileMenu()">
             {{ langService.isArabic() ? 'المميزات الأساسية' : 'Core Features' }}
           </a>
-          <a href="#showcase" (click)="closeMobileMenu()">
+          <a [routerLink]="['/']" fragment="showcase" (click)="closeMobileMenu()">
             {{ langService.isArabic() ? 'استعراض التطبيق' : 'App Showcase' }}
           </a>
-          <a href="#pricing" (click)="closeMobileMenu()">
+          <a [routerLink]="['/']" fragment="pricing" (click)="closeMobileMenu()">
             {{ langService.isArabic() ? 'الأسعار (ج.م)' : 'Pricing (EGP)' }}
+          </a>
+          <a [routerLink]="['/']" fragment="pre-register" (click)="closeMobileMenu()">
+            {{ langService.isArabic() ? 'التسجيل المسبق' : 'Pre-Register' }}
           </a>
           <a routerLink="/privacy-policy" (click)="closeMobileMenu()">
             {{ langService.isArabic() ? 'سياسة الخصوصية' : 'Privacy Policy' }}
           </a>
 
           @if (authService.isLoggedIn()) {
-            <a routerLink="/ahmedamr/dashboard" (click)="closeMobileMenu()" class="mobile-admin-link">
+            <a routerLink="/admin/dashboard" (click)="closeMobileMenu()" class="mobile-admin-link">
               <i class="fa-solid fa-crown text-gold"></i>
               <span>{{ langService.isArabic() ? 'لوحة تحكم الإدارة' : 'Admin Mission Control' }}</span>
             </a>
@@ -127,7 +130,7 @@ import { AdminAuthService } from '../../services/admin-auth.service';
 
           @if (authService.isLoggedIn()) {
             <a
-              routerLink="/ahmedamr/dashboard"
+              routerLink="/admin/dashboard"
               (click)="closeMobileMenu()"
               class="btn-primary drawer-btn"
             >
@@ -136,7 +139,8 @@ import { AdminAuthService } from '../../services/admin-auth.service';
             </a>
           } @else {
             <a
-              href="#pre-register"
+              [routerLink]="['/']"
+              fragment="pre-register"
               (click)="closeMobileMenu()"
               class="btn-primary drawer-btn"
             >
@@ -399,11 +403,16 @@ import { AdminAuthService } from '../../services/admin-auth.service';
     `,
   ],
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
   langService = inject(LanguageService);
   authService = inject(AdminAuthService);
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
+
+  ngOnInit(): void {
+    // Re-validate admin JWT live so expired sessions do not display Admin nav links
+    this.authService.ensureValidSession();
+  }
 
   @HostListener('window:scroll', [])
   onWindowScroll() {

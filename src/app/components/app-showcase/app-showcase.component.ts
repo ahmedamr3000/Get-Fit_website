@@ -200,24 +200,26 @@ interface TabScreen {
                 <div *ngIf="activeTabId() === 'water'" class="screen-view animate-fade">
                   <div class="app-bar">
                     <span class="app-title">{{ langService.isArabic() ? 'سجل المياه' : 'Hydration Log' }}</span>
-                    <span class="status-badge cyan">{{ langService.isArabic() ? 'الهدف 80%' : 'Goal 80%' }}</span>
+                    <span class="status-badge cyan">
+                      {{ langService.isArabic() ? ('الهدف ' + demoWaterPercent() + '%') : ('Goal ' + demoWaterPercent() + '%') }}
+                    </span>
                   </div>
 
                   <div class="water-glass-widget">
-                    <div class="water-level-fill">
+                    <div class="water-level-fill" [style.height.%]="demoWaterPercent()">
                       <div class="wave-animation"></div>
                       <div class="water-val-text">
                         <i class="fa-solid fa-droplet drop-icon"></i>
-                        <span>2,400 {{ langService.isArabic() ? 'مل' : 'ml' }}</span>
+                        <span>{{ demoWaterMl() | number }} {{ langService.isArabic() ? 'مل' : 'ml' }}</span>
                         <small>{{ langService.isArabic() ? 'الهدف: 3,000 مل' : 'Target: 3,000 ml' }}</small>
                       </div>
                     </div>
                   </div>
 
                   <div class="quick-add-row">
-                    <button class="add-btn">+ 250{{ langService.isArabic() ? 'مل' : 'ml' }}</button>
-                    <button class="add-btn">+ 500{{ langService.isArabic() ? 'مل' : 'ml' }}</button>
-                    <button class="add-btn">+ 750{{ langService.isArabic() ? 'مل' : 'ml' }}</button>
+                    <button type="button" class="add-btn" (click)="addDemoWater(250)">+ 250{{ langService.isArabic() ? 'مل' : 'ml' }}</button>
+                    <button type="button" class="add-btn" (click)="addDemoWater(500)">+ 500{{ langService.isArabic() ? 'مل' : 'ml' }}</button>
+                    <button type="button" class="add-btn" (click)="addDemoWater(750)">+ 750{{ langService.isArabic() ? 'مل' : 'ml' }}</button>
                   </div>
                 </div>
 
@@ -241,7 +243,7 @@ interface TabScreen {
                         <h5>{{ langService.isArabic() ? 'وجبة الإفطار (أكل تحبه)' : 'Breakfast (Favorite Food)' }}</h5>
                         <p>{{ langService.isArabic() ? 'بيض مسلوق + شوفان + زبادي' : 'Oats + Eggs + Greek Yogurt' }}</p>
                       </div>
-                      <i class="fa-solid fa-heart text-red" style="font-size: 0.85rem; margin-left: auto;"></i>
+                      <i class="fa-solid fa-heart text-red" style="font-size: 0.85rem; margin-inline-start: auto;"></i>
                     </div>
 
                     <div class="ex-item active" style="border-color: var(--accent-gold); background: rgba(212, 168, 67, 0.08);">
@@ -493,7 +495,7 @@ interface TabScreen {
     .meal-log-item p { font-size: 0.65rem; color: var(--text-muted); }
 
     .water-glass-widget { height: 180px; background: rgba(76,201,240,0.05); border-radius: 16px; border: 1px solid rgba(76,201,240,0.2); position: relative; overflow: hidden; display: flex; align-items: flex-end; }
-    .water-level-fill { width: 100%; height: 80%; background: linear-gradient(180deg, rgba(76,201,240,0.4) 0%, rgba(76,201,240,0.8) 100%); display: flex; align-items: center; justify-content: center; }
+    .water-level-fill { width: 100%; height: 80%; background: linear-gradient(180deg, rgba(76,201,240,0.4) 0%, rgba(76,201,240,0.8) 100%); display: flex; align-items: center; justify-content: center; transition: height 0.35s ease; }
     .water-val-text { text-align: center; color: #ffffff; }
     .drop-icon { font-size: 1.5rem; margin-bottom: 0.2rem; }
     .water-val-text span { display: block; font-weight: 800; font-size: 1.1rem; }
@@ -551,6 +553,15 @@ interface TabScreen {
 export class AppShowcaseComponent {
   langService = inject(LanguageService);
   activeTabId = signal<string>('workout');
+  demoWaterMl = signal<number>(2400);
+
+  demoWaterPercent(): number {
+    return Math.min(100, Math.round((this.demoWaterMl() / 3000) * 100));
+  }
+
+  addDemoWater(amount: number): void {
+    this.demoWaterMl.update((curr) => (curr >= 3000 ? 500 : Math.min(3000, curr + amount)));
+  }
 
   tabs: TabScreen[] = [
     {
@@ -578,11 +589,11 @@ export class AppShowcaseComponent {
       badgeAr: 'عداد خطوات مباشر',
       title: 'Precision Sensor Step Counting',
       titleAr: 'حساب خطوات دقيق بالحساسات',
-      description: 'Track daily steps, calories burned, and total distance walked without draining your smartphone battery. Integrates with Google Fit & Apple Health.',
-      descriptionAr: 'تتبع الخطوات اليومية، السعرات المحروقة، والمسافات دون استنزاف بطارية الهاتف مع مزامنة كاملة.',
+      description: 'Track daily steps, calories burned, and total distance walked without draining your smartphone battery. Integrates with Android Health Connect & your device pedometer.',
+      descriptionAr: 'تتبع الخطوات اليومية، السعرات المحروقة، والمسافات دون استنزاف بطارية الهاتف مع مزامنة عبر Android Health Connect وعداد خطوات الجهاز.',
       metrics: [
         { label: 'Battery Overhead', labelAr: 'استهلاك البطارية', value: '< 1%' },
-        { label: 'Sensor Accuracy', labelAr: 'دقة الحساسات', value: '99.4%' }
+        { label: 'Sensor Sync', labelAr: 'مزامنة الحساسات', value: 'Health Connect' }
       ]
     },
     {
@@ -594,11 +605,11 @@ export class AppShowcaseComponent {
       badgeAr: 'ماسح وجبات بالكاميرا والنص',
       title: 'AI Food Camera & Text Calorie Scanner',
       titleAr: 'صوّر وجبتك بالكاميرا أو اكتب مكوناتها نصياً',
-      description: 'Snap a photo of your food or write its ingredients in plain text. GetFit’s AI vision engine automatically recognizes all food components, calculates total calories, and breaks down protein, carbs, and fats with high precision.',
-      descriptionAr: 'التقط صورة لطبقك بالكاميرا أو اكتب مكونات الوجبة نصياً، وسيقوم الذكاء الاصطناعي فوراً بفك شفرة مكونات الأكل، وحساب إجمالي السعرات الحرارية وتقسيم البروتين والدهون والنشويات بدقة عالية.',
+      description: 'Snap a photo of your food or write its ingredients in plain text. GetFit’s AI vision engine recognizes meal components and provides AI-assisted calorie, protein, carb, and fat estimates.',
+      descriptionAr: 'التقط صورة لطبقك بالكاميرا أو اكتب مكونات الوجبة نصياً، ليقوم محرك الذكاء الاصطناعي بالتعرف على مكونات الوجبة وتقديم تقدير ذكي للسعرات الحرارية وتقسيم البروتين والدهون والنشويات.',
       metrics: [
         { label: 'Photo Recognition', labelAr: 'تعرف فوري بالكاميرا والصور', value: 'Instant' },
-        { label: 'Macro Accuracy', labelAr: 'دقة حساب السعرات والماكروز', value: '100%' }
+        { label: 'Macro Estimation', labelAr: 'تقدير السعرات والماكروز', value: 'AI-Assisted' }
       ]
     },
     {
@@ -614,7 +625,7 @@ export class AppShowcaseComponent {
       descriptionAr: 'لا تنسَ شرب المياه أبداً. سجل كميات المياه بضغطة واحدة واحصل على تنبيهات ذكية تناسب مواعيد تمارينك.',
       metrics: [
         { label: 'Quick Log Presets', labelAr: 'إضافة بضغطة واحدة', value: '1-Tap' },
-        { label: 'Optimal Hydration', labelAr: 'تروية مثالية', value: 'Guaranteed' }
+        { label: 'Daily Target Tracking', labelAr: 'تتبع الهدف اليومي', value: 'Live' }
       ]
     },
     {
@@ -629,7 +640,7 @@ export class AppShowcaseComponent {
       description: 'Create a fully tailored diet plan designed around your calorie targets and fitness goals. Select foods you love, exclude foods you dislike, and easily swap out any meal item for healthy, equivalent alternatives at any time with a single tap.',
       descriptionAr: 'صمم خطتك الغذائية المخصصة بدقة حسب هدفك البدني وسعراتك اليومية. أضف وجباتك وأطعمتك المفضلة واستبعد الأطعمة التي لا تحبها، مع إمكانية تبديل أي صنف وجبة بأطعمة صحية أخرى متكافئة في أي وقت بضغطة زر واحدة.',
       metrics: [
-        { label: 'Food Preferences', labelAr: 'تضمين المفصل واستبعاد الممنوع', value: '100%' },
+        { label: 'Food Preferences', labelAr: 'تضمين المفضّل واستبعاد الممنوع', value: '100%' },
         { label: 'Flexible Meal Swaps', labelAr: 'تبديل فوري لأي صنف', value: '1-Tap' }
       ]
     }

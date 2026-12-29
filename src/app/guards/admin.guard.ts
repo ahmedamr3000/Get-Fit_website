@@ -6,10 +6,9 @@ export const adminGuard: CanActivateFn = () => {
   const authService = inject(AdminAuthService);
   const router = inject(Router);
 
-  if (authService.isLoggedIn()) {
+  if (authService.ensureValidSession()) {
     return true;
   }
 
-  // Redirect to hidden admin login page
-  return router.createUrlTree(['/ahmedamr/login']);
+  return router.createUrlTree(['/admin/login']);
 };

@@ -32,8 +32,8 @@ import { LanguageService } from '../../services/language.service';
 
           <p class="hero-subtitle">
             {{ langService.isArabic() 
-                ? 'تطبيق GetFit هو رفيقك الرياضي الشامل لتتبع الخطوات بدقة، تصميم التمارين بالذكاء الاصطناعي، حساب السعرات والمكرو، التروية الذكية، والمنافسة في لوحة الصدارة العالمية.' 
-                : 'GetFit is your all-in-one mobile companion for intelligent workout routines, precision step tracking, macro nutrition planning, smart hydration, and dynamic social leaderboards.' }}
+                ? 'تطبيق GetFit هو رفيقك الرياضي الشامل لتتبع الخطوات بدقة، تصميم التمارين بالذكاء الاصطناعي، حساب السعرات والمكرو، التروية الذكية، وتتبع تطور جسمك بالصور.' 
+                : 'GetFit is your all-in-one mobile companion for AI-personalized workout routines, step tracking, macro nutrition planning, barcode & meal scanning, and smart hydration.' }}
           </p>
 
           <!-- Store Buttons (Coming Soon) -->
@@ -57,16 +57,16 @@ import { LanguageService } from '../../services/language.service';
             </a>
           </div>
 
-          <!-- Social Proof Stats -->
+          <!-- Product Highlights -->
           <div class="hero-stats">
             <div class="stat-item">
-              <div class="stat-num">4.9 <i class="fa-solid fa-star star-icon"></i></div>
-              <div class="stat-lbl">{{ langService.isArabic() ? 'تقييم المختبرين' : 'Beta Testers Rating' }}</div>
+              <div class="stat-num">17,000+</div>
+              <div class="stat-lbl">{{ langService.isArabic() ? 'منتج مصري وعالمي' : 'Local Products Database' }}</div>
             </div>
             <div class="stat-divider"></div>
             <div class="stat-item">
-              <div class="stat-num">50K+</div>
-              <div class="stat-lbl">{{ langService.isArabic() ? 'رياضي في الوصول المبكر' : 'Pre-Registered Athletes' }}</div>
+              <div class="stat-num">EN &amp; AR</div>
+              <div class="stat-lbl">{{ langService.isArabic() ? 'ثنائي اللغة مع RTL كامل' : 'Bilingual EN & AR RTL' }}</div>
             </div>
             <div class="stat-divider"></div>
             <div class="stat-item">
@@ -98,10 +98,10 @@ import { LanguageService } from '../../services/language.service';
             </div>
 
             <div class="float-widget widget-rank">
-              <div class="widget-icon gold"><i class="fa-solid fa-trophy"></i></div>
+              <div class="widget-icon gold"><i class="fa-solid fa-droplet"></i></div>
               <div>
-                <div class="widget-val">#1 {{ langService.isArabic() ? 'في المتصدرين' : 'Leaderboard' }}</div>
-                <div class="widget-sub">{{ langService.isArabic() ? 'إنجاز أسبوعي 🔥' : 'Weekly Streak 🔥' }}</div>
+                <div class="widget-val">2.4L {{ langService.isArabic() ? 'مياه' : 'Hydration' }}</div>
+                <div class="widget-sub">{{ langService.isArabic() ? 'مدرب AI • تتبع يومي 💧' : 'AI Coach • Daily Goal 💧' }}</div>
               </div>
             </div>
 
@@ -157,7 +157,7 @@ import { LanguageService } from '../../services/language.service';
                       <p>{{ langService.isArabic() ? 'مولد ذكي • 45 دقيقة • 6 تمارين' : 'Smart Generator • 45 Mins • 6 Exercises' }}</p>
                     </div>
                   </div>
-                  <button class="mock-play-btn"><i class="fa-solid fa-play"></i></button>
+                  <div class="mock-play-btn" aria-hidden="true"><i class="fa-solid fa-play"></i></div>
                 </div>
 
               </div>
@@ -637,8 +637,8 @@ import { LanguageService } from '../../services/language.service';
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       font-size: 0.8rem;
+      pointer-events: none;
     }
 
     @media (max-width: 992px) {

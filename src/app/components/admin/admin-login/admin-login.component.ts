@@ -1,8 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AdminAuthService } from '../../../services/admin-auth.service';
+import { AdminAuthService, AdminLoginErrorKey } from '../../../services/admin-auth.service';
 import { LanguageService } from '../../../services/language.service';
 
 @Component({
@@ -10,7 +10,7 @@ import { LanguageService } from '../../../services/language.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="login-wrapper">
+    <div class="login-wrapper" [class.rtl]="langService.isArabic()">
       <!-- Ambient Glow Orbs -->
       <div class="glow-orb orb-red"></div>
       <div class="glow-orb orb-purple"></div>
@@ -55,10 +55,10 @@ import { LanguageService } from '../../../services/language.service';
           </div>
 
           <!-- Error Banner -->
-          @if (errorMessage()) {
-            <div class="error-banner animate-fade-in">
+          @if (errorText()) {
+            <div class="error-banner animate-fade-in" role="alert">
               <i class="fa-solid fa-triangle-exclamation"></i>
-              <span>{{ errorMessage() }}</span>
+              <span>{{ errorText() }}</span>
             </div>
           }
 
@@ -92,6 +92,7 @@ import { LanguageService } from '../../../services/language.service';
               <div class="input-field-wrap">
                 <input
                   id="password"
+                  class="password-input"
                   [type]="showPassword() ? 'text' : 'password'"
                   name="password"
                   [(ngModel)]="password"
@@ -128,7 +129,10 @@ import { LanguageService } from '../../../services/language.service';
 
           <div class="card-footer">
             <a routerLink="/" class="back-link">
-              <i class="fa-solid fa-arrow-left"></i>
+              <i
+                class="fa-solid"
+                [ngClass]="langService.isArabic() ? 'fa-arrow-right' : 'fa-arrow-left'"
+              ></i>
               <span>{{ langService.isArabic() ? 'العودة للموقع الرئيسي' : 'Back to Public Site' }}</span>
             </a>
           </div>
@@ -303,9 +307,9 @@ import { LanguageService } from '../../../services/language.service';
       }
 
       .error-banner {
-        background: rgba(20, 184, 166, 0.15);
-        border: 1px solid rgba(20, 184, 166, 0.4);
-        color: #ff8a93;
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.42);
+        color: #fca5a5;
         padding: 0.85rem 1rem;
         border-radius: 12px;
         font-size: 0.88rem;
@@ -361,9 +365,15 @@ import { LanguageService } from '../../../services/language.service';
         transition: all 0.3s ease;
       }
 
-      html[dir="rtl"] .input-field-wrap input {
+      .login-wrapper.rtl .input-field-wrap input {
         padding-left: 1.2rem;
         padding-right: 2.75rem;
+      }
+
+      .input-field-wrap input.password-input,
+      .login-wrapper.rtl .input-field-wrap input.password-input {
+        padding-inline-start: 1.2rem;
+        padding-inline-end: 2.75rem;
       }
 
       .input-field-wrap input:focus {
@@ -380,7 +390,7 @@ import { LanguageService } from '../../../services/language.service';
         pointer-events: none;
       }
 
-      html[dir="rtl"] .field-icon {
+      .login-wrapper.rtl .field-icon {
         left: auto;
         right: 1rem;
       }
@@ -397,7 +407,7 @@ import { LanguageService } from '../../../services/language.service';
         transition: color 0.2s;
       }
 
-      html[dir="rtl"] .toggle-pw-btn {
+      .login-wrapper.rtl .toggle-pw-btn {
         right: auto;
         left: 1rem;
       }
@@ -440,7 +450,7 @@ import { LanguageService } from '../../../services/language.service';
         transform: translateX(-3px);
       }
 
-      html[dir="rtl"] .back-link:hover {
+      .login-wrapper.rtl .back-link:hover {
         transform: translateX(3px);
       }
 
@@ -455,7 +465,7 @@ import { LanguageService } from '../../../services/language.service';
     `,
   ],
 })
-export class AdminLoginComponent {
+export class AdminLoginComponent implements OnInit {
   authService = inject(AdminAuthService);
   langService = inject(LanguageService);
   router = inject(Router);
@@ -464,28 +474,75 @@ export class AdminLoginComponent {
   password = '';
   showPassword = signal(false);
   isLoading = signal(false);
-  errorMessage = signal<string | null>(null);
+  /** Stores an error KEY (not a translated string) so the banner re-translates on EN<->AR toggle. */
+  errorKey = signal<AdminLoginErrorKey | 'failed' | null>(null);
+
+  errorText = computed<string | null>(() => {
+    const key = this.errorKey();
+    if (!key) return null;
+    const isAr = this.langService.isArabic();
+    const messages: Record<AdminLoginErrorKey | 'failed', { en: string; ar: string }> = {
+      missing: {
+        en: 'Please enter both email and password.',
+        ar: 'يرجى إدخال البريد الإلكتروني وكلمة المرور.',
+      },
+      rate_limited: {
+        en: 'Too many login attempts. Please wait 15 minutes and try again.',
+        ar: 'محاولات تسجيل دخول كثيرة جداً. يرجى الانتظار 15 دقيقة ثم المحاولة مرة أخرى.',
+      },
+      server: {
+        en: 'Authentication server error or temporarily unavailable. Please try again shortly.',
+        ar: 'خطأ في خادم المصادقة أو أنه غير متاح مؤقتاً. يرجى المحاولة بعد قليل.',
+      },
+      invalid: {
+        en: 'Invalid administrator credentials. Please check your email and password.',
+        ar: 'بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.',
+      },
+      unexpected: {
+        en: 'Unexpected response from authentication server. Please try again.',
+        ar: 'استجابة غير متوقعة من الخادم. يرجى المحاولة مرة أخرى.',
+      },
+      network: {
+        en: 'Unable to reach authentication server. Please try again.',
+        ar: 'تعذر الاتصال بخادم المصادقة. يرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى.',
+      },
+      failed: {
+        en: 'Login failed. Please check your credentials.',
+        ar: 'فشل تسجيل الدخول. يرجى التحقق من البيانات.',
+      },
+    };
+    return isAr ? messages[key].ar : messages[key].en;
+  });
+
+  ngOnInit(): void {
+    if (this.authService.ensureValidSession()) {
+      void this.router.navigate(['/admin/dashboard']);
+    }
+  }
 
   togglePasswordVisibility(): void {
     this.showPassword.update((v) => !v);
   }
 
   async onSubmit(): Promise<void> {
-    if (!this.email || !this.password) {
-      this.errorMessage.set('Please enter both email and password.');
+    if (this.isLoading()) return;
+    if (!this.email.trim() || !this.password) {
+      this.errorKey.set('missing');
       return;
     }
 
     this.isLoading.set(true);
-    this.errorMessage.set(null);
+    this.errorKey.set(null);
 
-    const res = await this.authService.login(this.email, this.password);
-    this.isLoading.set(false);
-
-    if (res.success) {
-      this.router.navigate(['/ahmedamr/dashboard']);
-    } else {
-      this.errorMessage.set(res.message || 'Login failed.');
+    try {
+      const res = await this.authService.login(this.email, this.password);
+      if (res.success) {
+        void this.router.navigate(['/admin/dashboard']);
+      } else {
+        this.errorKey.set(res.errorKey ?? 'failed');
+      }
+    } finally {
+      this.isLoading.set(false);
     }
   }
 }
