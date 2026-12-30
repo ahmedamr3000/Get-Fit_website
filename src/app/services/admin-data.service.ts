@@ -105,6 +105,7 @@ export type PromoDurationType =
   | '3_months'
   | '6_months'
   | '12_months'
+  | '6_or_12_months'
   | 'custom'
   | 'all_cycles';
 export type PromoRewardType = 'free' | 'percentage' | 'fixed';
@@ -262,6 +263,7 @@ export interface ReferrerLeaderboardItem {
   qualifiedReferred?: number;
   unlocked50Percent: boolean;
   redeemed50Percent?: boolean;
+  referralDiscountPercent?: number;
   totalEarningsDiscount: number;
 }
 

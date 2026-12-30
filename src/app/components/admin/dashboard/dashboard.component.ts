@@ -591,7 +591,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                       [class.active]="userFilterStatus() === 'gold_streak'"
                       (click)="userFilterStatus.set('gold_streak')"
                     >
-                      {{ langService.isArabic() ? 'ستريك 50% Gold' : '50% Gold Earners' }}
+                      {{ langService.isArabic() ? 'ستريك 40% Gold' : '40% Gold Earners' }}
                     </button>
                     <button
                       class="filter-chip"
@@ -622,7 +622,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         <th>{{ langService.isArabic() ? 'حالة الاشتراك' : 'Subscription' }}</th>
                         <th>{{ langService.isArabic() ? 'الستريك اليومي' : 'Active Streak' }}</th>
                         <th>{{ langService.isArabic() ? 'كود الإحالة' : 'Referral Code' }}</th>
-                        <th>{{ langService.isArabic() ? 'خصم 50% VIP' : '50% Gold Tier' }}</th>
+                        <th>{{ langService.isArabic() ? 'خصم 40% VIP' : '40% Gold Tier' }}</th>
                         <th>{{ langService.isArabic() ? 'تاريخ التسجيل' : 'Joined' }}</th>
                         <th>{{ langService.isArabic() ? 'الإجراءات' : 'Actions' }}</th>
                       </tr>
@@ -680,12 +680,12 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             @if (user.referral50DiscountRedeemed) {
                               <span class="gold-unlocked-badge">
                                 <i class="fa-solid fa-circle-check"></i>
-                                {{ langService.isArabic() ? 'تم استخدام 50%' : '50% Redeemed' }}
+                                {{ langService.isArabic() ? 'تم استخدام 40%' : '40% Redeemed' }}
                               </span>
                             } @else if (user.earned50PercentGoldDiscount) {
                               <span class="gold-unlocked-badge animate-pulse">
                                 <i class="fa-solid fa-crown"></i>
-                                {{ langService.isArabic() ? 'مفتوح 50%' : '50% UNLOCKED' }}
+                                {{ langService.isArabic() ? 'مفتوح 40%' : '40% UNLOCKED' }}
                               </span>
                             } @else {
                               <span class="gold-locked-badge">
@@ -1119,7 +1119,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                       [checked]="dataService.promoIncludePersonal()"
                       (change)="onTogglePersonalPromos($any($event.target).checked)"
                     />
-                    <span>{{ langService.isArabic() ? 'عرض الأكواد الشخصية (مثل GOLD40)' : 'Include personal codes (e.g. GOLD40)' }}</span>
+                    <span>{{ langService.isArabic() ? 'تضمين أكواد GOLD30 الشخصية' : 'Include personal GOLD30 codes' }}</span>
                   </label>
                 </div>
 
@@ -1456,11 +1456,11 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                   <i class="fa-solid fa-trophy gold-trophy"></i>
                 </div>
                 <div class="concept-body">
-                  <h3>{{ langService.isArabic() ? 'نظام الإحالات ومكافأة خصم 50% Gold VIP' : 'Referral & 50% Gold VIP Milestone Program' }}</h3>
+                  <h3>{{ langService.isArabic() ? 'نظام الإحالات ومكافأة خصم 40% Gold VIP' : 'Referral & 40% Gold VIP Milestone Program' }}</h3>
                   <p>
                     {{ langService.isArabic()
-                      ? 'عندما يدعو المشترك أصدقاءه، يحصل على خصم 50% لمرة واحدة على باقة Gold VIP فور إتمام 5 أصدقاء مدعوين لـ 7 أيام نشاط متتالية داخل التطبيق.'
-                      : 'Subscribers refer friends and earn a one-time 50% Gold VIP discount once 5 invited friends each complete 7 consecutive active days in the app.' }}
+                      ? 'عندما يدعو المشترك أصدقاءه، يحصل على خصم 40% لمرة واحدة على باقة Gold VIP فور إتمام 5 أصدقاء مدعوين لـ 7 أيام نشاط متتالية داخل التطبيق.'
+                      : 'Subscribers refer friends and earn a one-time 40% Gold VIP discount once 5 invited friends each complete 7 consecutive active days in the app.' }}
                   </p>
                 </div>
               </div>
@@ -1482,7 +1482,7 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                         <th>{{ langService.isArabic() ? 'المستخدم' : 'Champion' }}</th>
                         <th>{{ langService.isArabic() ? 'كود الإحالة' : 'Referral Code' }}</th>
                         <th>{{ langService.isArabic() ? 'الإحالات (المؤهلة / الإجمالي)' : 'Referrals (Qualified / Total)' }}</th>
-                        <th>{{ langService.isArabic() ? 'حالة خصم 50% Gold' : '50% Gold Status' }}</th>
+                        <th>{{ langService.isArabic() ? 'حالة خصم 40% Gold' : '40% Gold Status' }}</th>
                         <th>{{ langService.isArabic() ? 'الخصم المستحق' : 'Earned Discount' }}</th>
                       </tr>
                     </thead>
@@ -1528,28 +1528,28 @@ type DashboardTab = 'overview' | 'users' | 'transformations' | 'subscriptions' |
                             @if (leader.redeemed50Percent) {
                               <span class="status-badge active">
                                 <i class="fa-solid fa-circle-check"></i>
-                                {{ langService.isArabic() ? 'تم استخدام خصم 50%' : '50% REDEEMED' }}
+                                {{ langService.isArabic() ? 'تم استخدام خصم 40%' : '40% REDEEMED' }}
                               </span>
                             } @else if (leader.unlocked50Percent) {
                               <span class="gold-unlocked-badge">
                                 <i class="fa-solid fa-crown"></i>
-                                {{ langService.isArabic() ? 'مفتوح 50% (مرة واحدة)' : '50% UNLOCKED (1x)' }}
+                                {{ langService.isArabic() ? 'مفتوح 40% (مرة واحدة)' : '40% UNLOCKED (1x)' }}
                               </span>
                             } @else {
                               <span class="gold-locked-badge">
                                 <i class="fa-solid fa-hourglass-half"></i>
                                 {{ langService.isArabic()
                                   ? ('متبقي ' + getRemainingQualified(leader) + ' مؤهلين')
-                                  : (getRemainingQualified(leader) + ' more qualified to 50%') }}
+                                  : (getRemainingQualified(leader) + ' more qualified to 40%') }}
                               </span>
                             }
                           </td>
                           <td>
                             <span class="discount-pill fifty">
                               @if (leader.redeemed50Percent) {
-                                {{ langService.isArabic() ? 'خصم 50% (تم الاستخدام)' : '50% OFF (Redeemed)' }}
+                                {{ langService.isArabic() ? 'خصم 40% (تم الاستخدام)' : '40% OFF (Redeemed)' }}
                               } @else {
-                                {{ leader.totalEarningsDiscount }}% {{ langService.isArabic() ? 'خصم' : 'OFF' }}
+                                {{ getReferrerDiscountPercent(leader) }}% {{ langService.isArabic() ? 'خصم' : 'OFF' }}
                               }
                             </span>
                           </td>
@@ -4752,6 +4752,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       { value: '3_months', en: '3 Months Cycle Only', ar: 'دورة 3 شهور فقط' },
       { value: '6_months', en: '6 Months Cycle Only', ar: 'دورة 6 شهور فقط' },
       { value: '12_months', en: '12 Months Cycle Only', ar: 'دورة 12 شهراً فقط' },
+      { value: '6_or_12_months', en: '6 or 12 Months', ar: '6 أو 12 شهر' },
     ];
   }
 
@@ -4768,6 +4769,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return isAr ? '6 شهور' : '6 Months';
       case '12_months':
         return isAr ? 'سنوي' : '12 Months';
+      case '6_or_12_months':
+        return isAr ? '6 أو 12 شهر' : '6 or 12 Months';
       default:
         return code.durationLabel;
     }
@@ -4805,6 +4808,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   getRemainingQualified(leader: ReferrerLeaderboardItem): number {
     return Math.max(0, 5 - Number(leader.qualifiedReferred ?? 0));
+  }
+
+  getReferrerDiscountPercent(r: ReferrerLeaderboardItem): number {
+    const unlocked = Boolean(r.unlocked50Percent);
+    const redeemed = Boolean(r.redeemed50Percent);
+    return unlocked || redeemed ? 40 : Number(r.referralDiscountPercent || 0);
   }
 
   isBanningUser(id: string): boolean {
@@ -4983,7 +4992,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.newPromoRewardType = nextType;
     if (nextType === 'free') {
       this.newPromoDiscountValue = 100;
-      if (this.newPromoDurationType === 'all_cycles') {
+      if (
+        this.newPromoDurationType === 'all_cycles' ||
+        this.newPromoDurationType === '6_or_12_months'
+      ) {
         this.newPromoDurationType = '1_month';
       }
     } else {
@@ -5012,7 +5024,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.editPromoRewardType = nextType;
     if (nextType === 'free') {
       this.editPromoDiscountValue = 100;
-      if (this.editPromoDurationType === 'all_cycles') {
+      if (
+        this.editPromoDurationType === 'all_cycles' ||
+        this.editPromoDurationType === '6_or_12_months'
+      ) {
         this.editPromoDurationType = '1_month';
       }
     } else {

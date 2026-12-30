@@ -44,7 +44,7 @@ type BillingCycle = 'monthly' | '3months' | '6months' | 'annual';
               <p class="promo-text mb-0">
                 <strong>{{ langService.isArabic() ? 'احصل على خصم 20% علي اشتراك الجولد باستعمال كود إحالة!' : 'Get 20% OFF Gold Subscription with any Referral Code!' }}</strong>
                 <span class="promo-subtext">
-                  {{ langService.isArabic() ? 'وحين تقوم بدعوة 5 أصدقاء ويفتحون التطبيق لـ 7 أيام متتالية، تحصل على خصم 50% على اشتراك الـ Gold 🎉' : 'Invite 5 friends who use the app for 7 consecutive days to unlock a 50% OFF Gold Subscription reward! 🎉' }}
+                  {{ langService.isArabic() ? 'وحين تقوم بدعوة 5 أصدقاء ويفتحون التطبيق لـ 7 أيام متتالية، تحصل على خصم 40% على اشتراك الـ Gold 🎉' : 'Invite 5 friends who use the app for 7 consecutive days to unlock a 40% OFF Gold Subscription reward! 🎉' }}
                 </span>
               </p>
             </div>
